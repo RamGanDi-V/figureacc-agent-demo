@@ -9,6 +9,7 @@ key field in the page, which is kept in memory for that one run and never writte
 from __future__ import annotations
 
 import filecmp
+import hashlib
 import inspect
 import mimetypes
 import json
@@ -138,10 +139,20 @@ def tools():
 async def upload_model(file: UploadFile = File(...)):
     if not file.filename.lower().endswith(".ifc"):
         raise HTTPException(400, "Upload an .ifc file.")
-    mid = uuid.uuid4().hex[:10]
     (DATA / "models").mkdir(parents=True, exist_ok=True)
-    with open(DATA / "models" / f"{mid}.ifc", "wb") as fh:
-        shutil.copyfileobj(file.file, fh)
+    # id = content hash, so uploading the same file again reuses its converted .frag (no second conversion)
+    tmp = DATA / "models" / f"upload-{uuid.uuid4().hex}.part"
+    h = hashlib.sha1()
+    with open(tmp, "wb") as fh:
+        while chunk := file.file.read(1 << 20):
+            h.update(chunk)
+            fh.write(chunk)
+    mid = h.hexdigest()[:12]
+    dst = DATA / "models" / f"{mid}.ifc"
+    if dst.exists():
+        tmp.unlink()
+    else:
+        tmp.replace(dst)
     try:
         return _model_info(mid, file.filename)
     except Exception as e:

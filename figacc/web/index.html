@@ -206,7 +206,7 @@ mark.q{border-radius:3px;padding:0 1px;color:inherit}.badge.st-draft{background:
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/orbit';
-import {FragmentsModels,IfcImporter} from 'fragments';
+import {FragmentsModels} from 'fragments';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STAGES=['select','filter','relate','measure','construct','aggregate','check'];
@@ -218,7 +218,7 @@ const api=async(url,opt)=>{const r=await fetch(url,opt);if(!r.ok){let m=r.status
 const status=(t,cls='')=>{$('status').innerHTML=`<span class="${cls}">${t}</span>`};
 
 // nav
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='demo')resize();if(b.dataset.p==='model')MV.resize();if(b.dataset.p==='tools'&&$('tstats'))loadStats();});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='demo')resize();if(b.dataset.p==='model')MV.resize();freezeHidden();if(b.dataset.p==='tools'&&$('tstats'))loadStats();});
 
 // ---------------- 3D viewers: That Open Fragments (web-ifc tessellation, worker streaming, culling)
 // One FragmentsModels worker serves both views. Item local ids are the IFC STEP ids, so they match
@@ -241,7 +241,7 @@ function makeView(host,{damping=false,far=2000}={}){const r=new THREE.WebGLRende
  V.resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w)return;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();frUpdate(true)};
  addEventListener('resize',V.resize);V.resize();(function loop(){requestAnimationFrame(loop);if(!host.clientWidth)return;if(ctl.update())V.frames=Math.max(V.frames,2);if(V.frames<=0&&!V.moving)return;V.frames--;r.render(sc,cam);})();
  V.load=async(buf,key)=>{if(V.model){sc.remove(V.model.object);try{await FR.disposeModel(V.model.modelId)}catch{}V.model=null}
-  const m=await FR.load(buf,{modelId:`${key}-${Date.now()}`,camera:cam});m.object.rotation.x=Math.PI/2;m.object.updateMatrixWorld(true);sc.add(m.object);V.model=m;
+  const m=await FR.load(buf,{modelId:`${key}-${Date.now()}`,camera:cam});m.object.rotation.x=Math.PI/2;m.object.updateMatrixWorld(true);sc.add(m.object);V.model=m;m.frozen=!host.closest('.page')?.classList.contains('on');
   V.ids=await m.getItemsIdsWithGeometry();const bx=await m.getBoxes(V.ids);V.boxes={};
   V.ids.forEach((id,i)=>{const b=bx[i];if(b&&!b.isEmpty())V.boxes[id]=b.clone()});
   // web-ifc moves far-from-origin models next to the origin; off = where IFC world point 0 now sits (m, Z-up)
@@ -258,10 +258,16 @@ function makeView(host,{damping=false,far=2000}={}){const r=new THREE.WebGLRende
  return V;}
 async function fragFor(info,onp){try{const r=await fetch(`/api/models/${info.id}/frag`);if(r.ok)return new Uint8Array(await r.arrayBuffer())}catch{}
  onp(null,'Reading IFC in the browser...');const bytes=new Uint8Array(await (await fetch(`/api/models/${info.id}/ifc`)).arrayBuffer());
- const imp=new IfcImporter();imp.wasm={path:'/vendor/',absolute:true};
- const frag=await imp.process({bytes,progressCallback:p=>onp(Math.min(1,p),`Converting IFC to Fragments ${Math.round(p*100)}%`)});
+ // conversion runs in a worker: on big models web-ifc takes many seconds and would freeze the page
+ const frag=await new Promise((res,rej)=>{const w=new Worker('/vendor/ifc-convert-worker.mjs',{type:'module'});
+  w.onmessage=e=>{const d=e.data;if(d.progress!=null)onp(Math.min(1,d.progress),`Converting IFC to Fragments ${Math.round(d.progress*100)}%`);
+   else{w.terminate();d.error?rej(new Error(d.error)):res(d.frag)}};
+  w.onerror=e=>{w.terminate();rej(new Error(e.message||'IFC conversion failed'))};
+  w.postMessage({bytes,wasmPath:new URL('/vendor/',location.href).href},[bytes.buffer]);});
  fetch(`/api/models/${info.id}/frag`,{method:'PUT',body:frag}).catch(()=>{});return frag;}
 
+// a view on a hidden tab is frozen, so the worker only streams and culls for the view on screen
+function freezeHidden(){for(const v of VIEWS){if(!v.model)continue;const on=v.host.closest('.page')?.classList.contains('on');v.model.frozen=!on;if(on)frUpdate(true)}}
 const DV=makeView($('viewer'));window.__figacc={DV};const {overlay}=DV;const camera=DV.cam,controls=DV.ctl;const resize=DV.resize;
 function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('figacc-theme',t);touch();$('theme').textContent=t==='dark'?'Light':'Dark';
  DV.sc.background=new THREE.Color(t==='dark'?'#17171a':'#fbfbfa');S.base=t==='dark'?0x6a6a72:0xcfcfcf;if(S.repaint)S.repaint();}
