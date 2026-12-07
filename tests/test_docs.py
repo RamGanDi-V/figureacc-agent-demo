@@ -72,3 +72,28 @@ def test_ada_style_subfigure_links_to_parent(tmp_path):
     f = res["figures"][0]
     assert f["links"][0]["clause"] == "404.2.4.1"
     assert figures_for_clause(res["figures"], "404.2.4") == [f]
+
+
+def _boxed(page, box, drawing, label, caption):
+    """BCA style: a frame around drawing + caption, drawing touching the frame edges (dimension lines)."""
+    sh = page.new_shape()
+    sh.draw_rect(box)
+    sh.draw_rect(drawing)
+    sh.draw_line((drawing[0], drawing[3]), (drawing[0], box[3] - 2))  # extension line running down to the frame
+    sh.finish(color=(0, 0, 0))
+    sh.commit()
+    page.insert_text((drawing[0], drawing[3] + 14), label, fontsize=8)
+    page.insert_textbox(pymupdf.Rect(box[0] + 10, box[3] - 40, box[2] - 10, box[3] - 4), caption, fontsize=9, align=1)
+
+
+def test_boxed_figures_do_not_bleed_into_each_other(tmp_path):
+    doc = pymupdf.open()
+    p = doc.new_page()
+    _boxed(p, (20, 40, 575, 300), (150, 60, 450, 230), "1800 min", "Figure 2\nMinimum Clear Floor Space for Wheelchair to Turn Freely")
+    _boxed(p, (20, 306, 575, 780), (150, 330, 450, 690), "Width 900", "Figure 3\nClear Floor Space to Accommodate a Single Wheelchair")
+    doc.save(tmp_path / "b.pdf")
+    figs = extract_figures(tmp_path / "b.pdf", tmp_path / "figs")["figures"]
+    by = {f["number"]: f for f in figs if f["number"]}
+    assert set(by) == {"2", "3"}
+    assert by["3"]["bbox"][1] > 300  # figure 3 starts at its own frame, not inside figure 2
+    assert by["2"]["bbox"][3] < 306

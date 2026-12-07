@@ -122,10 +122,16 @@ def run_agent(
     log=print,
     on_event=None,
     mode: str = "interactive",
+    inputs: str | None = None,
 ) -> AgentRun:
     """mode: 'interactive' = tools run as they are called and the agent sees results (composition
     during execution); 'oneshot' = the agent plans the whole composition blind and it runs after
     submission (the ablation for one-shot function composition)."""
+    # inputs: which modality of the clause the agent gets: 'text+figure', 'text' or 'figure'
+    inputs = inputs or ("text+figure" if use_figures else "text")
+    if inputs not in ("text+figure", "text", "figure"):
+        raise ValueError("inputs must be 'text+figure', 'text' or 'figure'")
+    use_figures = inputs != "text"
     if mode not in ("interactive", "oneshot"):
         raise ValueError("mode must be 'interactive' or 'oneshot'")
     emit = on_event or (lambda e: None)
@@ -136,8 +142,18 @@ def run_agent(
         log(f"  ! figure file(s) missing, running without them: {', '.join(missing)}")
 
     captions = "\n".join(f"- {f['caption']}" for f, p in zip(clause.get("figures", []), clause["figure_paths"]) if p in figures)
+    if inputs == "figure":
+        if not figures:
+            raise RuntimeError("Figure-only condition needs at least one figure.")
+        body = (
+            "(The clause text is withheld in this condition. Derive the rule only from the attached "
+            "figure(s): read the dimensions, datums, regions and relations they show. Use provenance "
+            "source 'figure' for values you read from them.)"
+        )
+    else:
+        body = clause[text_key].strip()
     prompt = (
-        f"Clause {clause['id']} - {clause['title']}\n\n{clause[text_key].strip()}\n\n"
+        f"Clause {clause['id']} - {clause['title']}\n\n{body}\n\n"
         + (f"Attached figure(s):\n{captions}\n\n" if figures else "No figure is attached.\n\n")
         + f"Scope hint: {clause.get('scope_hint', '-')}\n\n"
         + "IFC model inventory (class: count, examples, predefined types):\n"
@@ -148,7 +164,7 @@ def run_agent(
     backend.start(SYSTEM.replace("__MODE__", MODE_ONESHOT if oneshot else MODE_INTERACTIVE), prompt, figures, tools)
 
     graph = RuleGraph(clause["id"], clause["title"])
-    graph.meta = {"backend": backend.name, "model": getattr(backend, "model", None), "figures": [p.name for p in figures], "text_variant": text_key, "mode": mode}
+    graph.meta = {"backend": backend.name, "model": getattr(backend, "model", None), "figures": [p.name for p in figures], "text_variant": text_key, "mode": mode, "inputs": inputs}
     trace = Trace()
     run = AgentRun(graph, trace, figures_used=[p.name for p in figures])
     run.transcript.append({"role": "user", "text": prompt, "figures": [p.name for p in figures]})

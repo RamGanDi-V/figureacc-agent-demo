@@ -119,3 +119,16 @@ def test_oneshot_mode_runs_plan_after_submit(model):
     run = run_agent(model, clause, be, mode="oneshot", log=lambda *_: None, on_event=seen.append)
     assert [e["type"] for e in seen][:3] == ["planned"] * 3
     assert run.trace.results["n3"]["kind"] == "checks"
+
+
+def test_figure_only_withholds_text(model, tmp_path):
+    clause = load_clause(CLAUSES, "ADA-404.2.3")
+    img = tmp_path / "f.png"
+    img.write_bytes(b"\x89PNG\r\n\x1a\n")
+    clause["figure_paths"] = [img]
+    be = ScriptedBackend([("select_by_class", {"ifc_class": "IfcDoor"}), ("submit_rule", {"outputs": ["n1"], "interpretation": "", "figure_findings": "", "limitations": ""})])
+    try:
+        run_agent(model, clause, be, inputs="figure", log=lambda *_: None)
+    except Exception:
+        pass  # n1 is not a check node; only the prompt matters here
+    assert "withheld" in be.prompt and "32 inches" not in be.prompt

@@ -6,6 +6,7 @@ verdicts with the hand-written reference graphs, and writes one CSV row per run.
 Conditions
   full            text + figure, interactive composition (the proposed method)
   text_only       text, no figure
+  figure_only     figure, no text (only clause id and title)
   no_convention   text without the measuring convention (if the clause has that variant) + figure
   no_convention_text_only   same text, no figure (the figure is then the only source)
   oneshot         text + figure, the whole composition planned blind, run after (vs Zheng et al. 2026)
@@ -37,6 +38,7 @@ CLAUSES = ROOT / "regulations" / "ada2010" / "clauses.yaml"
 CONDITIONS = {
     "full": dict(use_figures=True, text_key="text", mode="interactive"),
     "text_only": dict(use_figures=False, text_key="text", mode="interactive"),
+    "figure_only": dict(inputs="figure", text_key="text", mode="interactive"),
     "no_convention": dict(use_figures=True, text_key="text_without_convention", mode="interactive"),
     "no_convention_text_only": dict(use_figures=False, text_key="text_without_convention", mode="interactive"),
     "oneshot": dict(use_figures=True, text_key="text", mode="oneshot"),

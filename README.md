@@ -26,9 +26,11 @@ python -m figacc.web            # web demo on http://127.0.0.1:8000
 ### Web demo
 
 1. **BIM model**: load the sample or upload an IFC; it shows in the 3D viewer (double-click an element for its name and GUID).
-2. **Regulation document**: upload a PDF; vector drawings and images are clustered into figures and matched to their "Figure ..." captions (ruled tables are skipped). The text is split into clauses at their headings, and each figure is linked to its clauses: by number (Figure 404.2.4.1 → 404.2.4.1, Figure D3D14a → D3D14) and by citation ("... as shown in Figure D3D14a"). Click a clause tag on a figure to load it. Clause ids recognised: ADA/ICC (404.2.3), NCC/BCA 2019 (D2.13) and NCC/BCA 2022 (D3D14, S27C2). You can also add a single figure image.
+2. **Regulation document**: upload a PDF; vector drawings and images are clustered into figures and matched to their "Figure ..." captions (ruled tables are skipped). The text is split into clauses at their headings, and each figure is linked to its clauses: (boxed figures, as in the Singapore BCA code, are cut at their frame so a neighbouring figure does not bleed in) by number (Figure 404.2.4.1 → 404.2.4.1, Figure D3D14a → D3D14) and by citation ("... as shown in Figure D3D14a"). Click a clause tag on a figure to load it. Clause ids recognised: ADA/ICC (404.2.3), NCC/BCA 2019 (D2.13) and NCC/BCA 2022 (D3D14, S27C2). You can also add a single figure image.
 3. **Clause**: type a section number and press *Find in PDF* to fill the text and preselect the figures whose caption matches; or pick a pilot clause. Edit freely.
-4. **Run**: the agent's tool calls appear live as a select → filter → compute → check graph; click a node to see its elements in 3D and its values. *Run reference rule* executes the hand-written graph without any LLM, so the page also works with no API key. *Download rule JSON* saves the composed rule.
+4. **Run**: the agent's tool calls appear live as a select → filter → compute → check graph; click a node to see its elements in 3D and its values; element names open in the Model tab. *What the agent gets* chooses text + figure, text only or figure only (text withheld, id and title kept). *Compare text / figure / both* runs all three in parallel and lines up the per-element verdicts, the kept tool chain, the figure share of arguments and agreement with the reference rule; *show graph* loads one condition into the graph view. *Run reference rule* executes the hand-written graph without any LLM, so the page also works with no API key. *Download rule JSON* saves the composed rule.
+
+The **Model** tab is a separate BIM viewer: spatial tree (project → site → building → storey → spaces and elements by class) with search by name, class, GUID or #id; class visibility; click (Ctrl/Shift for multi) to select; isolate, hide, show all, X-ray, fit, top and 3D views; *Check colours* paints the last verdict. The properties panel shows IFC attributes, the type with its property sets (door lining and panel properties included), occurrence property sets, quantity sets, computed geometry (bounding box, footprint area) and relations (container, aggregate, openings, connections); linked objects are clickable. Keys: F fit, Z fit selection, I isolate, H hide, A show all, X X-ray, Esc clear.
 
 A light/dark switch sits in the header. The **Tools** tab lists every atomic tool with the schema the agent sees and its source code.
 The server binds to 127.0.0.1 only. Keys come from `.env`; a key pasted in the page is used for that run only and is not written to disk.
@@ -77,7 +79,7 @@ rule graph stores it and reports the share of figure-derived arguments per rule.
 * `--mode interactive` (default): each tool runs when called; the agent sees counts and values and can fix its chain.
 * `--mode oneshot`: the agent plans the whole chain without seeing any result; it runs after submission.
   This isolates "composition during execution" from one-shot function composition (e.g. Zheng et al. 2026).
-* `--no-figure`, `--text text_without_convention`: figure ablations.
+* `--inputs text+figure|text|figure`, `--no-figure`, `--text text_without_convention`: modality ablations (`figure` withholds the clause text).
 
 `experiments/ablation.py` runs clauses × conditions × backends × repeats, compares verdicts with
 the reference graphs and writes `results.csv` (agreement, figure share of arguments, tokens).

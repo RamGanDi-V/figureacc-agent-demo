@@ -28,6 +28,7 @@ from ..agent import run_agent
 from ..docs import extract_figures, figures_for_clause, find_clause
 from ..graph import RuleGraph, Trace, execute_node
 from ..llm import make_backend
+from ..inspect_ifc import element_properties, spatial_tree
 from ..model import Model
 from ..report import _importmap, _jsonable
 from ..tools import REGISTRY
@@ -140,6 +141,21 @@ def meshes(mid: str):
     return _model(mid).mesh_payload()
 
 
+@app.get("/api/models/{mid}/tree")
+def model_tree(mid: str):
+    return spatial_tree(_model(mid))
+
+
+@app.get("/api/models/{mid}/elements/{eid}")
+def model_element(mid: str, eid: int):
+    m = _model(mid)
+    try:
+        m.element(eid)
+    except Exception:
+        raise HTTPException(404, f"No element #{eid}.")
+    return _jsonable(element_properties(m, eid))
+
+
 # ----------------------------------------------------------------------------- regulation documents
 
 
@@ -226,6 +242,7 @@ class RunRequest(BaseModel):
     text: str
     figures: list[dict] = []
     use_figures: bool = True
+    inputs: str | None = None  # "text+figure" | "text" | "figure" (modality ablation)
     backend: str = "anthropic"
     mode: str = "interactive"  # or "oneshot" (ablation: plan the whole composition blind)
     api_key: str | None = None
@@ -247,12 +264,14 @@ def _run_job(job: dict, req: RunRequest):
             "figures": [{"caption": f.get("caption", "")} for f in req.figures],
             "figure_paths": [_figure_path(f) for f in req.figures],
         }
+        if (req.inputs or "") == "figure" and not req.figures:
+            raise RuntimeError("Figure-only needs at least one figure selected in step 2 or 3.")
         provider = req.backend.split(":")[0]
         env = {"anthropic": "ANTHROPIC_API_KEY", "openrouter": "OPENROUTER_API_KEY"}.get(provider)
         if env and not (req.api_key or os.environ.get(env)):
             raise RuntimeError(f"No {provider} API key. Add {env} to .env and restart, or paste a key in the API key field.")
         backend = make_backend(req.backend, api_key=req.api_key or None)
-        run = run_agent(model, clause, backend, use_figures=req.use_figures, max_steps=req.max_steps, mode=req.mode, log=lambda *_: None, on_event=lambda e: _event(job, _jsonable(e)))
+        run = run_agent(model, clause, backend, use_figures=req.use_figures, inputs=req.inputs, max_steps=req.max_steps, mode=req.mode, log=lambda *_: None, on_event=lambda e: _event(job, _jsonable(e)))
         rule = run.graph.prune()
         out = DATA / "runs" / job["id"]
         out.mkdir(parents=True, exist_ok=True)

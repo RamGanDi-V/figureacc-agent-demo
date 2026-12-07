@@ -54,6 +54,36 @@ def _merge(rects: list[pymupdf.Rect], gap: float) -> list[pymupdf.Rect]:
     return rects
 
 
+def _frames(page) -> list[pymupdf.Rect]:
+    """Large stroked rectangles: many code books (e.g. Singapore BCA) draw a box around each figure and its caption."""
+    out = []
+    pw = page.rect.width
+    for d in page.get_drawings():
+        r = pymupdf.Rect(d["rect"])
+        if r.width < 0.3 * pw or r.height < 40:
+            continue
+        items = d.get("items", [])
+        is_box = any(it[0] in ("re", "qu") for it in items) or (len(items) == 4 and all(it[0] == "l" for it in items))
+        if is_box:
+            out.append(r)
+    return out
+
+
+def _clip_to_caption(region: pymupdf.Rect, own: pymupdf.Rect | None, captions) -> pymupdf.Rect:
+    """Keep a figure region from spilling into a neighbouring figure's caption."""
+    if own is None:
+        return region
+    for cr, _ in captions:
+        if cr == own or min(region.x1, cr.x1) - max(region.x0, cr.x0) <= 0:
+            continue
+        mid = (cr.y0 + cr.y1) / 2
+        if region.y0 < mid < own.y0:  # another figure's caption above ours: start below it
+            region.y0 = max(region.y0, cr.y1 + 2)
+        elif own.y1 < mid < region.y1:
+            region.y1 = min(region.y1, cr.y0 - 2)
+    return region
+
+
 def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5, min_area_frac: float = 0.01) -> dict:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -73,7 +103,21 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
         except Exception:
             pass
         graphics += [pymupdf.Rect(i["bbox"]) for i in page.get_image_info()]
+        # boxed figures (a frame around drawing + caption): the box is the figure
+        boxed = []
+        for f in sorted(_frames(page), key=lambda r: r.width * r.height):
+            inside = [(cr, t) for cr, t in captions if f.contains(cr) and CAPTION.match(t)]
+            if len(inside) == 1 and not any(f.contains(b) for b, _ in boxed):
+                boxed.append((f, inside[0]))
+        if boxed:
+            captions = [c for c in captions if not any(c is cap for _, cap in boxed)]
+            graphics = [g for g in graphics if not any((g & f).get_area() > 0.5 * g.get_area() for f, _ in boxed)]
         graphics = [g for g in _merge(graphics, 12) if min_area_frac * parea < g.width * g.height < 0.9 * parea]
+        for f, (cr, caption) in boxed:
+            region = (f + (-2, -2, 2, 2)) & page.rect
+            fid = f"p{pno}_f{len(figures) + 1}"
+            page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=region).save(out_dir / f"{fid}.png")
+            figures.append(Figure(fid, pno, caption, [round(v, 1) for v in region], f"{fid}.png", _fig_number(caption)))
         if not graphics:
             continue
 
@@ -94,12 +138,13 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
             region = pymupdf.Rect(rects[0])
             for r in rects[1:]:
                 region |= r
-            caption = ""
+            caption, own = "", None
             if key >= 0:
-                cr, caption = captions[key]
+                own, caption = captions[key]
                 if TABLE_CAPTION.match(caption):
                     continue  # ruled tables are drawings too; they are not figures
-                region |= cr
+                region |= own
+            region = _clip_to_caption(region, own, captions)
             region = (region + (-6, -6, 6, 6)) & page.rect
             fid = f"p{pno}_f{len(figures) + 1}"
             fname = f"{fid}.png"

@@ -54,10 +54,23 @@ code{font-size:12px;background:var(--soft);padding:1px 4px;border-radius:4px}.mo
 #tools .card pre{background:var(--soft2);border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;max-height:320px;font-size:11.5px}
 dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--card);color:var(--ink)}dialog img{max-width:85vw;max-height:80vh;background:#fff}
 #theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:12px}
+#model{grid-template-columns:300px 1fr 400px}
+#mtree{overflow:auto;border-right:1px solid var(--line);background:var(--card);padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+#mtree .tree{flex:1;overflow:auto;font-size:13px;min-height:0}#mtree details{margin-left:10px}#mtree summary{cursor:pointer;padding:1px 0;white-space:nowrap}
+#mtree .leaf{margin-left:24px;padding:1px 4px;cursor:pointer;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mtree .leaf:hover,#mtree summary:hover{background:var(--soft)}
+#mtree .on{background:var(--selbg)!important;color:var(--accent);font-weight:600}#mtree .cls{color:var(--mute);font-size:11px}#mtree .nogeo{opacity:.55}
+#mclasses{font-size:12px;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;max-height:150px;overflow:auto}#mclasses label{margin:0;color:var(--ink);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mview{position:relative;min-width:0;min-height:0}#mview canvas{display:block}
+#mbar{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;right:10px}#mbar button{font-size:12px;padding:4px 9px;background:var(--overlay)}#mbar button.on{background:var(--ink);color:var(--bg)}
+#mhint{position:absolute;left:10px;bottom:10px;background:var(--overlay);padding:4px 9px;border-radius:6px;font-size:12px;color:var(--mute)}
+#mprops{overflow:auto;border-left:1px solid var(--line);background:var(--card);padding:14px;font-size:13px}
+#mprops details{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:0 10px}#mprops details>summary{cursor:pointer;padding:7px 0;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
+#mprops details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:4px}#mprops td{font-size:12px;word-break:break-word}#mprops td:first-child{color:var(--mute);width:42%}
+#mprops .sub{font-weight:600;font-size:12px;margin:8px 0 2px;color:var(--accent)}a.el{color:var(--accent);cursor:pointer;text-decoration:none}a.el:hover{text-decoration:underline}
 </style>
 <script type="importmap">__IMPORTMAP__</script>
 </head><body>
-<header><h1>FigureACC</h1><nav><button data-p="demo" class="on">Demo</button><button data-p="tools">Tools</button></nav><span id="keys"></span><button id="theme" title="Light / dark">Dark</button></header>
+<header><h1>FigureACC</h1><nav><button data-p="demo" class="on">Demo</button><button data-p="model">Model</button><button data-p="tools">Tools</button></nav><span id="keys"></span><button id="theme" title="Light / dark">Dark</button></header>
 
 <section class="page on" id="demo">
 <aside id="side">
@@ -86,9 +99,10 @@ dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--
   <select id="backend"><option value="anthropic:claude-opus-5-5">Claude Opus 5.5 (Anthropic API)</option><option value="anthropic:claude-sonnet-5-5">Claude Sonnet 5.5 (Anthropic API)</option><option value="openrouter">OpenRouter model...</option></select>
   <input type="text" id="orModel" placeholder="OpenRouter model id, e.g. google/gemini-2.5-pro" style="display:none;margin-top:6px">
   <label>Composition</label><select id="mode"><option value="interactive">Interactive: tools run as called, agent sees results</option><option value="oneshot">One-shot (ablation): plan the whole chain blind, run after</option></select>
-  <label><input type="checkbox" id="useFig" checked> give the figures to the agent (untick for the text-only ablation)</label>
+  <label>What the agent gets from the clause</label><select id="inputs"><option value="text+figure">Text + figure</option><option value="text">Text only (figure withheld)</option><option value="figure">Figure only (text withheld; id and title kept)</option></select>
   <label>API key (optional; overrides .env for this run, never saved)</label><input type="password" id="apikey" placeholder="leave empty to use .env">
   <div class="row" style="margin-top:10px"><button class="btn primary" id="runBtn">Run agent</button><button class="btn" id="refBtn" title="Run the hand-written reference rule graph, no LLM">Run reference rule</button><button class="btn" id="ruleDl" disabled>Download rule JSON</button></div>
+  <div class="row" style="margin-top:6px"><button class="btn" id="cmpBtn" title="Runs the agent three times in parallel and lines up the verdicts">Compare text / figure / both</button></div>
   <div class="status" id="status">Load a model and a clause to start.</div>
  </div>
 </aside>
@@ -98,10 +112,23 @@ dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--
  <div class="card span2"><h3>Tool composition = rule representation <span class="hint" style="text-transform:none">(nodes appear as the agent calls tools; click one; faded = explored but not used by the verdict)</span></h3><div id="gsvg"><span class="hint">Nothing run yet.</span></div></div>
  <div class="card"><h3>Node detail</h3><div id="ndetail" class="hint">Click a node.</div></div>
  <div class="card"><h3>Verdict</h3><div id="verdict" class="hint">-</div></div>
+ <div class="card span2" id="cmpCard" style="display:none"><h3>Input comparison: same clause, same model, different inputs <span class="hint" style="text-transform:none">(per element verdict; the reference column is the hand-written rule)</span></h3><div id="cmp"></div></div>
  <div class="card span2"><h3>Agent log</h3><div id="log" class="hint">-</div></div>
 </div>
 </section>
 
+<section class="page" id="model">
+<aside id="mtree">
+ <div class="row"><b class="grow" id="mname">No model loaded</b></div>
+ <div class="row" id="mload"><button class="btn" id="mSample">Load sample</button><button class="btn" id="mUpload">Upload .ifc</button></div>
+ <input type="text" id="msearch" placeholder="Search name, class, GUID or #id">
+ <div><div class="row"><span class="hint grow">Show classes</span><a class="el" id="mAllCls">all</a><a class="el" id="mNoSpace">hide spaces</a></div><div id="mclasses"></div></div>
+ <div class="tree" id="mtreebox"><span class="hint">Spatial structure appears here.</span></div>
+</aside>
+<div id="mview"><div id="mbar"><button class="btn" id="mFitAll" title="Fit whole model (F)">Fit all</button><button class="btn" id="mFitSel" title="Fit selection (Z)">Fit selection</button><button class="btn" id="mIso" title="Isolate selection (I)">Isolate</button><button class="btn" id="mHide" title="Hide selection (H)">Hide</button><button class="btn" id="mShow" title="Show everything (A)">Show all</button><button class="btn" id="mXray" title="X-ray (X)">X-ray</button><button class="btn" id="mRes" title="Colour by the last check result from the Demo tab">Check colours</button><button class="btn" id="mTop">Top</button><button class="btn" id="mIso3">3D</button></div>
+ <div id="mhint">Click to select · Ctrl/Shift-click adds · Esc clears · drag to orbit, right-drag to pan</div></div>
+<aside id="mprops"><p class="hint">Click an element in the view or the tree to see its IFC attributes, type, property sets, quantities and relations.</p></aside>
+</section>
 <section class="page" id="tools"></section>
 <dialog id="dlg"><img id="dlgImg"><div class="hint" id="dlgCap"></div></dialog>
 
@@ -119,7 +146,7 @@ const api=async(url,opt)=>{const r=await fetch(url,opt);if(!r.ok){let m=r.status
 const status=(t,cls='')=>{$('status').innerHTML=`<span class="${cls}">${t}</span>`};
 
 // nav
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='demo')resize();});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='demo')resize();if(b.dataset.p==='model')MV.resize();});
 
 // ---------------- 3D viewer
 const host=$('viewer');const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(devicePixelRatio);host.prepend(renderer.domElement);
@@ -136,7 +163,7 @@ addEventListener('resize',resize);resize();(function loop(){requestAnimationFram
 const ray=new THREE.Raycaster();renderer.domElement.addEventListener('dblclick',e=>{const r=renderer.domElement.getBoundingClientRect();
  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
  const hit=ray.intersectObjects(modelGroup.children).find(h=>S.meshInfo[h.object.userData.id].class!=='IfcSpace')||ray.intersectObjects(modelGroup.children)[0];
- if(hit){const m=S.meshInfo[hit.object.userData.id];$('vinfo').innerHTML=`<b>${esc(m.name)}</b> ${esc(m.class)}${m.predefined_type?' / '+esc(m.predefined_type):''}<br><span class="hint">#${m.id} ${esc(m.guid)}</span>`;}});
+ if(hit){const m=S.meshInfo[hit.object.userData.id];$('vinfo').innerHTML=`<b>${esc(m.name)}</b> ${esc(m.class)}${m.predefined_type?' / '+esc(m.predefined_type):''}<br><span class="hint">#${m.id} ${esc(m.guid)}</span><br><a class="el" data-el="${m.id}">Properties in the Model tab &rarr;</a>`;}});
 function loadMeshes(list){modelGroup.clear();overlay.clear();meshes={};S.meshInfo={};const box=new THREE.Box3();
  for(const m of list){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.verts.map(v=>v/1000),3));g.setIndex(m.faces);g.computeVertexNormals();
   const sp=m.class==='IfcSpace';const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:S.base??0xcfcfcf,transparent:true,opacity:sp?0.05:0.5,depthWrite:!sp}));
@@ -152,11 +179,12 @@ function drawViz(res){overlay.clear();if(!res)return;drawRegions(res.regions);if
  if(v.circle){const [x,y,r]=v.circle.map(t=>t/1000);const pts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;pts.push(new THREE.Vector3(x+r*Math.cos(a),y+r*Math.sin(a),0.02))}overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x1d4ed8})));}
  if(v.line){const [a,b,c,d]=v.line.map(t=>t/1000);overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a,b,0.45),new THREE.Vector3(c,d,0.45)]),new THREE.LineBasicMaterial({color:0x1d4ed8})));}}}
 const label=id=>{const m=S.meshInfo[id];return m?(m.name||m.class):'#'+id};
+const elLink=id=>`<a class="el" data-el="${id}" title="open in the Model tab">${esc(label(id))}</a>`;
 
 // ---------------- step 1: model
 async function setModel(info){S.model=info;const counts=Object.entries(info.summary).map(([k,v])=>`${k.replace('Ifc','')} ${v.count}`).join(', ');
  $('modelInfo').innerHTML=`<span class="ok">Loaded ${esc(info.name)}</span> (${info.schema})<br>${esc(counts)}`;status('Loading geometry...');
- loadMeshes(await api(`/api/models/${info.id}/meshes`));status('Model ready.','ok');}
+ const ml=await api(`/api/models/${info.id}/meshes`);loadMeshes(ml);status('Model ready.','ok');MV.load(info,ml);}
 $('loadSample').onclick=async()=>{try{status('Loading sample...');await setModel(await api(`/api/models/sample/${encodeURIComponent($('sample').value)}`,{method:'POST'}))}catch(e){status(e.message,'err')}};
 function dropZone(zone,input,handler){zone.onclick=()=>input.click();input.onchange=()=>input.files[0]&&handler(input.files[0]);
  zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')};zone.ondragleave=()=>zone.classList.remove('over');
@@ -215,11 +243,11 @@ function drawGraph(){const R=S.run;const nodes=R.nodes;const W=196,H=88,GX=26,GY
  $('gsvg').innerHTML=svg+'</svg>';$('gsvg').querySelectorAll('.node').forEach(g=>g.onclick=()=>pick(g.dataset.id));}
 function statusMap(){const R=S.run,st={};for(const o of R.outputs){const r=R.results[o];if(!r)continue;for(const [id,v] of Object.entries(r.results)){if(v.pass===false)st[id]=false;else if(v.pass===true&&st[id]!==false)st[id]=true}}return st}
 function pick(nid){const R=S.run;R.sel=nid;const n=R.nodes.find(x=>x.id===nid);const r=R.results[nid];drawGraph();let ids=new Set(),body='';
- if(r&&r.kind==='elements'){r.ids.forEach(i=>ids.add(i));body=`<p>${r.ids.length} elements</p><table>${r.ids.map(i=>`<tr><td>${esc(label(i))}</td><td class="hint">${esc(S.meshInfo[i]?.class)}</td></tr>`).join('')}</table>`}
- else if(r&&r.kind==='values'){Object.keys(r.values).forEach(i=>ids.add(Number(i)));body=`<table><tr><th>Element</th><th>${r.unit}</th><th>Details</th></tr>${Object.entries(r.values).map(([i,v])=>`<tr><td>${esc(label(i))}</td><td>${v}</td><td class="mono">${esc(JSON.stringify(r.details[i]||{}))}</td></tr>`).join('')}</table>`}
- else if(r&&r.kind==='checks'){Object.keys(r.results).forEach(i=>ids.add(Number(i)));body=`<p>${esc(r.requirement)}</p><table>${Object.entries(r.results).map(([i,v])=>`<tr><td>${esc(label(i))}</td><td>${esc(v.value)}</td><td>${v.pass?'PASS':v.pass===false?'FAIL':'N/A'}</td></tr>`).join('')}</table>`}
- else if(r&&r.kind==='pairs'){Object.entries(r.pairs).forEach(([a,b])=>{ids.add(Number(a));ids.add(Number(b))});body=`<table>${Object.entries(r.pairs).map(([a,b])=>`<tr><td>${esc(label(a))}</td><td>&rarr; ${esc(label(b))}</td><td class="mono">${esc(JSON.stringify(r.details[a]||{}))}</td></tr>`).join('')}</table>`}
- else if(r&&r.kind==='regions'){Object.keys(r.regions).forEach(i=>ids.add(Number(i)));body=`<table>${Object.entries(r.regions).map(([i,g])=>`<tr><td>${esc(label(i))}</td><td>${g?'region':'none'}</td><td class="mono">${esc(JSON.stringify(r.details[i]||{}))}</td></tr>`).join('')}</table>`}
+ if(r&&r.kind==='elements'){r.ids.forEach(i=>ids.add(i));body=`<p>${r.ids.length} elements</p><table>${r.ids.map(i=>`<tr><td>${elLink(i)}</td><td class="hint">${esc(S.meshInfo[i]?.class)}</td></tr>`).join('')}</table>`}
+ else if(r&&r.kind==='values'){Object.keys(r.values).forEach(i=>ids.add(Number(i)));body=`<table><tr><th>Element</th><th>${r.unit}</th><th>Details</th></tr>${Object.entries(r.values).map(([i,v])=>`<tr><td>${elLink(i)}</td><td>${v}</td><td class="mono">${esc(JSON.stringify(r.details[i]||{}))}</td></tr>`).join('')}</table>`}
+ else if(r&&r.kind==='checks'){Object.keys(r.results).forEach(i=>ids.add(Number(i)));body=`<p>${esc(r.requirement)}</p><table>${Object.entries(r.results).map(([i,v])=>`<tr><td>${elLink(i)}</td><td>${esc(v.value)}</td><td>${v.pass?'PASS':v.pass===false?'FAIL':'N/A'}</td></tr>`).join('')}</table>`}
+ else if(r&&r.kind==='pairs'){Object.entries(r.pairs).forEach(([a,b])=>{ids.add(Number(a));ids.add(Number(b))});body=`<table>${Object.entries(r.pairs).map(([a,b])=>`<tr><td>${elLink(a)}</td><td>&rarr; ${elLink(b)}</td><td class="mono">${esc(JSON.stringify(r.details[a]||{}))}</td></tr>`).join('')}</table>`}
+ else if(r&&r.kind==='regions'){Object.keys(r.regions).forEach(i=>ids.add(Number(i)));body=`<table>${Object.entries(r.regions).map(([i,g])=>`<tr><td>${elLink(i)}</td><td>${g?'region':'none'}</td><td class="mono">${esc(JSON.stringify(r.details[i]||{}))}</td></tr>`).join('')}</table>`}
  else body=`<p class="err">${esc(R.errors[nid]||'no result')}</p>`;
  const prov=(n.provenance||[]);const provT=prov.length?`<table><tr><th>Argument</th><th>Value</th><th>Source</th><th>Evidence</th></tr>${prov.map(p=>`<tr><td><code>${esc(p.arg)}</code></td><td>${esc(JSON.stringify(n.args[p.arg]??'-'))}</td><td><span class="badge" style="background:${SRC[p.source]||'#999'}">${esc(p.source)}</span></td><td class="hint">${esc(p.evidence)}</td></tr>`).join('')}</table>`:'<p class="hint">No provenance recorded.</p>';
  $('ndetail').innerHTML=`<p><code>${n.id}</code> <b>${esc(n.tool)}</b> <span class="badge" style="background:${COLORS[n.stage]}">${n.stage}</span></p><p class="mono">${esc(JSON.stringify(n.args,null,1))}</p>${n.rationale?`<p class="hint">${esc(n.rationale)}</p>`:''}<h3 style="margin-top:10px">Argument provenance</h3>${provT}<h3 style="margin-top:10px">Result</h3>${body}`;
@@ -235,7 +263,7 @@ function handle(ev){const R=S.run;
  else if(ev.type==='submit')logLine(`<b>submit_rule</b> outputs ${esc(ev.args.outputs)}`);
  else if(ev.type==='done'){const g=ev.graph;R.outputs=g.outputs;R.kept=ev.kept;R.graph=g;drawGraph();paint(statusMap());const o=R.results[R.outputs[0]];const on=R.nodes.find(n=>n.id===R.outputs[0]);drawViz(o&&(o.viz||o.regions)?o:on?R.results[on.inputs[0]]:null);
   let f=0,p=0,rows='';for(const oid of R.outputs){const r=R.results[oid];if(!r)continue;for(const [id,x] of Object.entries(r.results)){x.pass===false?f++:x.pass&&p++;
-   rows+=`<tr><td>${esc(label(id))}</td><td>${esc(x.value??'-')} ${r.unit}</td><td>${r.threshold==null?esc(r.requirement):`${esc(r.operator)} ${r.threshold}${r.threshold_max!=null?' .. '+r.threshold_max:''}`}</td><td style="font-weight:600;color:${x.pass?'var(--pass)':x.pass===false?'var(--fail)':'var(--na)'}">${x.pass?'PASS':x.pass===false?'FAIL':'N/A'}</td></tr>`}}
+   rows+=`<tr><td>${elLink(id)}</td><td>${esc(x.value??'-')} ${r.unit}</td><td>${r.threshold==null?esc(r.requirement):`${esc(r.operator)} ${r.threshold}${r.threshold_max!=null?' .. '+r.threshold_max:''}`}</td><td style="font-weight:600;color:${x.pass?'var(--pass)':x.pass===false?'var(--fail)':'var(--na)'}">${x.pass?'PASS':x.pass===false?'FAIL':'N/A'}</td></tr>`}}
   $('verdict').classList.remove('hint');
   $('verdict').innerHTML=`<p><span class="badge" style="background:var(--fail)">${f} fail</span> <span class="badge" style="background:var(--pass)">${p} pass</span></p><table><tr><th>Element</th><th>Measured</th><th>Requirement</th><th></th></tr>${rows}</table>
    <p><b>Interpretation.</b> ${esc(g.interpretation)}</p><p><b>From the figure.</b> ${esc(g.figure_findings)}</p>${ev.limitations?`<p><b>Limitations.</b> ${esc(ev.limitations)}</p>`:''}
@@ -248,12 +276,125 @@ function resetRun(){S.run={nodes:[],results:{},summaries:{},errors:{},outputs:[]
 function ready(){if(!S.model){status('Load a model first (step 1).','err');return false}if(!$('ctext').value.trim()){status('Give the clause text (step 3).','err');return false}return true}
 $('runBtn').onclick=async()=>{if(!ready())return;resetRun();S.runId=null;$('ruleDl').disabled=true;$('runBtn').disabled=true;status('Starting agent...');
  const be=$('backend').value==='openrouter'?'openrouter:'+$('orModel').value.trim():$('backend').value;
- try{const {id}=await api('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,clause_id:$('cid').value.trim()||'clause',title:$('ctitle').value,text:$('ctext').value,figures:S.selected,use_figures:$('useFig').checked,mode:$('mode').value,backend:be,api_key:$('apikey').value||null})});
+ try{const {id}=await api('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,clause_id:$('cid').value.trim()||'clause',title:$('ctitle').value,text:$('ctext').value,figures:S.selected,inputs:$('inputs').value,mode:$('mode').value,backend:be,api_key:$('apikey').value||null})});
   S.runId=id;const es=new EventSource(`/api/runs/${id}/events`);es.onmessage=m=>handle(JSON.parse(m.data));es.addEventListener('end',()=>es.close());es.onerror=()=>es.close();}
  catch(e){status(e.message,'err');$('runBtn').disabled=false}};
 $('refBtn').onclick=async()=>{if(!S.model){status('Load a model first (step 1).','err');return}const cid=$('preset').value||$('cid').value.trim();resetRun();S.runId=null;
  try{const r=await api('/api/replay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,reference:cid})});r.events.forEach(handle);logLine('<span class="hint">Reference graph: hand-written, executed without any language model.</span>')}catch(e){status(e.message,'err')}};
 $('ruleDl').onclick=()=>{if(S.runId)location.href=`/api/runs/${S.runId}/rule`};
+
+// ---------------- Model tab: standalone BIM viewer with selection and properties
+const MV=(()=>{const host=$('mview');const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(devicePixelRatio);host.prepend(r.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,0.05,5000);cam.up.set(0,0,1);cam.position.set(5,-10,8);const ctl=new OrbitControls(cam,r.domElement);ctl.enableDamping=true;
+ sc.add(new THREE.HemisphereLight(0xffffff,0x888888,1.1));const d=new THREE.DirectionalLight(0xffffff,1.0);d.position.set(5,-8,12);sc.add(d);
+ const grp=new THREE.Group();sc.add(grp);
+ const M={info:null,list:[],by:{},mesh:{},edges:{},sel:new Set(),hidden:new Set(),hiddenCls:new Set(),xray:false,res:false,tree:null,cache:{}};
+ const SELC=0x2f6bff;
+ function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w)return;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+ addEventListener('resize',resize);(function loop(){requestAnimationFrame(loop);if(!host.clientWidth)return;ctl.update();r.render(sc,cam);})();
+ function bg(){sc.background=new THREE.Color(document.documentElement.dataset.theme==='dark'?'#17171a':'#fbfbfa');}
+ function visible(id){const m=M.by[id];return !M.hidden.has(id)&&!M.hiddenCls.has(m.class)}
+ function repaint(){bg();const st=M.res&&S.run&&S.run.outputs.length?statusMap():{};const dark=document.documentElement.dataset.theme==='dark';
+  for(const [k,mesh] of Object.entries(M.mesh)){const id=Number(k),m=M.by[id],sp=m.class==='IfcSpace',on=M.sel.has(id);let col=dark?0x8a8a94:0xd4d4d0,op=sp?0.06:0.92;
+   if(m.class==='IfcDoor')col=dark?0xb08a5a:0xc9a27a;if(m.class.startsWith('IfcSanitary')||m.class.startsWith('IfcFurnish'))col=dark?0x7fa0b8:0xa9c4d8;
+   if(st[id]===true)col=0x1f9d55;else if(st[id]===false)col=0xd64545;
+   if(M.xray&&!on)op=sp?0.03:0.12;if(on){col=SELC;op=sp?0.4:0.98}
+   mesh.material.color.setHex(col);mesh.material.opacity=op;mesh.material.depthWrite=op>0.5;mesh.visible=visible(id);if(M.edges[id]){M.edges[id].visible=mesh.visible&&!sp&&!(M.xray&&!on);}}}
+ function load(info,list){M.info=info;M.list=list;M.by={};M.mesh={};M.edges={};M.sel.clear();M.hidden.clear();M.hiddenCls=new Set();M.cache={};grp.clear();
+  const ec=new THREE.LineBasicMaterial({color:0x55555c,transparent:true,opacity:0.5});
+  for(const m of list){M.by[m.id]=m;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.verts.map(v=>v/1000),3));g.setIndex(m.faces);g.computeVertexNormals();
+   const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({transparent:true,side:THREE.DoubleSide}));mesh.userData.id=m.id;grp.add(mesh);M.mesh[m.id]=mesh;
+   if(m.class!=='IfcSpace'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),ec);grp.add(e);M.edges[m.id]=e;}}
+  $('mname').textContent=info.name;classes();repaint();resize();fit([...Object.keys(M.mesh)].map(Number).filter(i=>M.by[i].class!=='IfcSpace'),'iso');
+  $('mprops').innerHTML='<p class="hint">Click an element in the view or the tree to see its IFC attributes, type, property sets, quantities and relations.</p>';
+  api(`/api/models/${info.id}/tree`).then(t=>{M.tree=t;tree();});}
+ function fit(ids,view){const box=new THREE.Box3();ids.forEach(i=>M.mesh[i]&&box.expandByObject(M.mesh[i]));if(box.isEmpty())return;
+  const c=box.getCenter(new THREE.Vector3()),s=Math.max(box.getSize(new THREE.Vector3()).length(),0.8);ctl.target.copy(c);
+  if(view==='top')cam.position.set(c.x,c.y-0.001,c.z+s*1.6);else{const dir=view==='iso'?new THREE.Vector3(0.45,-0.85,0.75):cam.position.clone().sub(ctl.target);if(dir.length()<1e-6)dir.set(0.45,-0.85,0.75);dir.normalize();cam.position.copy(c.clone().add(dir.multiplyScalar(s*1.7)));}}
+ function classes(){const cnt={};M.list.forEach(m=>cnt[m.class]=(cnt[m.class]||0)+1);
+  $('mclasses').innerHTML=Object.entries(cnt).sort().map(([c,n])=>`<label title="${c}"><input type="checkbox" data-c="${c}" ${M.hiddenCls.has(c)?'':'checked'}> ${c.replace('Ifc','')} <span class="hint">${n}</span></label>`).join('');
+  $('mclasses').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?M.hiddenCls.delete(i.dataset.c):M.hiddenCls.add(i.dataset.c);repaint();});}
+ function tree(){const q=$('msearch').value.trim().toLowerCase();
+  const match=n=>!q||[n.name,n.class,'#'+n.id,M.by[n.id]?.guid].some(x=>String(x??'').toLowerCase().includes(q));
+  const rec=(n,depth)=>{if(n.group){const kids=n.children.filter(match);if(!kids.length)return'';return`<details ${q||kids.length<=12?'open':''}><summary><span class="cls">${esc(n.group.replace('Ifc',''))} (${kids.length})</span></summary>${kids.map(k=>`<div class="leaf ${M.sel.has(k.id)?'on':''} ${M.by[k.id]?'':'nogeo'}" data-id="${k.id}" title="${esc(k.class)} #${k.id}">${esc(k.name)}</div>`).join('')}</details>`}
+   const inner=n.children.map(c=>rec(c,depth+1)).join('');if(q&&!inner&&!match(n))return'';
+   if(!n.children.length)return`<div class="leaf ${M.sel.has(n.id)?'on':''} ${M.by[n.id]?'':'nogeo'}" data-id="${n.id}">${esc(n.name)} <span class="cls">${esc(n.class.replace('Ifc',''))}</span></div>`;
+   return`<details open><summary><span data-id="${n.id}" class="${M.sel.has(n.id)?'on':''}">${esc(n.name)}</span> <span class="cls">${esc(n.class.replace('Ifc',''))}</span></summary>${inner}</details>`;};
+  $('mtreebox').innerHTML=M.tree?rec(M.tree,0)||'<span class="hint">No match.</span>':'';
+  $('mtreebox').querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{e.preventDefault();select(Number(el.dataset.id),e.ctrlKey||e.metaKey||e.shiftKey);if(M.mesh[el.dataset.id]&&e.detail>=2)fit([...M.sel]);});}
+ function select(id,add){if(id==null){M.sel.clear()}else if(add){M.sel.has(id)?M.sel.delete(id):M.sel.add(id)}else{M.sel=new Set([id])}
+  repaint();tree();const t=$('mtreebox').querySelector(`[data-id="${id}"]`);t&&t.scrollIntoView({block:'nearest'});props(id!=null&&M.sel.has(id)?id:[...M.sel].pop());}
+ const val=v=>{if(Array.isArray(v))return v.map(val).join('<br>');const s=String(v??'');const m=s.match(/^#(\d+) (Ifc\w+)(.*)$/);if(m)return`<a class="el" data-el="${m[1]}" data-local="1">${esc((m[3]||'').trim().replace(/^'|'$/g,'')||m[2])}</a> <span class="hint">${esc(m[2])} #${m[1]}</span>`;return typeof v==='number'?esc(Math.round(v*1000)/1000):esc(s)};
+ const tbl=o=>`<table>${Object.entries(o).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${val(v)}</td></tr>`).join('')}</table>`;
+ const sec=(title,body,open=true)=>`<details ${open?'open':''}><summary>${title}</summary>${body}</details>`;
+ async function props(id){if(id==null){$('mprops').innerHTML=`<p class="hint">${M.sel.size?M.sel.size+' selected':'Nothing selected.'}</p>`;return}
+  try{const p=M.cache[id]||(M.cache[id]=await api(`/api/models/${M.info.id}/elements/${id}`));
+   const psets=Object.entries(p.psets),qsets=Object.entries(p.qsets);let h=`<p style="font-size:15px;margin:0"><b>${esc(p.name||p.class)}</b></p><p class="hint" style="margin:2px 0 6px">${esc(p.class)}${p.predefined_type?' / '+esc(p.predefined_type):''} · #${p.id}</p>
+   <p class="mono" style="margin:0 0 6px">${esc(p.guid)} <a class="el" id="mcopy">copy</a></p>${M.sel.size>1?`<p class="hint">${M.sel.size} elements selected; showing the last one.</p>`:''}`;
+   h+=sec('Attributes',tbl(p.attributes));
+   if(p.type)h+=sec(`Type: ${esc(p.type.name||'')} <span style="text-transform:none;font-weight:400">${esc(p.type.class)}</span>`,tbl(p.type.attributes)+Object.entries(p.type.psets).map(([n,o])=>`<div class="sub">${esc(n)}</div>${tbl(o)}`).join(''));
+   h+=sec(`Property sets (${psets.length})`,psets.length?psets.map(([n,o])=>`<div class="sub">${esc(n)}</div>${tbl(o)}`).join(''):'<p class="hint">None on the occurrence.</p>');
+   h+=sec(`Quantities (${qsets.length})`,qsets.length?qsets.map(([n,o])=>`<div class="sub">${esc(n)}</div>${tbl(o)}`).join(''):'<p class="hint">No IfcElementQuantity in the file.</p>',qsets.length>0);
+   if(p.geometry)h+=sec('Geometry (computed, mm)',tbl({'Size x / y / z':p.geometry.size_mm.join(' / '),'Bounding box min':p.geometry.bbox_min_mm.join(', '),'Bounding box max':p.geometry.bbox_max_mm.join(', '),'Plan footprint (m²)':p.geometry.plan_area_m2}));
+   if(Object.keys(p.relations).length)h+=sec('Relations',tbl(p.relations));
+   $('mprops').innerHTML=h;$('mcopy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(p.guid);}
+  catch(e){$('mprops').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+ // click picking (ignore drags)
+ const ray=new THREE.Raycaster();let down=null;r.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4||e.button!==0)return;const b=r.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),cam);
+  const hits=ray.intersectObjects(Object.values(M.mesh).filter(m=>m.visible&&(!M.xray||M.sel.has(m.userData.id)||M.by[m.userData.id].class!=='IfcSpace')));
+  const hit=hits.find(h=>M.by[h.object.userData.id].class!=='IfcSpace')||hits[0];select(hit?hit.object.userData.id:null,e.ctrlKey||e.metaKey||e.shiftKey);});
+ const tog=(id,on)=>$(id).classList.toggle('on',on);
+ $('mFitAll').onclick=()=>fit(Object.keys(M.mesh).map(Number).filter(i=>visible(i)&&M.by[i].class!=='IfcSpace'));
+ $('mFitSel').onclick=()=>M.sel.size&&fit([...M.sel]);
+ $('mIso').onclick=()=>{if(!M.sel.size)return;M.hidden=new Set(Object.keys(M.mesh).map(Number).filter(i=>!M.sel.has(i)));repaint();fit([...M.sel]);};
+ $('mHide').onclick=()=>{M.sel.forEach(i=>M.hidden.add(i));M.sel.clear();repaint();tree();props(null);};
+ $('mShow').onclick=()=>{M.hidden.clear();M.hiddenCls.clear();classes();repaint();};
+ $('mXray').onclick=()=>{M.xray=!M.xray;tog('mXray',M.xray);repaint();};
+ $('mRes').onclick=()=>{M.res=!M.res;tog('mRes',M.res);repaint();};
+ $('mTop').onclick=()=>fit(Object.keys(M.mesh).map(Number).filter(i=>visible(i)&&M.by[i].class!=='IfcSpace'),'top');
+ $('mIso3').onclick=()=>fit(Object.keys(M.mesh).map(Number).filter(i=>visible(i)&&M.by[i].class!=='IfcSpace'),'iso');
+ $('mAllCls').onclick=()=>{M.hiddenCls.clear();classes();repaint();};
+ $('mNoSpace').onclick=()=>{M.hiddenCls.add('IfcSpace');classes();repaint();};
+ $('msearch').oninput=tree;
+ $('mSample').onclick=()=>$('loadSample').click();$('mUpload').onclick=()=>$('ifcFile').click();
+ addEventListener('keydown',e=>{if(!$('model').classList.contains('on')||e.target.matches('input,textarea,select'))return;const k=e.key.toLowerCase();
+  if(k==='escape')select(null);else if(k==='f')$('mFitAll').click();else if(k==='z')$('mFitSel').click();else if(k==='i')$('mIso').click();else if(k==='h')$('mHide').click();else if(k==='a')$('mShow').click();else if(k==='x')$('mXray').click();});
+ function open(id){document.querySelector('nav button[data-p="model"]').click();if(!M.info)return;select(id,false);if(M.mesh[id])fit([id]);}
+ return {load,resize,repaint,open,select};})();
+document.addEventListener('click',e=>{const a=e.target.closest('a.el[data-el]');if(!a)return;e.preventDefault();const id=Number(a.dataset.el);if(a.dataset.local)MV.select(id,false);else MV.open(id);});
+$('theme').addEventListener('click',()=>MV.repaint());
+
+// ---------------- modality comparison: text+figure vs text only vs figure only
+const CONDS=[['text+figure','Text + figure'],['text','Text only'],['figure','Figure only']];
+function runVerdicts(evs){const res={},v={};let done=null,err=null,nodes=[];for(const e of evs){if(e.type==='node'){res[e.node.id]=e.result;nodes.push(e.node)}if(e.type==='done')done=e;if(e.type==='error')err=e.message}
+ if(done)for(const o of done.graph.outputs){const r=res[o];if(!r||!r.results)continue;for(const [id,x] of Object.entries(r.results)){const prev=v[id];if(!prev||x.pass===false)v[id]={pass:x.pass,value:x.value,unit:r.unit}}}
+ return {v,done,err,nodes}}
+function cell(x){if(!x)return'<td class="hint">-</td>';const c=x.pass?'var(--pass)':x.pass===false?'var(--fail)':'var(--na)';return`<td><b style="color:${c}">${x.pass?'PASS':x.pass===false?'FAIL':'N/A'}</b> <span class="hint">${esc(x.value??'')}${x.unit&&x.unit!=='-'?' '+esc(x.unit):''}</span></td>`}
+function renderCmp(){const C=S.cmp;if(!C)return;const cols=[...(C.ref?[['ref','Reference rule (hand-written)']]:[]),...CONDS];
+ const V={};for(const [k] of cols)V[k]=k==='ref'?runVerdicts(C.ref):runVerdicts(C.runs[k]?.events||[]);
+ const ids=[...new Set(Object.values(V).flatMap(x=>Object.keys(x.v)))];
+ const head=`<tr><th>Element</th>${cols.map(([k,l])=>`<th>${esc(l)}${k!=='ref'&&C.runs[k]?.events.length?` <a class="el" data-show="${k}">show graph</a>`:''}${k==='ref'?` <a class="el" data-show="ref">show graph</a>`:''}</th>`).join('')}</tr>`;
+ const st=k=>{if(k==='ref')return'<span class="ok">done</span>';const R=C.runs[k];const x=V[k];return x.err?`<span class="err" title="${esc(x.err)}">failed: ${esc(x.err.slice(0,60))}</span>`:x.done?'<span class="ok">done</span>':`<span class="hint">running... ${x.nodes.length} calls</span>`};
+ const agree=k=>{if(!C.ref||k==='ref'||!V[k].done)return'-';const R=V.ref.v;const keys=Object.keys(R);if(!keys.length)return'-';const n=keys.filter(i=>V[k].v[i]&&V[k].v[i].pass===R[i].pass).length;return`${n} / ${keys.length}`};
+ const chain=k=>{const x=V[k];const g=x.done?x.done.graph:null;const kept=x.done?.kept;const ns=(g?g.nodes:x.nodes).filter(n=>!kept||kept.includes(n.id));return ns.map(n=>`<span class="badge" style="background:${COLORS[n.stage]}" title="${esc(JSON.stringify(n.args))}">${esc(n.tool.replace(/_/g,' '))}</span>`).join(' ')};
+ const share=k=>{const d=V[k].done;if(k==='ref')return C.refStats?Math.round(C.refStats.figure_share*100)+'%':'-';return d&&d.rule_stats&&d.rule_stats.total?Math.round(d.rule_stats.figure_share*100)+'%':'-'};
+ const tok=k=>{const d=V[k].done;return d&&d.usage&&d.usage.input_tokens?`${d.usage.input_tokens} / ${d.usage.output_tokens}`:'-'};
+ const row=(l,f)=>`<tr><td class="hint">${l}</td>${cols.map(([k])=>`<td>${f(k)}</td>`).join('')}</tr>`;
+ $('cmp').innerHTML=`<table>${head}${ids.map(i=>`<tr><td>${elLink(i)}</td>${cols.map(([k])=>cell(V[k].v[i])).join('')}</tr>`).join('')}
+  ${row('Status',st)}${row('Agrees with reference',agree)}${row('Rule (tools kept)',chain)}${row('Figure-sourced arguments',share)}${row('Tokens in / out',tok)}
+  ${row('Interpretation',k=>{const g=k==='ref'?C.refGraph:V[k].done?.graph;return`<span class="hint">${esc((g&&g.interpretation||'').slice(0,260))}</span>`})}
+  ${row('Read from the figure',k=>{const g=k==='ref'?C.refGraph:V[k].done?.graph;return`<span class="hint">${esc((g&&g.figure_findings||'').slice(0,260))}</span>`})}</table>`;
+ $('cmp').querySelectorAll('[data-show]').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();const k=a.dataset.show;resetRun();(k==='ref'?C.ref:C.runs[k].events).forEach(handle);S.runId=k==='ref'?null:C.runs[k].id;$('ruleDl').disabled=!S.runId;status(`Showing: ${k==='ref'?'reference rule':CONDS.find(c=>c[0]===k)[1]}`,'ok');});}
+$('cmpBtn').onclick=async()=>{if(!ready())return;if(!S.selected.length){status('Select at least one figure first: the figure-only and text+figure runs need it.','err');return}
+ const be=$('backend').value==='openrouter'?'openrouter:'+$('orModel').value.trim():$('backend').value;
+ S.cmp={runs:{},ref:null};$('cmpCard').style.display='';$('cmpCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+ const ref=$('preset').value;if(ref&&S.presets.find(p=>p.id===ref)?.reference){try{const r=await api('/api/replay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,reference:ref})});S.cmp.ref=r.events;const d=r.events.find(e=>e.type==='done');S.cmp.refGraph=d&&d.graph;S.cmp.refStats=d&&d.rule_stats;}catch{}}
+ renderCmp();status('Running three agents in parallel (text + figure, text only, figure only)...');
+ for(const [k] of CONDS){try{const {id}=await api('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,clause_id:$('cid').value.trim()||'clause',title:$('ctitle').value,text:$('ctext').value,figures:S.selected,inputs:k,mode:$('mode').value,backend:be,api_key:$('apikey').value||null})});
+   const R=S.cmp.runs[k]={id,events:[]};const es=new EventSource(`/api/runs/${id}/events`);es.onmessage=m=>{R.events.push(JSON.parse(m.data));renderCmp();if(Object.values(S.cmp.runs).every(r=>r.events.some(e=>e.type==='done'||e.type==='error'))&&Object.keys(S.cmp.runs).length===3)status('Comparison finished. Click "show graph" on a column to inspect that rule.','ok')};es.addEventListener('end',()=>es.close());es.onerror=()=>es.close();}
+  catch(e){S.cmp.runs[k]={id:null,events:[{type:'error',message:e.message}]};renderCmp();}}};
 
 // ---------------- tools page
 async function loadTools(){const t=await api('/api/tools');$('tools').innerHTML=`<div class="card span2" style="grid-column:1/-1"><h3>Atomic tool library</h3><p>General atomic tools in seven execution stages; none encodes a specific clause. The agent sees each tool's name, description and parameter schema and composes them; each call becomes a node in the rule graph, and every argument it sets carries a provenance tag (figure, text, text+figure, model data, default). Tools are plain Python functions in <code>figacc/tools.py</code>; add one with the <code>@tool</code> decorator and it appears here and in the agent's tool list.</p>

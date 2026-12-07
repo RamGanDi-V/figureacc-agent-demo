@@ -33,7 +33,7 @@ def cmd_run(a):
     for cid in a.clause:
         clause = load_clause(a.clauses, cid)
         print(f"\n== {cid}: {clause['title']}  (backend {a.backend}, mode {a.mode}, figures {'off' if a.no_figure else 'on'}, text {a.text})")
-        run = run_agent(model, clause, make_backend(a.backend), use_figures=not a.no_figure, text_key=a.text, max_steps=a.max_steps, mode=a.mode)
+        run = run_agent(model, clause, make_backend(a.backend), use_figures=not a.no_figure, inputs=a.inputs, text_key=a.text, max_steps=a.max_steps, mode=a.mode)
         rule = run.graph.prune()
         rule.save(out_dir / f"{cid}.rule.json")
         (out_dir / f"{cid}.transcript.json").write_text(json.dumps({"transcript": run.transcript, "usage": run.usage}, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
@@ -76,6 +76,7 @@ def main():
     r.add_argument("--clauses", default=str(DEFAULT_CLAUSES))
     r.add_argument("--backend", default="anthropic", help="anthropic | anthropic:<model> | openrouter:<model>")
     r.add_argument("--no-figure", action="store_true", help="Ablation: give the agent the text only.")
+    r.add_argument("--inputs", choices=["text+figure", "text", "figure"], default=None, help="Modality ablation (overrides --no-figure).")
     r.add_argument("--text", default="text", help="Clause text variant key in clauses.yaml, e.g. text_without_convention.")
     r.add_argument("--max-steps", type=int, default=25)
     r.add_argument("--mode", default="interactive", choices=["interactive", "oneshot"], help="oneshot = ablation: compose the whole rule blind, run after.")

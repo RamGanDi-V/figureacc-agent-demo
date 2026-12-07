@@ -60,3 +60,17 @@ def test_missing_key_message(client, monkeypatch):
             break
         time.sleep(0.1)
     assert "No anthropic API key" in server.JOBS[jid]["events"][-1]["message"]
+
+
+def test_model_tree_and_element_properties(client):
+    mid = client.post("/api/models/sample/ada_pilot.ifc").json()["id"]
+    tree = client.get(f"/api/models/{mid}/tree").json()
+    assert tree["class"] == "IfcProject"
+    storey = tree["children"][0]["children"][0]["children"][0]
+    assert storey["class"] == "IfcBuildingStorey"
+    door = next(g for g in storey["children"] if g.get("group") == "IfcDoor")["children"][0]
+    p = client.get(f"/api/models/{mid}/elements/{door['id']}").json()
+    assert p["type"]["class"] == "IfcDoorType" and p["geometry"]["size_mm"][2] > 2000
+    assert any("LiningThickness" in v for v in p["type"]["psets"].values())
+    assert "Contained in" in p["relations"]
+    assert client.get(f"/api/models/{mid}/elements/999999").status_code == 404
