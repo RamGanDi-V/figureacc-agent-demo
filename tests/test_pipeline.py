@@ -173,3 +173,21 @@ def test_new_references_verdicts(model):
     assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__r2.rule.json")) == {"D-B": False}
     assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__r3.rule.json")) == {"D-A": True, "D-B": False, "D-C": True}
     assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__r4.rule.json")) == {"D-A": True, "D-B": True, "D-C": False}
+
+
+def test_carpet_pile_height_datum(model):
+    """302.2 r4: pile height counts only the pile layer (Figure/Advisory datum); CP-2 is the datum trap."""
+    from figacc import tools
+    from figacc.experiment import verdicts
+
+    ref = Path(__file__).resolve().parents[1] / "rules" / "reference"
+    g = RuleGraph.load(ref / "ADA-Standards__302.2__r4.rule.json")
+    assert verdicts(model, g) == {"CP-1": True, "CP-2": True, "CT-3": True, "CP-4": False}
+    # the same graph with the whole build-up counted (no figure / advisory) flips CP-2
+    R = {}
+    R["c"] = tools.run_tool(model, R, "select_by_class", {"ifc_class": "IfcCovering"})
+    R["k"] = tools.run_tool(model, R, "filter_by_material", {"input": "c", "operator": "contains", "value": "carpet"})
+    assert {model.element(i).Name for i in R["k"]["ids"]} == {"CP-1", "CP-2", "CT-3", "CP-4"}  # vinyl VF-5 dropped
+    total = tools.run_tool(model, R, "measure_layer_thickness", {"input": "k", "layers": ".*"})
+    assert {model.element(int(i)).Name: v for i, v in total["values"].items()}["CP-2"] == 16.0
+    assert total["details"][R["k"]["ids"][0]]["layers"][0]["counted"] is True

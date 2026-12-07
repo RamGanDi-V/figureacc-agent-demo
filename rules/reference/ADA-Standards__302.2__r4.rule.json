@@ -1,0 +1,139 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "clause_id": "ADA-Standards__302.2#r4",
+  "clause_title": "Carpet: pile height",
+  "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent. Floor coverings with a carpet material; pile height = thickness of the pile layer only (top of pile to top of backing), at most 13 mm.",
+  "figure_findings": "Measuring datum from Figure 302.2 and Advisory 302.2 (both informational): the backing, cushion or pad is not counted. Counting the whole build-up fails CP-2 (pile 10 + backing 3 + pad 3 = 16 mm).",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcCovering"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "'Carpet or carpet tile' on floor surfaces: floor coverings"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "filter_by_attribute",
+      "args": {
+        "input": "n1",
+        "attribute": "PredefinedType",
+        "operator": "equals",
+        "value": "FLOORING"
+      },
+      "stage": "filter",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "attribute",
+          "source": "model_data",
+          "evidence": "IfcCovering.PredefinedType"
+        },
+        {
+          "arg": "operator",
+          "source": "default",
+          "evidence": ""
+        },
+        {
+          "arg": "value",
+          "source": "text",
+          "evidence": "floor surfaces (302.1)"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "filter_by_material",
+      "args": {
+        "input": "n2",
+        "operator": "contains",
+        "value": "carpet"
+      },
+      "stage": "filter",
+      "rationale": "",
+      "inputs": [
+        "n2"
+      ],
+      "provenance": [
+        {
+          "arg": "operator",
+          "source": "default",
+          "evidence": ""
+        },
+        {
+          "arg": "value",
+          "source": "text",
+          "evidence": "'Carpet or carpet tile' (both targets, one rule)"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "tool": "measure_layer_thickness",
+      "args": {
+        "input": "n3",
+        "layers": "pile"
+      },
+      "stage": "measure",
+      "rationale": "",
+      "inputs": [
+        "n3"
+      ],
+      "provenance": [
+        {
+          "arg": "layers",
+          "source": "text+figure",
+          "evidence": "Advisory 302.2 '(measured to the backing, cushion, or pad)' and Figure 302.2: the dimension line runs from the top of the pile to the top of the backing, so only the pile layer counts"
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "tool": "check_values",
+      "args": {
+        "input": "n4",
+        "operator": "<=",
+        "threshold": 13,
+        "requirement": "Pile height 13 mm maximum (302.2)"
+      },
+      "stage": "check",
+      "rationale": "",
+      "inputs": [
+        "n4"
+      ],
+      "provenance": [
+        {
+          "arg": "operator",
+          "source": "text",
+          "evidence": "'maximum'"
+        },
+        {
+          "arg": "threshold",
+          "source": "text",
+          "evidence": "'½ inch (13 mm)'"
+        },
+        {
+          "arg": "requirement",
+          "source": "text",
+          "evidence": "'Pile height shall be ½ inch (13 mm) maximum.'"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "n5"
+  ]
+}

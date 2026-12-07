@@ -79,6 +79,8 @@ def element_properties(model: Model, step_id: int) -> dict:
         "qsets": _psets(el, qtos_only=True, should_inherit=False),
         "relations": rel,
         "geometry": geo,
+        "material_layers": model.material_layers(step_id),
+        "materials": model.material_names(step_id),
     }
 
 

@@ -116,7 +116,7 @@
       "figures": [],
       "adcc": {
         "code": "N-S-P",
-        "reason": "Attachment is a construction state, confirmed by inspection, not in the model.",
+        "reason": "Attachment is a construction state confirmed by inspection (N-S-P); checking only that the carpet is joined to the floor would be a CT-P-E candidate.",
         "known": true
       },
       "notes": "",
@@ -147,10 +147,10 @@
       "figures": [],
       "adcc": {
         "code": "N-S-P",
-        "reason": "Firmness is decided by a test; the model can at most show whether a pad layer exists.",
+        "reason": "'Firm' has no quantified criterion and is decided by a test; the model can at most show whether a cushion or pad layer exists.",
         "known": true
       },
-      "notes": "'or no cushion or pad' is an alternative way to comply: kept inside this rule as a condition.",
+      "notes": "If a cushion or pad is present it and the backing must be firm; 'or no cushion or pad' is an alternative way to comply, kept inside this rule as a condition.",
       "checkable": false,
       "quotes_missing": []
     },
@@ -197,9 +197,10 @@
         "unit": "mm"
       },
       "measurement": {
-        "quote": "",
-        "convention": "",
-        "applies_to": ""
+        "quote": "A pile thickness up to ½ inch (13 mm) (measured to the backing, cushion, or pad) is allowed, although a lower pile provides easier wheelchair maneuvering.",
+        "convention": "From the top of the pile to the top of the backing (cushion or pad): only the pile layer counts.",
+        "applies_to": "carpet and carpet tile",
+        "source": "advisory+figure (both informational, ADA 104.3)"
       },
       "applicability": {
         "quote": "",
@@ -212,7 +213,7 @@
           "panel": "section",
           "slot": "measurement",
           "role": "F4",
-          "note": "Dimension line from the top of the pile to the top of the backing: the datum is only in the figure and the Advisory.",
+          "note": "The dimension line runs from the top of the pile to the top of the backing; backing, pad and floor are excluded.",
           "known": true
         }
       ],
@@ -221,7 +222,7 @@
         "reason": "Pile height read from the layer thickness attribute (CG-D-D if the layers are modelled as geometry).",
         "known": true
       },
-      "notes": "",
+      "notes": "Datum trap in the sample: CP-2 has pile 10 + backing 3 + pad 3 mm. Pile only = 10 mm (pass); whole build-up = 16 mm (fail).",
       "checkable": true,
       "quotes_missing": []
     },
@@ -229,7 +230,7 @@
       "id": "r5",
       "title": "Exposed edges fastened",
       "obligation_quote": "Exposed edges of carpet shall be fastened to floor surfaces",
-      "target": "exposed carpet edges",
+      "target": "exposed edges of carpet (literally carpet only)",
       "property": "fastening",
       "comparison": {
         "operator": "exists",
@@ -252,7 +253,7 @@
         "reason": "Fastening is a construction state.",
         "known": true
       },
-      "notes": "",
+      "notes": " The sentence names only 'carpet', not 'carpet tile': kept literal, carpet tile edges are not covered (intent or omission unclear).",
       "checkable": false,
       "quotes_missing": []
     },
@@ -260,7 +261,7 @@
       "id": "r6",
       "title": "Trim on the entire exposed edge",
       "obligation_quote": "shall have trim on the entire length of the exposed edge.",
-      "target": "exposed carpet edges",
+      "target": "exposed edges of carpet (literally carpet only)",
       "property": "trim coverage",
       "comparison": {
         "operator": ">=",
@@ -280,10 +281,10 @@
       "figures": [],
       "adcc": {
         "code": "CT-P-E",
-        "reason": "Trim must be physically joined along the whole exposed edge (candidate: needs trim modelled as its own object).",
+        "reason": "Trim must be joined along the whole exposed edge: the edge is derived from geometry and the trim must be its own object (CT-P-E candidate, to confirm).",
         "known": true
       },
-      "notes": "",
+      "notes": " The sentence names only 'carpet', not 'carpet tile': kept literal, carpet tile edges are not covered (intent or omission unclear).",
       "checkable": true,
       "quotes_missing": []
     },
@@ -311,7 +312,7 @@
       "figures": [],
       "adcc": {
         "code": "N-C-R",
-        "reason": "Content is in 303 (changes in level); becomes CG-D-D / CG-D-I once 303 is inlined.",
+        "reason": "The content is in 303 (changes in level); check by inlining 303's rules (then CG-D-D / CG-D-I).",
         "known": true
       },
       "notes": "",

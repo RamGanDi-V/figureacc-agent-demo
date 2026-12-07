@@ -32,6 +32,7 @@ import ifcopenshell
 import ifcopenshell.api
 import ifcopenshell.api.context
 import ifcopenshell.api.geometry
+import ifcopenshell.api.material
 import ifcopenshell.api.pset
 import ifcopenshell.api.root
 import ifcopenshell.api.spatial
@@ -183,6 +184,30 @@ def build(path: str) -> None:
     # vanity in toilet A along the east wall, eats the turning space
     element("IfcSanitaryTerminal", "Vanity-A", [rect_solid(f, 1750 - 550, 2600, 1750, 4200, 0, 850)], predefined="WASHHANDBASIN")
     element("IfcSanitaryTerminal", "Lavatory-B", [rect_solid(f, 4350 - 500, 4300, 4350, 4950, 0, 850)], predefined="WASHHANDBASIN")
+
+    # ---- floor coverings with material layer sets (ADA 302.2 pile height) ---------------
+    # Pile height is measured from the top of the pile to the top of the backing (Figure 302.2 and
+    # Advisory 302.2): only the pile layer counts. CP-2 is the datum trap: pile 10 mm passes, but its
+    # whole build-up (pile + backing + pad = 16 mm) would fail. All layers stored top first. Coverings stay
+    # out of the door clear floor spaces so the door rules keep their verdicts.
+    mats: dict[str, object] = {}
+
+    def layered(name, x0, y0, x1, y1, layers, object_type):
+        total = sum(t for _, _, t in layers)
+        e = element("IfcCovering", name, [rect_solid(f, x0, y0, x1, y1, 0, total)], predefined="FLOORING", ObjectType=object_type)
+        lset = ifcopenshell.api.material.add_material_set(f, name=f"{name} build-up", set_type="IfcMaterialLayerSet")
+        for layer_name, mat_name, t in layers:
+            m = mats.get(mat_name) or mats.setdefault(mat_name, ifcopenshell.api.material.add_material(f, name=mat_name, category="textile" if "arpet" in mat_name else "plastic"))
+            layer = ifcopenshell.api.material.add_layer(f, layer_set=lset, material=m)
+            ifcopenshell.api.material.edit_layer(f, layer=layer, attributes={"LayerThickness": float(t), "Name": layer_name})
+        ifcopenshell.api.material.assign_material(f, products=[e], type="IfcMaterialLayerSet", material=lset)
+        return e
+
+    layered("CP-1", 4500, 1900, 5300, 3300, [("Pile", "Carpet pile (nylon loop)", 8), ("Backing", "Carpet backing", 3)], "Carpet")
+    layered("CP-2", 7500, 100, 8900, 1600, [("Pile", "Carpet pile (nylon cut)", 10), ("Backing", "Carpet backing", 3), ("Pad", "Carpet pad (foam)", 3)], "Carpet")
+    layered("CT-3", 7600, 1900, 8900, 3300, [("Pile", "Carpet tile pile", 6), ("Backing", "Carpet tile backing", 5)], "Carpet tile")
+    layered("CP-4", 4500, 3500, 6400, 4900, [("Pile", "Carpet pile (shag)", 14), ("Backing", "Carpet backing", 3)], "Carpet")
+    layered("VF-5", 6500, 3500, 8900, 4900, [("Wear layer", "Vinyl sheet", 3)], "Vinyl")
 
     f.write(path)
     print(f"wrote {path}: {len(f.by_type('IfcProduct'))} products")

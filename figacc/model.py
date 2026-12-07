@@ -89,6 +89,30 @@ class Model:
             "predefined_type": ifcopenshell.util.element.get_predefined_type(el),
         }
 
+    def material_layers(self, step_id: int) -> list[dict]:
+        """Material layers of an element (occurrence or inherited from its type), top/outer first as stored:
+        [{material, name, category, thickness_mm}]. Empty when the element has no layer set."""
+        mat = ifcopenshell.util.element.get_material(self.ifc.by_id(step_id), should_inherit=True)
+        if mat is None:
+            return []
+        if mat.is_a("IfcMaterialLayerSetUsage"):
+            mat = mat.ForLayerSet
+        if not mat.is_a("IfcMaterialLayerSet"):
+            return []
+        return [{"material": getattr(l.Material, "Name", None) or "", "name": getattr(l, "Name", None) or "",
+                 "category": getattr(l, "Category", None) or "", "thickness_mm": round(float(l.LayerThickness) * self.length_to_mm, 2)}
+                for l in mat.MaterialLayers]
+
+    def material_names(self, step_id: int) -> list[str]:
+        """Every material name attached to an element (single material, layers, constituents, profiles, lists)."""
+        mat = ifcopenshell.util.element.get_material(self.ifc.by_id(step_id), should_inherit=True)
+        if mat is None:
+            return []
+        names = [getattr(mat, "Name", None)]
+        for m in ifcopenshell.util.element.get_materials(self.ifc.by_id(step_id), should_inherit=True) or []:
+            names.append(m.Name)
+        return [n for n in dict.fromkeys(names) if n]
+
     def summary(self) -> dict:
         """Short inventory the agent sees before planning: class counts and a few names."""
         out: dict[str, dict] = {}

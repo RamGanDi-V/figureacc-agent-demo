@@ -764,6 +764,8 @@ const MV=(()=>{const host=$('mview');const V=makeView(host,{damping:true,far:500
    h+=sec(`Property sets (${psets.length})`,psets.length?psets.map(([n,o])=>`<div class="sub">${esc(n)}</div>${tbl(o)}`).join(''):'<p class="hint">None on the occurrence.</p>');
    h+=sec(`Quantities (${qsets.length})`,qsets.length?qsets.map(([n,o])=>`<div class="sub">${esc(n)}</div>${tbl(o)}`).join(''):'<p class="hint">No IfcElementQuantity in the file.</p>',qsets.length>0);
    if(p.geometry)h+=sec('Geometry (computed, mm)',tbl({'Size x / y / z':p.geometry.size_mm.join(' / '),'Bounding box min':p.geometry.bbox_min_mm.join(', '),'Bounding box max':p.geometry.bbox_max_mm.join(', '),'Plan footprint (m²)':p.geometry.plan_area_m2}));
+   if((p.material_layers||[]).length)h+=sec(`Material layers (${p.material_layers.length}, ${Math.round(p.material_layers.reduce((t,l)=>t+l.thickness_mm,0)*100)/100} mm)`,`<table>${p.material_layers.map(l=>`<tr><td>${esc(l.name||l.category||'layer')}</td><td>${esc(l.material)} <b>${l.thickness_mm} mm</b></td></tr>`).join('')}</table>`);
+   else if((p.materials||[]).length)h+=sec('Materials',tbl({Material:p.materials.join(', ')}));
    if(Object.keys(p.relations).length)h+=sec('Relations',tbl(p.relations));
    $('mprops').innerHTML=h;$('mcopy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(p.guid);}
   catch(e){$('mprops').innerHTML=`<p class="err">${esc(e.message)}</p>`}}

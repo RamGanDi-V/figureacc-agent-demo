@@ -214,6 +214,20 @@ def filter_by_property(model: Model, results, input, pset, property, operator, v
 
 
 @tool(
+    "filter_by_material",
+    "filter",
+    "Keep elements with a material whose name matches (any material of the element: single material, layers of a "
+    "layer set, constituents; materials of its type are inherited), e.g. operator 'matches' value 'carpet'.",
+    {"input": NODE, "operator": OPERATORS, "value": {"type": "string"}},
+    ["input", "operator", "value"],
+    node_inputs=("input",),
+    output="elements",
+)
+def filter_by_material(model: Model, results, input, operator, value) -> Result:
+    return _elements(i for i in _ids(results, input) if any(_match(n, operator, value) for n in model.material_names(i)))
+
+
+@tool(
     "filter_by_value",
     "filter",
     "Keep the elements whose computed value (from a measure or aggregate node) passes a comparison, e.g. doorways "
@@ -506,6 +520,33 @@ def measure_height(model: Model, results, input, datum) -> Result:
             continue
         vals[i] = round(float({"top": g.bbox_max[2], "bottom": g.bbox_min[2], "extent": g.bbox_max[2] - g.bbox_min[2]}[datum]), 1)
     return _values(vals)
+
+
+@tool(
+    "measure_layer_thickness",
+    "measure",
+    "Thickness in mm of an element's material layer set (walls, slabs, coverings), summed over the layers whose "
+    "material or layer name matches the regular expression `layers` (case-insensitive); '.*' = whole build-up. "
+    "Which layers count is the measuring datum: e.g. only the pile of a carpet ('pile') versus pile + backing + pad "
+    "('.*'). Elements without a layer set, or with no matching layer, give no value. Details list every layer and "
+    "whether it was counted.",
+    {"input": NODE, "layers": {"type": "string", "description": "Regex on material / layer names, e.g. 'pile' or 'pile|backing' or '.*'."}},
+    ["input", "layers"],
+    node_inputs=("input",),
+    output="values (mm)",
+)
+def measure_layer_thickness(model: Model, results, input, layers) -> Result:
+    try:
+        rx = re.compile(layers or ".*", re.I)
+    except re.error as e:
+        raise ToolError(f"Bad regular expression for layers: {e}") from e
+    vals, det = {}, {}
+    for i in _ids(results, input):
+        ls = model.material_layers(i)
+        used = [l for l in ls if rx.search(f"{l['material']} {l['name']} {l['category']}")]
+        vals[i] = round(sum(l["thickness_mm"] for l in used), 2) if used else None
+        det[i] = {"layers": [{**l, "counted": l in used} for l in ls]} if ls else {"layers": [], "note": "no material layer set"}
+    return _values(vals, det)
 
 
 @tool(
@@ -828,6 +869,8 @@ def check_region_clear(model: Model, results, regions, obstacles, requirement, t
 
 # Result kinds a node-input argument takes, where it is not plain "elements".
 INPUT_KINDS: dict[str, dict[str, list[str]]] = {
+    "measure_layer_thickness": {"input": ["elements"]},
+    "filter_by_material": {"input": ["elements"]},
     "measure_distance": {"pairs": ["pairs"]},
     "measure_area": {"input": ["elements", "regions"]},
     "construct_turning_space": {"regions": ["regions"]},

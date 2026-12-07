@@ -779,12 +779,25 @@ class ReplayRequest(BaseModel):
     reference: str | None = None  # clause id of a reference graph in rules/reference
 
 
+def _reference_file(name: str) -> Path:
+    """Reference graph by file stem ('ADA-604.2'), experiment key ('ADA-Standards__404.2.3#r1') or
+    clause#rule as the Documents tab writes it ('404.2.3#r1')."""
+    stem = Path(name.replace("#", "__")).name
+    p = REFERENCE / f"{stem}.rule.json"
+    if p.exists():
+        return p
+    hits = sorted(REFERENCE.glob(f"*__{stem}.rule.json"))
+    if len(hits) == 1:
+        return hits[0]
+    raise HTTPException(404, f"No reference graph for {name}." + (f" Several match: {', '.join(h.name for h in hits)}" if hits else ""))
+
+
 @app.post("/api/replay")
 def replay(req: ReplayRequest):
     """Execute a rule graph without any language model (reference graphs or saved agent rules)."""
     model = _model(req.model_id)
     if req.reference:
-        g = RuleGraph.load(REFERENCE / f"{Path(req.reference).name}.rule.json")
+        g = RuleGraph.load(_reference_file(req.reference))
     elif req.rule:
         try:
             g = RuleGraph.from_dict(req.rule)
