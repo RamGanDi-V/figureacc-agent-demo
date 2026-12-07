@@ -8,6 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from functools import cached_property
 
+import os
+
 import ifcopenshell
 import ifcopenshell.geom
 import ifcopenshell.util.element
@@ -104,13 +106,40 @@ class Model:
             v["predefined_types"] = sorted(v["predefined_types"])
         return out
 
+    def tessellate_all(self, progress=None) -> None:
+        """Fill the geometry cache for every product in one multi-threaded pass.
+
+        Per-element create_shape is single-threaded and repeats set-up work, which makes large
+        files slow; the iterator shares it and uses all cores. Falls back silently per element."""
+        products = [el for el in self.ifc.by_type("IfcProduct") if not el.is_a("IfcOpeningElement")]
+        todo = {el.id() for el in products if el.id() not in self._geom and getattr(el, "Representation", None) is not None}
+        if not todo:
+            return
+        try:
+            it = ifcopenshell.geom.iterator(self._settings, self.ifc, os.cpu_count() or 1,
+                                            include=[self.ifc.by_id(i) for i in todo])
+        except Exception:
+            return
+        if not it.initialize():
+            return
+        done = 0
+        while True:
+            shape = it.get()
+            verts = np.array(shape.geometry.verts, dtype=float).reshape(-1, 3) * 1000.0
+            faces = np.array(shape.geometry.faces, dtype=int).reshape(-1, 3)
+            self._geom[shape.id] = Geometry(verts, faces) if len(verts) else None
+            done += 1
+            if progress:
+                progress(done, len(todo))
+            if not it.next():
+                break
+
     def mesh_payload(self, progress=None) -> list[dict]:
         """Triangle meshes for the HTML viewer. progress(done, total) is called per element."""
+        self.tessellate_all(progress)
         items = []
         products = self.ifc.by_type("IfcProduct")
-        for k, el in enumerate(products):
-            if progress:
-                progress(k, len(products))
+        for el in products:
             if el.is_a("IfcOpeningElement"):
                 continue
             geo = self.geometry(el.id())

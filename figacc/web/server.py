@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.responses import JSONResponse, FileResponse, HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
 from .. import atomic, experiment
@@ -152,7 +152,8 @@ def meshes(mid: str):
         MESH_PROGRESS[mid] = (done, total)
 
     try:
-        return m.mesh_payload(progress=report)
+        # JSONResponse skips FastAPI's per-value jsonable_encoder pass, which is slow on big vertex lists
+        return JSONResponse(m.mesh_payload(progress=report))
     finally:
         MESH_PROGRESS.pop(mid, None)
 
