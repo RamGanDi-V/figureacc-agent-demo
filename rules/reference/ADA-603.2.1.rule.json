@@ -1,0 +1,82 @@
+{
+  "format": "figureacc.rulegraph/v1",
+  "clause_id": "ADA-603.2.1",
+  "clause_title": "Toilet and Bathing Rooms - Turning Space",
+  "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent.",
+  "figure_findings": "-",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcSpace"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": []
+    },
+    {
+      "id": "n2",
+      "tool": "filter_by_attribute",
+      "args": {
+        "input": "n1",
+        "attribute": "Name",
+        "operator": "contains",
+        "value": "toilet"
+      },
+      "stage": "filter",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcSanitaryTerminal"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": []
+    },
+    {
+      "id": "n4",
+      "tool": "compute_turning_circle",
+      "args": {
+        "spaces": "n2",
+        "obstacles": "n3"
+      },
+      "stage": "compute",
+      "rationale": "",
+      "inputs": [
+        "n2",
+        "n3"
+      ]
+    },
+    {
+      "id": "n5",
+      "tool": "check_values",
+      "args": {
+        "input": "n4",
+        "operator": ">=",
+        "threshold": 1525,
+        "requirement": "60 in (1525 mm) diameter min"
+      },
+      "stage": "check",
+      "rationale": "",
+      "inputs": [
+        "n4"
+      ]
+    }
+  ],
+  "outputs": [
+    "n5"
+  ],
+  "meta": {
+    "backend": "reference",
+    "model": "human",
+    "text_variant": "text",
+    "figures": []
+  }
+}

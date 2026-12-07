@@ -1,0 +1,56 @@
+{
+  "format": "figureacc.rulegraph/v1",
+  "clause_id": "ADA-404.2.3",
+  "clause_title": "Doors - Clear Width",
+  "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent.",
+  "figure_findings": "-",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcDoor"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": []
+    },
+    {
+      "id": "n2",
+      "tool": "compute_door_clear_width",
+      "args": {
+        "input": "n1",
+        "measured_between": "door_face_and_stop"
+      },
+      "stage": "compute",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "check_values",
+      "args": {
+        "input": "n2",
+        "operator": ">=",
+        "threshold": 815,
+        "requirement": "32 in (815 mm) min"
+      },
+      "stage": "check",
+      "rationale": "",
+      "inputs": [
+        "n2"
+      ]
+    }
+  ],
+  "outputs": [
+    "n3"
+  ],
+  "meta": {
+    "backend": "reference",
+    "model": "human",
+    "text_variant": "text",
+    "figures": []
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "format": "figureacc.rulegraph/v1",
+  "clause_id": "ADA-604.2",
+  "clause_title": "Water Closets - Location",
+  "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent.",
+  "figure_findings": "-",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcSanitaryTerminal"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": []
+    },
+    {
+      "id": "n2",
+      "tool": "filter_by_attribute",
+      "args": {
+        "input": "n1",
+        "attribute": "PredefinedType",
+        "operator": "equals",
+        "value": "TOILETPAN"
+      },
+      "stage": "filter",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcWall"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": []
+    },
+    {
+      "id": "n4",
+      "tool": "compute_wall_distances",
+      "args": {
+        "sources": "n2",
+        "targets": "n3",
+        "report": "side"
+      },
+      "stage": "compute",
+      "rationale": "",
+      "inputs": [
+        "n2",
+        "n3"
+      ]
+    },
+    {
+      "id": "n5",
+      "tool": "check_values",
+      "args": {
+        "input": "n4",
+        "operator": "between",
+        "threshold": 405,
+        "threshold_max": 455,
+        "requirement": "16-18 in (405-455 mm)"
+      },
+      "stage": "check",
+      "rationale": "",
+      "inputs": [
+        "n4"
+      ]
+    }
+  ],
+  "outputs": [
+    "n5"
+  ],
+  "meta": {
+    "backend": "reference",
+    "model": "human",
+    "text_variant": "text",
+    "figures": []
+  }
+}

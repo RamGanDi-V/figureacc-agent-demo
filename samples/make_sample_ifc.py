@@ -1,0 +1,178 @@
+"""Build a small IFC4 test model for the ADA pilot clauses.
+
+Layout (plan, mm). A corridor runs along the south side; three rooms sit north of it.
+
+    y=5000 +-----------------------------------------------+
+           |            |               |                  |
+           | Toilet A   |  Toilet B     |  Office          |
+           | (too tight)|  (compliant)  |                  |
+    y=1800 +---D-A------+-----D-B-------+------D-C---------+
+           |                 Corridor                      |
+    y=0    +-----------------------------------------------+
+           x=0        1800            4400               9000
+
+Deliberate test cases:
+  * D-A  overall 850  -> clear width fails either way.
+  * D-B  overall 1000 -> passes either way.
+  * D-C  overall 950  -> passes if the door leaf is ignored (850), fails if the clear
+         width is measured from the face of the open door to the stop, as Figure 404.2.3
+         shows (810 < 815). Reading the figure changes the verdict.
+  * Toilet A: 1700 x 3100 room with the WC centreline 550 from the side wall (fails 604.2)
+    and a vanity that leaves no 1525 turning circle (fails 603.2.1 / 304.3.1).
+  * Toilet B: WC centreline 430 from the side wall (passes), turning circle fits.
+
+Run:  python samples/make_sample_ifc.py samples/ada_pilot.ifc
+"""
+
+from __future__ import annotations
+
+import sys
+
+import ifcopenshell
+import ifcopenshell.api
+import ifcopenshell.api.context
+import ifcopenshell.api.geometry
+import ifcopenshell.api.pset
+import ifcopenshell.api.root
+import ifcopenshell.api.spatial
+import ifcopenshell.api.aggregate
+import ifcopenshell.api.type
+import ifcopenshell.api.unit
+import numpy as np
+
+WALL_T = 100.0
+STOREY_H = 3000.0
+
+
+def rect_solid(f, x0, y0, x1, y1, z0, h):
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    profile = f.createIfcRectangleProfileDef(
+        "AREA", None, f.createIfcAxis2Placement2D(f.createIfcCartesianPoint((cx, cy))), abs(x1 - x0), abs(y1 - y0)
+    )
+    pos = f.createIfcAxis2Placement3D(f.createIfcCartesianPoint((0.0, 0.0, z0)))
+    return f.createIfcExtrudedAreaSolid(profile, pos, f.createIfcDirection((0.0, 0.0, 1.0)), h)
+
+
+def body(f, ctx, solids):
+    return f.createIfcShapeRepresentation(ctx, "Body", "SweptSolid", solids)
+
+
+def place(f, product, x=0.0, y=0.0, z=0.0, rot_deg=0.0):
+    m = np.eye(4)
+    a = np.radians(rot_deg)
+    m[:3, :3] = [[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]
+    m[:3, 3] = [x, y, z]
+    ifcopenshell.api.geometry.edit_object_placement(f, product=product, matrix=m, is_si=False)
+
+
+def build(path: str) -> None:
+    f = ifcopenshell.file(schema="IFC4")
+    project = ifcopenshell.api.root.create_entity(f, ifc_class="IfcProject", name="FigureACC ADA pilot")
+    units = [
+        ifcopenshell.api.unit.add_si_unit(f, unit_type="LENGTHUNIT", prefix="MILLI"),
+        ifcopenshell.api.unit.add_si_unit(f, unit_type="AREAUNIT"),
+        ifcopenshell.api.unit.add_si_unit(f, unit_type="PLANEANGLEUNIT"),
+    ]
+    ifcopenshell.api.unit.assign_unit(f, units=units)
+    model_ctx = ifcopenshell.api.context.add_context(f, context_type="Model")
+    ctx = ifcopenshell.api.context.add_context(f, context_type="Model", context_identifier="Body", target_view="MODEL_VIEW", parent=model_ctx)
+
+    site = ifcopenshell.api.root.create_entity(f, ifc_class="IfcSite", name="Site")
+    bldg = ifcopenshell.api.root.create_entity(f, ifc_class="IfcBuilding", name="Building")
+    storey = ifcopenshell.api.root.create_entity(f, ifc_class="IfcBuildingStorey", name="Ground floor")
+    ifcopenshell.api.aggregate.assign_object(f, products=[site], relating_object=project)
+    ifcopenshell.api.aggregate.assign_object(f, products=[bldg], relating_object=site)
+    ifcopenshell.api.aggregate.assign_object(f, products=[storey], relating_object=bldg)
+    for p in (site, bldg, storey):
+        place(f, p)
+
+    def element(cls, name, solids=None, predefined=None, **attrs):
+        e = ifcopenshell.api.root.create_entity(f, ifc_class=cls, name=name, predefined_type=predefined)
+        for k, v in attrs.items():
+            setattr(e, k, v)
+        place(f, e)
+        if solids:
+            ifcopenshell.api.geometry.assign_representation(f, product=e, representation=body(f, ctx, solids))
+        ifcopenshell.api.spatial.assign_container(f, products=[e], relating_structure=storey)
+        return e
+
+    # ---- walls: centred on grid lines, door gaps left open -----------------------
+    t = WALL_T / 2
+    walls = [
+        ("W-S", (0 - t, 0 - t, 9000 + t, 0 + t)),
+        ("W-N", (0 - t, 5000 - t, 9000 + t, 5000 + t)),
+        ("W-W", (0 - t, 0 - t, 0 + t, 5000 + t)),
+        ("W-E", (9000 - t, 0 - t, 9000 + t, 5000 + t)),
+        ("W-AB", (1800 - t, 1800, 1800 + t, 5000)),
+        ("W-BC", (4400 - t, 1800, 4400 + t, 5000)),
+    ]
+    # corridor wall (y=1800) with door gaps: D-A x 400..1250, D-B x 2500..3500, D-C x 6000..6950
+    gaps = [(400, 1250), (2500, 3500), (6000, 6950)]
+    xs = [0 - t] + [v for g in gaps for v in g] + [9000 + t]
+    for i in range(0, len(xs), 2):
+        walls.append((f"W-C{i // 2 + 1}", (xs[i], 1800 - t, xs[i + 1], 1800 + t)))
+    for name, (x0, y0, x1, y1) in walls:
+        element("IfcWall", name, [rect_solid(f, x0, y0, x1, y1, 0, STOREY_H)], predefined="SOLIDWALL")
+
+    # ---- spaces (interior faces) --------------------------------------------------
+    spaces = [
+        ("Corridor", "CORRIDOR", (0 + t, 0 + t, 9000 - t, 1800 - t)),
+        ("Toilet A", "TOILET", (0 + t, 1800 + t, 1800 - t, 5000 - t)),
+        ("Toilet B", "TOILET", (1800 + t, 1800 + t, 4400 - t, 5000 - t)),
+        ("Office", "OFFICE", (4400 + t, 1800 + t, 9000 - t, 5000 - t)),
+    ]
+    for name, usage, (x0, y0, x1, y1) in spaces:
+        s = ifcopenshell.api.root.create_entity(f, ifc_class="IfcSpace", name=name, predefined_type="INTERNAL")
+        s.LongName = name
+        place(f, s)
+        ifcopenshell.api.geometry.assign_representation(f, product=s, representation=body(f, ctx, [rect_solid(f, x0, y0, x1, y1, 0, STOREY_H - 200)]))
+        ifcopenshell.api.aggregate.assign_object(f, products=[s], relating_object=storey)
+        pset = ifcopenshell.api.pset.add_pset(f, product=s, name="Pset_SpaceCommon")
+        ifcopenshell.api.pset.edit_pset(f, pset=pset, properties={"Reference": usage})
+
+    # ---- doors: real door geometry with lining and panel properties -------------
+    lining = {"LiningDepth": 100.0, "LiningThickness": 50.0}
+    panel_depth = 40.0
+    doors = [("D-A", 400, 850), ("D-B", 2500, 1000), ("D-C", 6000, 950)]
+    for name, x, w in doors:
+        dtype = ifcopenshell.api.root.create_entity(f, ifc_class="IfcDoorType", name=f"Door {w}", predefined_type="DOOR")
+        dtype.OperationType = "SINGLE_SWING_LEFT"
+        rep = ifcopenshell.api.geometry.add_door_representation(
+            f, context=ctx, overall_height=2100.0, overall_width=float(w), operation_type="SINGLE_SWING_LEFT",
+            lining_properties=lining, panel_properties={"PanelDepth": panel_depth}, unit_scale=0.001,
+        )
+        props = [
+            f.createIfcDoorLiningProperties(ifcopenshell.guid.new(), None, f"{name} lining", None, lining["LiningDepth"], lining["LiningThickness"]),
+            f.createIfcDoorPanelProperties(ifcopenshell.guid.new(), None, f"{name} panel", None, panel_depth, "SWINGING", 1.0, "LEFT", None),
+        ]
+        dtype.HasPropertySets = props
+        d = ifcopenshell.api.root.create_entity(f, ifc_class="IfcDoor", name=name, predefined_type="DOOR")
+        d.OverallWidth, d.OverallHeight = float(w), 2100.0
+        place(f, d, x, 1800 - t, 0)
+        ifcopenshell.api.geometry.assign_representation(f, product=d, representation=rep)
+        ifcopenshell.api.type.assign_type(f, related_objects=[d], relating_type=dtype)
+        ifcopenshell.api.spatial.assign_container(f, products=[d], relating_structure=storey)
+
+    # ---- fixtures ------------------------------------------------------------------
+    def wc(name, centre_x, back_y):
+        # 380 wide pan with a 200 deep cistern against the north (rear) wall
+        sols = [
+            rect_solid(f, centre_x - 190, back_y - 700, centre_x + 190, back_y - 200, 0, 420),
+            rect_solid(f, centre_x - 250, back_y - 200, centre_x + 250, back_y, 0, 800),
+        ]
+        return element("IfcSanitaryTerminal", name, sols, predefined="TOILETPAN")
+
+    side_a = 0 + t  # Toilet A west interior face
+    side_b = 1800 + t  # Toilet B west interior face
+    wc("WC-A", side_a + 550, 5000 - t)
+    wc("WC-B", side_b + 430, 5000 - t)
+    # vanity in toilet A along the east wall, eats the turning space
+    element("IfcSanitaryTerminal", "Vanity-A", [rect_solid(f, 1750 - 550, 2600, 1750, 4200, 0, 850)], predefined="WASHHANDBASIN")
+    element("IfcSanitaryTerminal", "Lavatory-B", [rect_solid(f, 4350 - 500, 4300, 4350, 4950, 0, 850)], predefined="WASHHANDBASIN")
+
+    f.write(path)
+    print(f"wrote {path}: {len(f.by_type('IfcProduct'))} products")
+
+
+if __name__ == "__main__":
+    build(sys.argv[1] if len(sys.argv) > 1 else "samples/ada_pilot.ifc")

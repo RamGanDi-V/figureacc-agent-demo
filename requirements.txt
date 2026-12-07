@@ -1,0 +1,8 @@
+ifcopenshell>=0.8
+shapely>=2.1
+numpy
+pyyaml
+python-dotenv
+anthropic>=2.17
+openai>=1.40
+pytest

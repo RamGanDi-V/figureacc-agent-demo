@@ -1,0 +1,48 @@
+# Pilot clauses from the 2010 ADA Standards for Accessible Design (U.S. Access Board / DOJ).
+# Text is transcribed for the pilot; check it against the official edition before publishing
+# results: https://www.access-board.gov/ada/
+# Figures: put the official figure images in ./figures/ with the file names below
+# (U.S. federal works, public domain). Without a figure the agent runs text-only and the
+# report says so.
+
+ADA-404.2.3:
+  title: Doors - Clear Width
+  text: |
+    404.2.3 Clear Width. Door openings shall provide a clear width of 32 inches (815 mm)
+    minimum. Clear openings of doorways with swinging doors shall be measured between the
+    face of the door and the stop, with the door open 90 degrees.
+  # Ablation: the same clause without the measurement sentence, so only the figure says
+  # where the clear width is measured.
+  text_without_convention: |
+    404.2.3 Clear Width. Door openings shall provide a clear width of 32 inches (815 mm)
+    minimum.
+  figures:
+    - file: fig_404_2_3.png
+      caption: Figure 404.2.3 Clear Width of Doorways
+  scope_hint: All doors in the model.
+
+ADA-604.2:
+  title: Water Closets - Location
+  text: |
+    604.2 Location. The water closet shall be positioned with a wall or partition to the
+    rear and to one side. The centerline of the water closet shall be 16 inches (405 mm)
+    minimum to 18 inches (455 mm) maximum from the side wall or partition, except that the
+    water closet shall be 17 inches (430 mm) minimum and 19 inches (485 mm) maximum from
+    the side wall or partition in the ambulatory accessible toilet compartment specified
+    in 604.8.2. Water closets shall be arranged for a left-hand or right-hand approach.
+  figures:
+    - file: fig_604_2.png
+      caption: Figure 604.2 Water Closet Location
+  scope_hint: Water closets (toilets) in toilet rooms. No ambulatory compartments in the pilot model.
+
+ADA-603.2.1:
+  title: Toilet and Bathing Rooms - Turning Space
+  text: |
+    603.2.1 Turning Space. Turning space complying with 304 shall be provided within the room.
+    304.3.1 Circular Space. The turning space shall be a space of 60 inches (1525 mm)
+    diameter minimum. The space shall be permitted to include knee and toe clearance
+    complying with 306.
+  figures:
+    - file: fig_304_3.png
+      caption: Figure 304.3 Size of Turning Space
+  scope_hint: Toilet rooms.
