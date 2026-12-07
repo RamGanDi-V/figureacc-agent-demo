@@ -61,6 +61,10 @@ code{font-size:12px;background:var(--soft);padding:1px 4px;border-radius:4px}.mo
 dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--card);color:var(--ink)}dialog img{max-width:85vw;max-height:80vh;background:#fff}
 #theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:12px}
 #model{grid-template-columns:300px 1fr 400px}
+#exp{grid-template-columns:360px 1fr}#eside{overflow:auto;background:var(--card);padding:14px;border-right:1px solid var(--line)}#emain{overflow:auto;padding:14px}
+#eItems .it{display:flex;gap:6px;align-items:flex-start;font-size:12px;padding:2px 0}#eItems .it input{margin-top:2px}#eItems .it span{color:var(--mute)}
+#eReport .card{margin-bottom:14px}#eReport td,#eReport th{font-size:12px}.cell{display:inline-block;min-width:44px;text-align:center;border-radius:5px;padding:1px 6px;color:#fff;font-weight:600}
+.gain{font-weight:700}.gain.up{color:var(--pass)}.gain.down{color:var(--fail)}
 #docs{grid-template-columns:300px 1fr 560px}#dside,#dclause{overflow:auto;background:var(--card);padding:14px}#dside{border-right:1px solid var(--line)}#dclause{border-left:1px solid var(--line)}
 #dgal{overflow:auto;padding:14px}.dh{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:14px 0 6px;font-weight:600}.dh:first-child{margin-top:0}
 .gallery.big{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));max-height:none;gap:10px}.gallery.big .fig img{height:150px}.gallery.big .fig div{height:auto;max-height:30px;font-size:11px}
@@ -94,7 +98,7 @@ mark.q{border-radius:3px;padding:0 1px;color:inherit}.badge.st-draft{background:
 </style>
 <script type="importmap">__IMPORTMAP__</script>
 </head><body>
-<header><h1>FigureACC</h1><nav><button data-p="docs">Documents</button><button data-p="demo" class="on">Demo</button><button data-p="model">Model</button><button data-p="tools">Tools</button></nav><span id="keys"></span><button id="theme" title="Light / dark">Dark</button></header>
+<header><h1>FigureACC</h1><nav><button data-p="docs">Documents</button><button data-p="demo" class="on">Demo</button><button data-p="model">Model</button><button data-p="tools">Tools</button><button data-p="exp">Experiments</button></nav><span id="keys"></span><button id="theme" title="Light / dark">Dark</button></header>
 
 <section class="page" id="docs">
 <aside id="dside">
@@ -155,7 +159,7 @@ mark.q{border-radius:3px;padding:0 1px;color:inherit}.badge.st-draft{background:
  <div class="card" id="figview"><h3>Figures sent to the agent</h3><div class="imgs" id="figimgs"><span class="hint">No figure selected.</span></div></div>
  <div class="card span2" id="gcard"><h3>Tool composition = rule representation <span class="hint" style="text-transform:none">(data flows left to right: each wire carries one tool's result into a named input of the next; click a node or a wire to see the data; drag nodes to move them)</span></h3>
   <div class="row" id="gbar"><button class="btn" id="gEdit" title="Rewire, change arguments, add or delete tools, then run the edited graph">Edit graph</button>
-   <span class="row" id="gtools" style="display:none;gap:6px"><select id="gAdd"></select><button class="btn" id="gAddBtn">Add tool</button><button class="btn" id="gUndo" title="Ctrl+Z">Undo</button><button class="btn" id="gBlank" title="Start an empty graph and compose it by hand">New blank</button><button class="btn primary" id="gRun">Run graph</button></span>
+   <span class="row" id="gtools" style="display:none;gap:6px"><select id="gAdd"></select><button class="btn" id="gAddBtn">Add tool</button><button class="btn" id="gUndo" title="Ctrl+Z">Undo</button><button class="btn" id="gBlank" title="Start an empty graph and compose it by hand">New blank</button><button class="btn primary" id="gRun">Run graph</button><button class="btn" id="gRef" title="Save this graph as the ground truth for the rule in the Clause step (used by Experiments)">Save as reference</button></span>
    <button class="btn" id="gTidy" title="Lay the nodes out again">Tidy</button><button class="btn" id="gZo" title="Zoom out (Ctrl+wheel)">−</button><button class="btn" id="gZi" title="Zoom in (Ctrl+wheel)">+</button><button class="btn" id="gFit" title="Fit the whole graph">Fit</button><button class="btn" id="gFull" title="Full screen with node detail beside it (Esc to close)">⛶ Full screen</button><button class="btn" id="gDl" title="Download the graph as shown (edits included)">Download JSON</button><span class="hint" id="gmsg"></span></div>
   <div id="glegend"></div>
   <div id="gsvg"><span class="hint" style="display:block;padding:10px">Nothing run yet. Run the agent or a reference rule, or press Edit graph, then New blank, to compose one by hand.</span></div></div>
@@ -164,6 +168,24 @@ mark.q{border-radius:3px;padding:0 1px;color:inherit}.badge.st-draft{background:
  <div class="card span2" id="cmpCard" style="display:none"><h3>Input comparison: same clause, same model, different inputs <span class="hint" style="text-transform:none">(per element verdict; the reference column is the hand-written rule)</span></h3><div id="cmp"></div></div>
  <div class="card span2"><h3>Agent log</h3><div id="log" class="hint">-</div></div>
 </div>
+</section>
+
+<section class="page" id="exp">
+<aside id="eside">
+ <h3 class="dh">IFC model</h3><div id="eModel" class="hint">Load a model in the Demo tab first.</div>
+ <h3 class="dh">Rules <a class="el" id="eAll" style="text-transform:none;font-weight:400">all</a> · <a class="el" id="eNone" style="text-transform:none;font-weight:400">none</a></h3>
+ <p class="hint" style="margin:0 0 4px">Rules with a reference graph (ground truth). Atomic rules appear once you save a reference for them from the graph editor ("Save as reference").</p>
+ <div id="eItems" class="hint">loading...</div>
+ <h3 class="dh">Conditions</h3><div id="eConds"></div>
+ <h3 class="dh">Models</h3>
+ <label style="margin:0"><input type="checkbox" id="eDemoModel" checked> the model chosen in the Demo tab: <code id="eDemoSpec"></code></label>
+ <label>More OpenRouter model ids, one per line (for cross-model comparison)</label><textarea id="eMore" style="min-height:50px;font-family:ui-monospace,monospace;font-size:12px" placeholder="anthropic/claude-sonnet-...&#10;openai/gpt-..."></textarea>
+ <div class="row" style="margin-top:8px"><span class="hint">Repeats</span><input type="number" id="eRep" value="1" min="1" max="10" style="width:64px"><input type="text" id="eName" class="grow" placeholder="name (optional)"></div>
+ <div class="row" style="margin-top:8px"><button class="btn primary" id="eStart">Run experiment</button><span class="hint" id="eCount"></span></div>
+ <p class="hint">Every run is one agent session and costs tokens. Start with one model and one repeat.</p>
+ <h3 class="dh">Past experiments</h3><div id="ePast" class="hint">none</div>
+</aside>
+<div id="emain"><div class="pbar" id="eBar"><i></i><span></span></div><div id="eReport"><p class="hint">Pick rules, conditions and models, then Run experiment. The report shows accuracy per condition, a rule by condition table, what changed when the figure was added (which arguments, from which source), and the gain by figure role.</p></div></div>
 </section>
 
 <section class="page" id="model">
@@ -502,6 +524,10 @@ $('gRun').onclick=async()=>{const R=S.run;if(!R||!R.nodes.length){$('gmsg').inne
   R.results={};R.summaries={};R.errors={};R.dirty=false;R.graph=null;r.events.forEach(handle);if(R.graph)R.graph.meta={...(R.graph.meta||{}),edited:true};
   const errs=Object.keys(R.errors).length;$('gmsg').innerHTML=errs?`<span class="err">Ran with ${errs} failing node(s); click a red node for the message.</span>`:'<span class="ok">Edited graph executed on the model (no language model involved).</span>';
   logLine('<span class="hint">Edited rule graph executed by hand.</span>')}catch(e){$('gmsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+$('gRef').onclick=async()=>{const R=S.run;if(!R||!R.nodes.length)return;let key=$('cid').value.trim();
+ if(key.includes('#')&&S.doc&&!key.includes('__'))key=`${S.doc.name.replace(/\.pdf$/i,'')}__${key}`;key=prompt('Reference for which rule? (pilot id like ADA-404.2.3, or <doc>__<clause>#<atom>)',key);if(!key)return;
+ const send=ow=>api('/api/reference',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,graph:graphJSON(),overwrite:ow})});
+ try{let r;try{r=await send(false)}catch(e){if(!/exists/.test(e.message)||!confirm(`${e.message} Overwrite it?`))throw e;r=await send(true)}$('gmsg').innerHTML=`<span class="ok">Saved as reference: ${esc(r.file)}</span>`;loadExpItems()}catch(e){$('gmsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
 $('gDl').onclick=()=>{if(!S.run||!S.run.nodes.length)return;const b=new Blob([JSON.stringify(graphJSON(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${graphJSON().clause_id}.rule.json`;a.click()};
 addEventListener('keydown',e=>{if(!$('demo').classList.contains('on')||!E.on||!S.run||e.target.matches('input,textarea,select'))return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('gUndo').click()}else if((e.key==='Delete'||e.key==='Backspace')&&S.run.sel){e.preventDefault();delNode(S.run.sel)}});
@@ -546,6 +572,40 @@ $('runBtn').onclick=async()=>{if(!ready())return;resetRun();S.runId=null;$('rule
 $('refBtn').onclick=async()=>{if(!S.model){status('Load a model first (step 1).','err');return}const cid=$('preset').value||$('cid').value.trim();resetRun();S.runId=null;
  try{const r=await api('/api/replay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,reference:cid})});r.events.forEach(handle);logLine('<span class="hint">Reference graph: hand-written, executed without any language model.</span>')}catch(e){status(e.message,'err')}};
 $('ruleDl').onclick=()=>{if(S.runId)location.href=`/api/runs/${S.runId}/rule`};
+
+// ---------------- Experiments tab: conditions x rules x models, and what the figure changed
+const XC={text:'Text only',figure:'Figure only','text+figure':'Text + figure',oneshot:'Text + figure, one-shot'};
+const EX={items:[],cur:null,timer:null};
+$('eConds').innerHTML=Object.entries(XC).map(([k,l])=>`<label style="margin:2px 0;color:var(--ink)"><input type="checkbox" data-cond="${k}" ${k==='text'||k==='text+figure'?'checked':''}> ${l}</label>`).join('');
+async function loadExpItems(){try{EX.items=await api('/api/experiments/items')}catch{EX.items=[]}const keep=new Set([...document.querySelectorAll('#eItems input:checked')].map(x=>x.value));
+ $('eItems').classList.remove('hint');$('eItems').innerHTML=EX.items.map(it=>`<label class="it" style="margin:0;color:var(--ink)"><input type="checkbox" value="${esc(it.key)}" ${keep.size?keep.has(it.key)?'checked':'':it.kind.startsWith('pilot')?'checked':''}><div><b>${esc(it.key)}</b> <span>${esc(it.kind)}${it.status?` (${esc(it.status)})`:''}</span><br><span>${it.figures} figure(s)${it.figures_missing?`, <span class="err">${it.figures_missing} missing</span>`:''}${it.roles.length?` · roles ${it.roles.map(esc).join(', ')}`:''}</span></div></label>`).join('')||'<span class="hint">No rule has a reference graph yet.</span>';expCount()}
+function expSpecs(){const l=[];if($('eDemoModel').checked)l.push(backendSpec());$('eMore').value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(m=>l.push(m.includes(':')?m:'openrouter:'+m));return[...new Set(l)]}
+function expCount(){const n=document.querySelectorAll('#eItems input:checked').length,c=document.querySelectorAll('#eConds input:checked').length,b=expSpecs().length,r=+$('eRep').value||1;$('eCount').textContent=`${n*c*b*r} runs`;$('eDemoSpec').textContent=backendSpec();$('eModel').innerHTML=S.model?`<span class="ok">${esc(S.model.name)}</span>`:'Load a model in the Demo tab first.'}
+['eItems','eConds'].forEach(id=>$(id).addEventListener('change',expCount));$('eMore').oninput=expCount;$('eRep').oninput=expCount;$('eDemoModel').onchange=expCount;
+$('eAll').onclick=()=>{document.querySelectorAll('#eItems input').forEach(x=>x.checked=true);expCount()};$('eNone').onclick=()=>{document.querySelectorAll('#eItems input').forEach(x=>x.checked=false);expCount()};
+async function loadPast(){try{const l=await api('/api/experiments');$('ePast').classList.toggle('hint',!l.length);$('ePast').innerHTML=l.length?l.map(x=>`<div><a class="el" data-exp="${esc(x.id)}">${esc(x.name)}</a> <span class="hint">${x.done}/${x.total} runs · ${esc((x.config?.conditions||[]).join(', '))}</span></div>`).join(''):'none';
+ $('ePast').querySelectorAll('[data-exp]').forEach(a=>a.onclick=()=>openExp(a.dataset.exp))}catch{}}
+$('eStart').onclick=async()=>{if(!S.model){$('eReport').innerHTML='<p class="err">Load an IFC model in the Demo tab first.</p>';return}
+ const body={model_id:S.model.id,items:[...document.querySelectorAll('#eItems input:checked')].map(x=>x.value),conditions:[...document.querySelectorAll('#eConds input:checked')].map(x=>x.dataset.cond),backends:expSpecs(),repeats:+$('eRep').value||1,api_key:$('apikey').value||null,name:$('eName').value.trim()};
+ try{const r=await api('/api/experiments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});openExp(r.id);loadPast()}catch(e){$('eReport').innerHTML=`<p class="err">${esc(e.message)}</p>`}};
+async function openExp(id){clearTimeout(EX.timer);EX.cur=id;const tick=async()=>{if(EX.cur!==id)return;let j;try{j=await api(`/api/experiments/${id}`)}catch(e){$('eReport').innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+  bar('eBar',j.finished?false:j.done/j.total,`${j.done} / ${j.total} runs${j.current?' · now: '+j.current:''}`);renderExp(j);if(!j.finished)EX.timer=setTimeout(tick,1500);else loadPast()};tick()}
+const epct=x=>x==null?'-':Math.round(x*100)+'%';
+const accCol=x=>x==null?'var(--na)':`hsl(${Math.round(x*120)},55%,42%)`;
+function renderExp(j){const R=j.report;if(!R){$('eReport').innerHTML=`<p class="hint">${esc(j.name)}: waiting for the first run...</p>`;return}const cs=R.conditions,bs=R.backends;
+ const sum=`<div class="card"><h3>Accuracy by condition</h3><p class="hint" style="margin-top:0">Accuracy = share of runs whose pass/fail verdict matches the reference graph on every element. ${esc(j.name)} · model file ${esc(j.model||'')} · <a class="el" href="/api/experiments/${encodeURIComponent(j.id)}/csv">CSV of all runs</a></p>
+  <table><tr><th>Model</th><th>Condition</th><th>Runs</th><th>Accuracy</th><th>Element agreement</th><th>Figure-sourced args</th><th>Tools in rule</th><th>Failed runs</th><th>Input tokens / run</th></tr>
+  ${R.summary.map(r=>`<tr><td class="mono">${esc(r.backend)}</td><td>${esc(XC[r.condition]||r.condition)}</td><td>${r.runs}</td><td><span class="sbar" style="width:${(r.accuracy||0)*90}px;background:${accCol(r.accuracy)}"></span>${epct(r.accuracy)}</td><td>${epct(r.element_agreement)}</td><td>${epct(r.figure_share)}</td><td>${r.nodes??'-'}</td><td>${r.failed_runs||''}</td><td>${r.tokens?Math.round(r.tokens):'-'}</td></tr>`).join('')}</table></div>`;
+ const head=bs.flatMap(b=>cs.map(c=>`<th>${esc(XC[c]||c)}${bs.length>1?`<br><span class="hint mono">${esc(b.split(':').pop())}</span>`:''}</th>`)).join('');
+ const mat=`<div class="card"><h3>Rule by condition (correct runs / runs)</h3><table><tr><th>Rule</th><th>Figure roles</th>${head}</tr>${R.matrix.map(m=>`<tr><td><b>${esc(m.item)}</b><br><span class="hint">${esc(m.kind||'')}</span></td><td>${m.roles.map(esc).join(', ')||'<span class="hint">-</span>'}</td>${bs.flatMap(b=>cs.map(c=>{const x=m.cells[`${b}|${c}`];return`<td>${x?`<span class="cell" style="background:${accCol(x.correct/x.runs)}">${x.correct}/${x.runs}</span>`:'-'}</td>`})).join('')}</tr>`).join('')}</table></div>`;
+ const tf=cs.includes('text')&&cs.includes('text+figure');
+ const chg=`<div class="card"><h3>What the figure changed (text only &rarr; text + figure)</h3>${!tf?'<p class="hint">Run both "Text only" and "Text + figure" to see this.</p>':R.changes.length?R.changes.map(c=>`<div style="border-top:1px solid var(--line);padding:8px 0"><p style="margin:0 0 4px"><b>${esc(c.item)}</b> <span class="mono hint">${esc(c.backend)}</span> <span class="gain ${c.gain>0?'up':'down'}">${c.gain>0?'+':''}${Math.round(c.gain*100)} pts</span> <span class="hint">(${c.text.correct}/${c.text.runs} &rarr; ${c.text_figure.correct}/${c.text_figure.runs} correct${c.roles.length?'; figure roles '+c.roles.map(esc).join(', '):''})</span></p>
+  ${c.diff.length?`<table><tr><th>Tool · argument</th><th>Text only</th><th>Text + figure</th><th>Reference</th><th>Evidence given for the text + figure value</th></tr>${c.diff.map(d=>`<tr><td><code>${esc(d.tool)}</code> · <code>${esc(d.arg)}</code></td><td>${esc(JSON.stringify(d.text))} ${d.text_source?`<span class="badge" style="background:${SRC[d.text_source]||'#999'}">${esc(SRCL[d.text_source]||d.text_source)}</span>`:''}</td><td>${esc(JSON.stringify(d.text_figure))} ${d.text_figure_source?`<span class="badge" style="background:${SRC[d.text_figure_source]||'#999'}">${esc(SRCL[d.text_figure_source]||d.text_figure_source)}</span>`:''}</td><td>${esc(JSON.stringify(d.reference))}${d.fixed?' <span class="ok">&#10003; fixed by the figure</span>':''}</td><td class="hint">${esc(d.evidence||'')}</td></tr>`).join('')}</table>`:'<p class="hint">Same arguments; the difference is in the tool chain.</p>'}
+  ${c.text_chain.join()!==c.figure_chain.join()?`<p class="hint">Text only: ${c.text_chain.map(esc).join(' &rarr; ')||'-'}<br>Text + figure: ${c.figure_chain.map(esc).join(' &rarr; ')||'-'}</p>`:''}</div>`).join(''):'<p class="hint">No rule changed between text only and text + figure.</p>'}</div>`;
+ const roles=`<div class="card"><h3>Gain by figure role (atomic rules)</h3><p class="hint" style="margin-top:0">Mean change in accuracy from text only to text + figure, grouped by the role of the paired figures (from the confirmed atomic rules).</p><table><tr><th>Role</th><th>Rules</th><th>Mean gain</th></tr>${R.roles.map(r=>`<tr><td>${esc(r.role)} <span class="hint">${esc(AT.roles[r.role]||'')}</span></td><td>${r.rules}</td><td class="gain ${r.mean_gain>0?'up':r.mean_gain<0?'down':''}">${r.mean_gain>0?'+':''}${Math.round(r.mean_gain*100)} pts</td></tr>`).join('')}</table></div>`;
+ const fails=j.rows.filter(r=>!r.ok);const fl=fails.length?`<div class="card"><h3>Failed runs (${fails.length})</h3>${fails.slice(0,20).map(r=>`<p class="mono" style="margin:2px 0">${esc(r.item)} · ${esc(r.condition)} · ${esc(r.backend)}: <span class="err">${esc(r.error||'')}</span></p>`).join('')}</div>`:'';
+ $('eReport').innerHTML=sum+chg+mat+(tf?roles:'')+fl;}
+document.querySelector('nav button[data-p="exp"]').addEventListener('click',()=>{loadExpItems();loadPast();expCount()});
 
 // ---------------- Model tab: standalone BIM viewer with selection and properties
 const MV=(()=>{const host=$('mview');const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(devicePixelRatio);host.prepend(r.domElement);

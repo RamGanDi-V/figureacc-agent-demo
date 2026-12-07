@@ -24,7 +24,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
-from .. import atomic
+from .. import atomic, experiment
 from ..agent import run_agent
 from ..docs import extract_figures, figures_for_clause, find_clause
 from ..graph import RuleGraph, Trace, execute_node
@@ -551,6 +551,142 @@ def atomic_save(req: AtomicSaveRequest):
     data = atomic.check(dict(req.data), text, req.data.get("figures_available", [])) if text else req.data
     p = atomic.save(req.doc, req.clause_id, data)
     return {"file": str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p), **atomic.load(req.doc, req.clause_id)}
+
+
+# ----------------------------------------------------------------------------- experiments
+
+EXP_JOBS: dict[str, dict] = {}
+
+
+class ReferenceSave(BaseModel):
+    key: str  # 'ADA-404.2.3' or '<doc>__<clause>#<atom>'
+    graph: dict
+    overwrite: bool = False
+
+
+@app.post("/api/reference")
+def save_reference(req: ReferenceSave):
+    """Save a graph made in the editor as the reference (ground truth) for a rule."""
+    p = experiment.reference_path(req.key)
+    if p.exists() and not req.overwrite:
+        raise HTTPException(409, f"{p.name} exists.")
+    g = RuleGraph.from_dict({**req.graph, "clause_id": req.key})
+    g.interpretation = req.graph.get("interpretation") or "Hand-made reference graph (graph editor)."
+    g.meta = {**(g.meta or {}), "reference": True, "made_in": "graph editor"}
+    p.parent.mkdir(parents=True, exist_ok=True)
+    g.save(p)
+    return {"file": str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p)}
+
+
+@app.get("/api/experiments/items")
+def experiment_items():
+    return [{k: v for k, v in it.items() if k != "figure_paths"} | {"figures": len(it["figure_paths"])} for it in experiment.items(DATA)]
+
+
+class ExperimentRequest(BaseModel):
+    model_id: str
+    items: list[str]
+    conditions: list[str] = ["text", "text+figure"]
+    backends: list[str] = ["openrouter"]
+    repeats: int = 1
+    api_key: str | None = None
+    name: str = ""
+
+
+def _exp_dir(eid: str) -> Path:
+    return DATA / "experiments" / Path(eid).name
+
+
+def _exp_report(rows: list[dict]) -> dict:
+    info = {it["key"]: it for it in experiment.items(DATA)}
+    refs = {}
+    for k in {r["item"] for r in rows}:
+        p = experiment.reference_path(k)
+        if p.exists():
+            refs[k] = json.loads(p.read_text(encoding="utf-8"))
+    return experiment.report(rows, info, refs)
+
+
+@app.post("/api/experiments")
+def start_experiment(req: ExperimentRequest):
+    model = _model(req.model_id)
+    its = {it["key"]: it for it in experiment.items(DATA)}
+    chosen = [its[k] for k in req.items if k in its]
+    conds = [c for c in req.conditions if c in experiment.CONDITIONS]
+    if not chosen or not conds or not req.backends:
+        raise HTTPException(400, "Pick at least one rule, one condition and one model.")
+    eid = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:4]
+    d = _exp_dir(eid)
+    d.mkdir(parents=True, exist_ok=True)
+    plan = [(it, c, be, r) for it in chosen for c in conds for be in req.backends for r in range(max(1, req.repeats))]
+    job = EXP_JOBS[eid] = {"id": eid, "name": req.name or eid, "total": len(plan), "done": 0, "rows": [], "finished": False, "current": "", "model": Path(str(getattr(model, "path", req.model_id))).name,
+                           "config": {"items": [it["key"] for it in chosen], "conditions": conds, "backends": req.backends, "repeats": req.repeats}}
+
+    def work():
+        refs = {it["key"]: experiment.verdicts(model, RuleGraph.load(REFERENCE / it["reference"])) for it in chosen}
+        for it, c, be, r in plan:
+            job["current"] = f"{it['key']} · {c} · {be} · run {r + 1}"
+            try:
+                backend = make_backend(be, api_key=req.api_key)
+                row = experiment.run_one(model, it, c, backend, refs[it["key"]])
+                row["model"] = getattr(backend, "model", None)
+            except Exception as e:
+                row = {"item": it["key"], "condition": c, "ok": False, "all_correct": False, "error": str(e)}
+            row.update(backend=be, repeat=r)
+            job["rows"].append(row)
+            job["done"] += 1
+            (d / "results.json").write_text(json.dumps({k: v for k, v in job.items() if k != "rows"} | {"rows": job["rows"]}, ensure_ascii=False, default=str), encoding="utf-8")
+        job["finished"] = True
+        job["current"] = ""
+        (d / "results.json").write_text(json.dumps({k: v for k, v in job.items() if k != "rows"} | {"rows": job["rows"]}, ensure_ascii=False, default=str), encoding="utf-8")
+
+    threading.Thread(target=work, daemon=True).start()
+    return {"id": eid, "total": len(plan)}
+
+
+def _exp_job(eid: str) -> dict:
+    if eid in EXP_JOBS:
+        return EXP_JOBS[eid]
+    f = _exp_dir(eid) / "results.json"
+    if not f.exists():
+        raise HTTPException(404, "No such experiment.")
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+@app.get("/api/experiments")
+def list_experiments():
+    out = []
+    for f in sorted((DATA / "experiments").glob("*/results.json"), reverse=True):
+        try:
+            j = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        out.append({k: j.get(k) for k in ("id", "name", "total", "done", "finished", "config")})
+    return out
+
+
+@app.get("/api/experiments/{eid}")
+def experiment_status(eid: str):
+    j = _exp_job(eid)
+    rows = j.get("rows", [])
+    slim = [{k: v for k, v in r.items() if k not in ("graph", "trace")} for r in rows]
+    return _jsonable({k: v for k, v in j.items() if k != "rows"} | {"rows": slim, "report": _exp_report(rows) if rows else None})
+
+
+@app.get("/api/experiments/{eid}/csv")
+def experiment_csv(eid: str):
+    import csv
+    import io
+
+    rows = _exp_job(eid).get("rows", [])
+    keys = ["item", "condition", "backend", "model", "repeat", "ok", "all_correct", "element_agreement", "nodes", "explored", "errors", "figure_share", "input_tokens", "output_tokens", "seconds", "error"]
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=keys, extrasaction="ignore")
+    w.writeheader()
+    w.writerows(rows)
+    from fastapi.responses import Response
+
+    return Response(buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="experiment-{Path(eid).name}.csv"'})
 
 
 class ReplayRequest(BaseModel):

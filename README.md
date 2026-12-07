@@ -93,6 +93,18 @@ role: F1 redundant, F2 test to geometry, F3 relation, F4 datum, F5 region, F0 no
 one atomic rule (with the exceptions and measurement methods that govern it) and its figures.
 `rules/atomic/ADA-Standards__404.2.3.json` is a draft written in this session for review.
 
+## Experiments tab
+
+Pick rules that have a reference graph (pilot clauses, the same clauses with the measuring
+sentence removed (`~no-convention`, so only the figure says how to measure), and atomic rules
+whose reference was saved from the graph editor with **Save as reference**), conditions (text
+only, figure only, text + figure, one-shot), one or more models and repeats. Runs go in the
+background (`figacc/experiment.py`, results in `webdata/experiments/<id>/results.json`, CSV
+download). The report gives accuracy per condition, a rule by condition table, **what the figure
+changed**: for each rule whose accuracy moved between text only and text + figure, the arguments
+that differ, their provenance and evidence, and whether the figure value matches the reference.
+It also gives the mean gain by figure role (F1-F5 from the confirmed atomic rules).
+
 ## Graph editor
 
 The Demo tab shows the rule graph as a data-flow diagram: each node has named input ports on the

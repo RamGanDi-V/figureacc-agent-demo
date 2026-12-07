@@ -100,7 +100,7 @@ def test_tool_stats_after_run(client, monkeypatch):
     assert st["top_chains"][0]["chain"] == "select_by_class → measure_width → check_values"
     assert st["recent"][0]["inputs"] == "text"
     ref = client.get("/api/tools/stats?source=reference").json()
-    assert ref["records"] == 4 and ref["tools"][0]["calls"] > 0
+    assert ref["records"] == len(list(server.REFERENCE.glob("*.rule.json"))) and ref["tools"][0]["calls"] > 0
 
 
 def test_pdf_upload_reports_progress(client, tmp_path):
@@ -186,3 +186,29 @@ def test_atomic_rules_draft_and_save(client, monkeypatch, tmp_path):
     assert r["status"] == "confirmed" and r["atoms"][0]["figures"][0]["known"] and not r["atoms"][1]["figures"][0]["known"]
     assert client.get("/api/atomic/rule", params={"doc": "ADA.pdf", "clause": "404.2.3"}).json()["clause_id"] == "404.2.3"
     assert client.get("/api/atomic").json()[0]["status"] == "confirmed"
+
+
+def test_experiment_reports_figure_gain(client, monkeypatch):
+    """A model that reads the datum from the figure: text only fails once the measuring sentence is gone."""
+    import time
+
+    from tests.fake_backends import FigAware
+
+    monkeypatch.setattr(server, "make_backend", lambda spec, api_key=None: FigAware())
+    keys = [i["key"] for i in client.get("/api/experiments/items").json()]
+    assert "ADA-404.2.3~no-convention" in keys
+    mid = client.post("/api/models/sample/ada_pilot.ifc").json()["id"]
+    j = client.post("/api/experiments", json={"model_id": mid, "items": ["ADA-404.2.3", "ADA-404.2.3~no-convention"], "conditions": ["text", "text+figure"], "backends": ["openrouter:fake"]}).json()
+    for _ in range(200):
+        s = client.get(f"/api/experiments/{j['id']}").json()
+        if s["finished"]:
+            break
+        time.sleep(0.1)
+    rep = s["report"]
+    acc = {r["condition"]: r["accuracy"] for r in rep["summary"]}
+    assert acc == {"text": 0.5, "text+figure": 1.0}
+    ch = rep["changes"][0]
+    assert ch["item"] == "ADA-404.2.3~no-convention" and ch["gain"] == 1.0
+    d = ch["diff"][0]
+    assert (d["tool"], d["arg"], d["text"], d["text_figure"], d["text_figure_source"], d["fixed"]) == ("measure_width", "datum", "overall", "door_face_to_stop", "figure", True)
+    assert client.get(f"/api/experiments/{j['id']}/csv").text.startswith("item,condition")
