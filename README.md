@@ -114,6 +114,10 @@ the reference graphs and writes `results.csv` (agreement, figure share of argume
 | ADA 603.2.1 / 304.3.1 turning circle ≥ 1525 mm | Toilet A fail, Toilet B pass | Construct stage: free area minus fixtures, then place the circle. 304.3 allows knee/toe clearance (`ignore_obstacles_above_mm`). |
 | ADA 404.2.4.1 maneuvering clearance, front approach, pull side | D-A fail (vanity in the space), D-B, D-C pass | Table gives 1525 / 455 mm; Figure 404.2.4.1(a) says where the rectangle sits (swing side, beyond the latch, from the door face). |
 
+## Reporting a bad figure crop
+
+`python -m figacc.docs debug <file.pdf> <page>` writes `debug_page<N>.png` next to the PDF: captions in blue, drawing clusters in red, frame boxes in green, final crops in orange, plus a JSON summary. Send that image when a crop looks wrong.
+
 ## Tests
 
 ```bash

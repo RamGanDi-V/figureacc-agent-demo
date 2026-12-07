@@ -127,3 +127,5 @@ def test_boxed_figures_drawn_with_lines_and_merged_text_blocks(tmp_path):
     assert by["3"]["bbox"][1] > 306 and by["3"]["bbox"][3] > 780  # own frame, caption included
     assert by["2"]["bbox"][3] < 316
     assert by["3"]["caption"].startswith("Figure 3 Clear Floor")
+    assert len(figs) == 2  # the frames are not reported again as unlabelled graphics
+    assert by["2"]["bbox"][1] <= 40 and by["3"]["bbox"][3] >= 790  # whole box, labels outside the drawing included

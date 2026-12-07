@@ -55,18 +55,39 @@ def _merge(rects: list[pymupdf.Rect], gap: float) -> list[pymupdf.Rect]:
 
 
 def _frames(page) -> list[pymupdf.Rect]:
-    """Large stroked rectangles: many code books (e.g. Singapore BCA) draw a box around each figure and its caption."""
-    out = []
+    """Large stroked rectangles: many code books (e.g. Singapore BCA) draw a box around each
+    figure and its caption. Boxes come as 're'/'qu' items or as four lines (one path or four)."""
     pw = page.rect.width
+    big = lambda r: r.width >= 0.3 * pw and r.height >= 40  # noqa: E731
+    out, hs, vs = [], [], []
     for d in page.get_drawings():
-        r = pymupdf.Rect(d["rect"])
-        if r.width < 0.3 * pw or r.height < 40:
-            continue
         items = d.get("items", [])
-        is_box = any(it[0] in ("re", "qu") for it in items) or (len(items) == 4 and all(it[0] == "l" for it in items))
-        if is_box:
-            out.append(r)
-    return out
+        for it in items:
+            if it[0] == "re" and big(pymupdf.Rect(it[1])):
+                out.append(pymupdf.Rect(it[1]))
+            elif it[0] == "qu" and big(it[1].rect):
+                out.append(pymupdf.Rect(it[1].rect))
+            elif it[0] == "l":
+                a, b = it[1], it[2]
+                if abs(a.y - b.y) < 1 and abs(a.x - b.x) >= 0.3 * pw:
+                    hs.append((min(a.x, b.x), max(a.x, b.x), a.y))
+                elif abs(a.x - b.x) < 1 and abs(a.y - b.y) >= 40:
+                    vs.append((min(a.y, b.y), max(a.y, b.y), a.x))
+    # boxes made of separate lines: two long horizontals joined by verticals at both ends
+    tol = 3
+    for i, (x0, x1, ya) in enumerate(hs):
+        for xb0, xb1, yb in hs[i + 1 :]:
+            if abs(x0 - xb0) > tol or abs(x1 - xb1) > tol or abs(ya - yb) < 40:
+                continue
+            top, bot = min(ya, yb), max(ya, yb)
+            side = lambda x: any(abs(vx - x) <= tol and vy0 <= top + tol and vy1 >= bot - tol for vy0, vy1, vx in vs)  # noqa: E731
+            if side(x0) and side(x1):
+                out.append(pymupdf.Rect(x0, top, x1, bot))
+    uniq = []
+    for r in out:
+        if not any(abs(r.x0 - u.x0) < 1 and abs(r.y0 - u.y0) < 1 and abs(r.x1 - u.x1) < 1 and abs(r.y1 - u.y1) < 1 for u in uniq):
+            uniq.append(r)
+    return uniq
 
 
 def _captions(page) -> list[tuple]:
@@ -123,7 +144,7 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
         graphics += [pymupdf.Rect(i["bbox"]) for i in page.get_image_info()]
         # boxed figures (a frame around drawing + caption): the box is the figure
         boxed = []
-        for f in sorted(_frames(page), key=lambda r: r.width * r.height):
+        for f in sorted(_frames(page), key=lambda r: -r.width * r.height):  # outermost box first
             inside = [(cr, t) for cr, t in captions if f.contains(cr) and CAPTION.match(t)]
             if len(inside) == 1 and not any(f.contains(b) for b, _ in boxed):
                 boxed.append((f, inside[0]))
@@ -143,6 +164,10 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
         groups: dict[int, list] = {}
         for g in graphics:
             best, best_d = None, 1e9
+            inside = [ci for ci, (cr, t) in enumerate(captions) if g.contains(cr) and CAPTION.match(t)]
+            if len(inside) == 1:  # caption drawn inside the graphic's own frame
+                groups.setdefault(inside[0], []).append(g)
+                continue
             for ci, (cr, _) in enumerate(captions):
                 overlap = min(g.x1, cr.x1) - max(g.x0, cr.x0)
                 if overlap <= 0:
@@ -259,3 +284,52 @@ def figures_for_clause(figures: list[dict], number: str) -> list[dict]:
                 out.append(f)
                 break
     return out
+
+
+def debug_page(pdf_path: str | Path, page_no: int, out_png: str | Path, zoom: float = 1.5) -> dict:
+    """Draw what the extractor sees on one page: captions (blue), drawing clusters (red),
+    frame boxes (green) and the final figure crops (orange, thick). For reporting crop problems."""
+    import tempfile
+
+    doc = pymupdf.open(pdf_path)
+    page = doc[page_no - 1]
+    caps = _captions(page)
+    try:
+        clusters = [pymupdf.Rect(r) for r in page.cluster_drawings(x_tolerance=8, y_tolerance=8)]
+    except Exception:
+        clusters = []
+    frames = _frames(page)
+    single = pymupdf.open()
+    single.insert_pdf(doc, from_page=page_no - 1, to_page=page_no - 1)
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td) / "one.pdf"
+        single.save(tmp)
+        figs = extract_figures(tmp, Path(td) / "f")["figures"]
+    p = single[0]
+    sh = p.new_shape()
+    for color, rects, w in [((0, 0.3, 1), [c for c, _ in caps], 1), ((1, 0, 0), clusters, 0.8), ((0, 0.7, 0), frames, 1.5), ((1, 0.5, 0), [pymupdf.Rect(f["bbox"]) for f in figs], 2.5)]:
+        for r in rects:
+            sh.draw_rect(r)
+            sh.finish(color=color, width=w)
+    sh.commit()
+    p.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).save(out_png)
+    return {
+        "page": page_no,
+        "captions": [[round(v) for v in c] + [t[:60]] for c, t in caps],
+        "clusters": [[round(v) for v in r] for r in clusters],
+        "frames": [[round(v) for v in r] for r in frames],
+        "drawings": len(page.get_drawings()),
+        "figures": [[round(v) for v in f["bbox"]] + [f["caption"][:40]] for f in figs],
+    }
+
+
+if __name__ == "__main__":  # python -m figacc.docs debug <pdf> <page>
+    import json
+    import sys
+
+    if len(sys.argv) >= 4 and sys.argv[1] == "debug":
+        out = Path(sys.argv[2]).with_name(f"debug_page{sys.argv[3]}.png")
+        print(json.dumps(debug_page(sys.argv[2], int(sys.argv[3]), out), indent=1))
+        print("annotated page written to", out)
+    else:
+        print("usage: python -m figacc.docs debug <file.pdf> <page number>")
