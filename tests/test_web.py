@@ -212,3 +212,10 @@ def test_experiment_reports_figure_gain(client, monkeypatch):
     d = ch["diff"][0]
     assert (d["tool"], d["arg"], d["text"], d["text_figure"], d["text_figure_source"], d["fixed"]) == ("measure_width", "datum", "overall", "door_face_to_stop", "figure", True)
     assert client.get(f"/api/experiments/{j['id']}/csv").text.startswith("item,condition")
+
+
+def test_port_kinds_match_tool_inputs(client):
+    """Every node input port declares the result kinds its tool really reads."""
+    t = {x["name"]: x for x in client.get("/api/tools").json()}
+    assert t["filter_by_value"]["accepts"] == {"input": ["values"]}
+    assert t["measure_projection"]["accepts"] == {"regions": ["regions"], "obstacles": ["elements"]}

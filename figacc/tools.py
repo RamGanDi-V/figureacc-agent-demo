@@ -836,6 +836,7 @@ INPUT_KINDS: dict[str, dict[str, list[str]]] = {
     "check_exists": {"input": ["regions", "values"]},
     "check_region_clear": {"regions": ["regions"], "obstacles": ["elements"]},
     "measure_projection": {"regions": ["regions"], "obstacles": ["elements"]},
+    "filter_by_value": {"input": ["values"]},
 }
 
 
