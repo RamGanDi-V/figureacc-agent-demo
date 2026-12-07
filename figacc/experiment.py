@@ -7,7 +7,9 @@ ground truth:
   * the same pilot clauses without their measuring sentence (key suffix ~no-convention), where
     only the figure says how to measure
   * atomic rules (rules/atomic/<doc>__<clause>.json) that have a reference graph saved as
-    rules/reference/<doc>__<clause>__<atom>.rule.json (made in the graph editor).
+    rules/reference/<doc>__<clause>__<rule>.rule.json (made in the graph editor). The agent gets
+    the whole clause (text + all its figures) and is asked to check that one rule; it is scored on
+    that rule alone. Rules with a measurement sentence also run without it (~no-convention).
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ from pathlib import Path
 import yaml
 
 from .agent import run_agent
+from .atomic import without as _without
 from .graph import RuleGraph, execute
 from .model import Model
 
@@ -62,19 +65,26 @@ def items(webdata: Path) -> list[dict]:
     for p in sorted(ATOMIC.glob("*.json")):
         d = json.loads(p.read_text(encoding="utf-8"))
         stem = p.stem.split("__")[0]
-        docdir = next((x for x in sorted((webdata / "docs").glob(f"src-{stem.lower()}-*"))), None) if (webdata / "docs").exists() else None
-        for a in d.get("atoms", []):
-            key = f"{p.stem}#{a['id']}"
+        docdir = next(iter(sorted((webdata / "docs").glob(f"src-{stem.lower()}-*"))), None) if (webdata / "docs").exists() else None
+        fids = d.get("figures_available", [])
+        paths = [docdir / "figures" / f"{f}.png" for f in fids] if docdir else []
+        caps = {}
+        if docdir and (docdir / "index.json").exists():
+            caps = {f["id"]: f["caption"] for f in json.loads((docdir / "index.json").read_text(encoding="utf-8"))["figures"]}
+        for r in d.get("rules", []):
+            key = f"{p.stem}#{r['id']}"
             ref = reference_path(key)
             if not ref.exists():
                 continue
-            rel = [o for o in d["atoms"] if a["id"] in (o.get("governs") or [])]
-            text = "\n".join([a.get("quote") or a.get("statement", ""), *[("EXCEPTION: " if o["kind"] == "exception" else "") + (o.get("quote") or o.get("statement", "")) for o in rel]])
-            pairs = [f for f in a.get("figures", []) if f.get("role") != "F0"]
-            paths = [docdir / "figures" / f"{f['figure']}.png" for f in pairs] if docdir else []
-            out.append({"key": key, "kind": "atomic rule", "title": f"{d.get('clause_title', d.get('clause_id'))}: {a.get('applies_to', '')}", "text": text,
-                        "figure_paths": [str(x) for x in paths if x.exists()], "figures_missing": len(pairs) - sum(1 for x in paths if x.exists()),
-                        "captions": [f["figure"] for f in pairs], "roles": sorted({f["role"] for f in pairs}), "status": d.get("status", "draft"), "reference": ref.name})
+            pairs = [f for f in r.get("figures", []) if f.get("role") != "F0"]
+            base = {"key": key, "kind": "atomic rule", "title": f"{d.get('clause_title', d.get('clause_id'))}: {r.get('title', '')}",
+                    "clause_title": d.get("clause_title", ""), "text": d.get("clause_text", ""), "task": r.get("obligation_quote", ""), "task_title": r.get("title", ""),
+                    "figure_paths": [str(x) for x in paths if x.exists()], "figures_missing": len(fids) - sum(1 for x in paths if x.exists()),
+                    "captions": [caps.get(f, f) for f in fids], "roles": sorted({f["role"] for f in pairs}), "slots": sorted({f.get("slot", "") for f in pairs}), "status": d.get("status", "draft"), "reference": ref.name}
+            out.append(base)
+            mq = (r.get("measurement") or {}).get("quote")
+            if mq:  # ablation: the measuring sentence removed, only the figure says how to measure
+                out.append({**base, "key": f"{key}~no-convention", "kind": "atomic rule, measuring sentence removed", "text": _without(base["text"], mq)})
     return out
 
 
@@ -90,7 +100,8 @@ def verdicts(model: Model, graph: RuleGraph, trace=None) -> dict:
 
 def run_one(model: Model, item: dict, condition: str, backend, ref_verdicts: dict) -> dict:
     cfg = CONDITIONS[condition]
-    clause = {"id": item["key"], "title": item["title"], "text": item["text"], "figures": [{"caption": c} for c in item["captions"]], "figure_paths": [Path(p) for p in item["figure_paths"]]}
+    clause = {"id": item["key"].split("~")[0], "title": item.get("clause_title") or item["title"], "text": item["text"], "task": item.get("task", ""), "task_title": item.get("task_title", ""),
+              "figures": [{"caption": c} for c in item["captions"]], "figure_paths": [Path(p) for p in item["figure_paths"]]}
     row = {"item": item["key"], "condition": condition, "reference": ref_verdicts}
     t0 = time.time()
     try:

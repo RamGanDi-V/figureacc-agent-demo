@@ -152,8 +152,15 @@ def run_agent(
         )
     else:
         body = clause[text_key].strip()
+    task = ""
+    if clause.get("task"):  # one atomic rule of the clause; the rest gives definitions, conditions, exceptions
+        task = (
+            "\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to "
+            "measure it, where it applies and its exceptions):\n"
+            + (f"\"{clause.get('task_title') or 'one requirement'}\"" if inputs == "figure" else clause["task"].strip())
+        )
     prompt = (
-        f"Clause {clause['id']} - {clause['title']}\n\n{body}\n\n"
+        f"Clause {clause['id']} - {clause['title']}\n\n{body}{task}\n\n"
         + (f"Attached figure(s):\n{captions}\n\n" if figures else "No figure is attached.\n\n")
         + f"Scope hint: {clause.get('scope_hint', '-')}\n\n"
         + "IFC model inventory (class: count, examples, predefined types):\n"

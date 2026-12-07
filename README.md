@@ -84,14 +84,29 @@ rule graph stores it and reports the share of figure-derived arguments per rule.
 The Documents tab opens the code books in `regulations/sources/` (or an uploaded PDF), lists
 clauses, shows all figure crops (with "show on page"), and sends a clause to the Demo tab.
 
-A clause is split into **atomic rules**: one checkable requirement each (kinds: requirement,
-exception, condition, measurement_method, definition), with a verbatim quote (checked against the
-clause text and highlighted in it) and the supporting figures, each with a panel, a note and a
-role: F1 redundant, F2 test to geometry, F3 relation, F4 datum, F5 region, F0 not needed.
-"Draft with LLM" makes one model call (`figacc/atomic.py`); the draft is edited by hand and
-**Confirm** saves it to `rules/atomic/<doc>__<clause>.json` as ground truth. "Run in Demo" loads
-one atomic rule (with the exceptions and measurement methods that govern it) and its figures.
-`rules/atomic/ADA-Standards__404.2.3.json` is a draft written in this session for review.
+A clause is split into **atomic rules** (format `figureacc.atomicrules/v2`). The unit is
+**one obligation = one rule**: a sentence that only says how to measure, or only relaxes a rule,
+is not a rule of its own (alone it is not checkable, ADCC N-C-N) but a **slot** of the rule it
+governs. Each rule has:
+
+- `obligation_quote`: the verbatim sentence that states the duty (highlighted in the clause text),
+- `target`, `property`, `comparison` (operator `>=`, `<=`, `between`, `none`, ..., threshold, unit),
+- `measurement`: the verbatim measuring sentence, if any, and the convention in one line,
+- `applicability`: the condition under which the rule applies (e.g. "openings more than 610 mm deep"),
+- `exceptions`: verbatim quote, effect, `checkable` and an ADCC code (e.g. e1 of 404.2.3 is
+  `N-S-D`: renovation status is not in the model),
+- `figures`: pairings of a figure panel to a slot (usually `measurement`) with a role:
+  F1 redundant, F2 test to geometry, F3 relation, F4 datum, F5 region, F0 not needed.
+
+Sentences that are not rules are listed under `non_rules` with the reason. All quotes are checked
+against the clause text. "Draft with LLM" makes one model call (`figacc/atomic.py`); the draft is
+edited by hand and **Confirm** saves it to `rules/atomic/<doc>__<clause>.json` as ground truth.
+
+The agent always gets the **whole clause** (text and all its figures) plus one task: "check only
+this requirement" (the obligation sentence). Scoring is per atomic rule, against the reference
+graph `rules/reference/<doc>__<clause>__<rule>.rule.json`. "Run in Demo" does the same by hand.
+`rules/atomic/ADA-Standards__404.2.3.json` (r1 clear width, r2 deep openings, r3/r4 projections)
+is a draft written in this session for review.
 
 ## Experiments tab
 

@@ -307,7 +307,7 @@ function renderSecs(){const q=$('secQ').value.trim().toLowerCase(),onlyF=$('secF
  $('secList').querySelectorAll('.sec').forEach(el=>el.onclick=()=>openClause(el.dataset.c));}
 $('secQ').oninput=renderSecs;$('secFig').onchange=renderSecs;
 async function openClause(n){if(!S.doc)return;try{const r=await api(`/api/docs/${S.doc.id}/clause?number=${encodeURIComponent(n)}`);S.clause=r;
-  S.clauseFigs=S.figs.filter(f=>f.source==='doc'&&f.doc===S.doc.id&&r.figures.includes(f.id));S.selected=[...S.clauseFigs];S.atoms=null;try{const a=await api(`/api/atomic/rule?doc=${encodeURIComponent(S.doc.name)}&clause=${encodeURIComponent(r.id)}`);S.atoms=a&&a.atoms?{data:a,dirty:false}:null}catch{}renderGallery();renderChips();renderClause();renderSecs();
+  S.clauseFigs=S.figs.filter(f=>f.source==='doc'&&f.doc===S.doc.id&&r.figures.includes(f.id));S.selected=[...S.clauseFigs];S.atoms=null;try{const a=await api(`/api/atomic/rule?doc=${encodeURIComponent(S.doc.name)}&clause=${encodeURIComponent(r.id)}`);S.atoms=a&&a.rules?{data:a,dirty:false}:null}catch{}renderGallery();renderChips();renderClause();renderSecs();
   document.querySelector('nav button[data-p="docs"]').click();}catch(e){$('clauseBox').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
 function renderClause(){const r=S.clause;if(!r)return;const sel=f=>S.selected.some(s=>figKey(s)===figKey(f));$('clauseBox').classList.remove('hint');
  $('clauseBox').innerHTML=`<div class="row"><b class="grow" style="font-size:15px">${esc(r.id)} ${esc(r.title)}</b><button class="btn primary" id="useClause">Use in Demo &rarr;</button></div>
@@ -323,46 +323,70 @@ const AT={roles:{},kinds:[]};api('/api/atomic/meta').then(m=>Object.assign(AT,m)
 const QCOL=['#fde68a','#bfdbfe','#fbcfe8','#bbf7d0','#ddd6fe','#fed7aa','#a5f3fc','#e9d5ff'];
 function backendSpec(){return $('backend').value==='openrouter'?'openrouter:'+$('orModel').value.trim():$('backend').value}
 function quoteRe(q){const w=q.trim().split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return w.length?new RegExp(w.join('\\s+'),'i'):null}
-function markText(){const box=document.querySelector('#clauseBox .ctext');if(!box||!S.clause)return;let h=esc(S.clause.text);
- (S.atoms?.data.atoms||[]).forEach((a,i)=>{const re=a.quote&&quoteRe(esc(a.quote));if(!re)return;h=h.replace(re,m=>`<mark class="q" data-qa="${i}" style="background:${QCOL[i%QCOL.length]}" title="${esc(a.id)}">${m}</mark>`)});box.innerHTML=h}
-function atomFigs(a){return S.clauseFigs.map(f=>({f,p:(a.figures||[]).find(x=>x.figure===f.id)}))}
-function renderAtoms(){const box=$('atomBox');if(!box)return;const A=S.atoms,st=A?(A.data.status||'draft'):'none',atoms=A?A.data.atoms:[];
+function ruleQuotes(r){return[['obligation',r.obligation_quote],['measurement',r.measurement?.quote],['applicability',r.applicability?.quote],...(r.exceptions||[]).map(e=>['exception '+e.id,e.quote])].filter(x=>x[1])}
+function markText(){const box=document.querySelector('#clauseBox .ctext');if(!box||!S.clause)return;let h=esc(S.clause.text);const done=new Set();
+ (S.atoms?.data.rules||[]).forEach((r,i)=>ruleQuotes(r).forEach(([k,q])=>{if(done.has(q))return;done.add(q);const re=quoteRe(esc(q));if(!re)return;
+  const st=k==='obligation'?`background:${QCOL[i%QCOL.length]}`:`background:transparent;border-bottom:2px ${k.startsWith('exception')?'dotted':'dashed'} ${QCOL[i%QCOL.length].replace('#','#')};box-shadow:inset 0 -6px 0 ${QCOL[i%QCOL.length]}88`;
+  h=h.replace(re,m=>`<mark class="q" data-qa="${i}" style="${st}" title="${esc(r.id)} · ${esc(k)}">${m}</mark>`)}));box.innerHTML=h}
+function renderAtoms(){const box=$('atomBox');if(!box)return;const A=S.atoms,st=A?(A.data.status||'draft'):'none',rules=A?(A.data.rules||[]):[];
+ const inp=(path,v,ph='',w='')=>`<input type="text" data-p="${path}" value="${esc(v??'')}" placeholder="${esc(ph)}" ${w?`style="width:${w}"`:''}>`;
+ const qta=(path,v,ph)=>`<textarea data-p="${path}" placeholder="${esc(ph)}">${esc(v||'')}</textarea>`;
+ const miss=(r,k)=>(r.quotes_missing||[]).includes(k)?' <span class="err">not found verbatim</span>':'';
  box.innerHTML=`<h3 class="dh">Atomic rules <span class="badge st-${st}">${st}${A&&A.dirty?', unsaved':''}</span></h3>
- <p class="hint" style="margin:0 0 6px">One checkable requirement each, paired with the figures that support it and the role they play. Draft with the model chosen in the Demo tab, fix it here, then Confirm: confirmed files in <code>rules/atomic/</code> are the ground truth for experiments.</p>
- <div class="row"><button class="btn" id="atDraft">Draft with LLM</button><button class="btn" id="atAdd">Add by hand</button><button class="btn" id="atSave" ${A?'':'disabled'}>Save draft</button><button class="btn primary" id="atConfirm" ${A&&atoms.length?'':'disabled'}>Confirm</button></div><div class="hint" id="atMsg" style="margin-top:4px"></div>
- ${atoms.map((a,i)=>`<div class="atom" data-i="${i}"><div class="row"><span style="width:10px;height:10px;border-radius:3px;background:${QCOL[i%QCOL.length]}"></span><input type="text" data-k="id" value="${esc(a.id)}" style="width:52px"><select data-k="kind" style="width:auto">${AT.kinds.map(k=>`<option ${a.kind===k?'selected':''}>${k}</option>`).join('')}</select>
-   <label style="margin:0"><input type="checkbox" data-k="checkable" ${a.checkable?'checked':''}> checkable</label><span class="grow"></span><a class="el" data-run="${i}" title="Load this atomic rule into the Demo tab">Run in Demo &rarr;</a><a class="el" data-del="${i}" style="color:var(--fail)">delete</a></div>
-  <label>Quote (verbatim from the clause)${a.quote&&a.quote_found===false?' <span class="err">not found verbatim in the clause text</span>':''}</label><textarea data-k="quote">${esc(a.quote||'')}</textarea>
-  <label>Rule on its own</label><textarea data-k="statement">${esc(a.statement||'')}</textarea>
-  <div class="row"><div class="grow"><label>Applies to</label><input type="text" data-k="applies_to" value="${esc(a.applies_to||'')}"></div>${a.kind==='exception'||a.kind==='measurement_method'||a.kind==='condition'?`<div style="width:110px"><label>Governs (ids)</label><input type="text" data-k="governs" value="${esc((a.governs||[]).join(', '))}"></div>`:''}</div>
-  <label>Supporting figures</label>${S.clauseFigs.length?atomFigs(a).map(({f,p})=>`<div class="ft ${p?'':'off'}"><input type="checkbox" data-fig="${esc(f.id)}" data-fk="on" ${p?'checked':''}><img src="${figUrl(f)}" title="${esc(f.caption)}">
-   <div class="fx"><select data-fig="${esc(f.id)}" data-fk="role" ${p?'':'disabled'}>${Object.entries(AT.roles).map(([k,v])=>`<option value="${k}" ${p&&p.role===k?'selected':''} title="${esc(v)}">${k} ${esc(v.split(':')[0])}</option>`).join('')}</select><input type="text" data-fig="${esc(f.id)}" data-fk="panel" placeholder="panel, e.g. (a)" value="${esc(p?.panel||'')}" ${p?'':'disabled'}>
-   <input type="text" data-fig="${esc(f.id)}" data-fk="note" placeholder="what the figure adds for this rule" value="${esc(p?.note||'')}" ${p?'':'disabled'}></div></div>`).join(''):'<p class="hint">No figure linked to this clause.</p>'}</div>`).join('')}
- ${A?`<label>Requirements only in the figures (one per line)</label><textarea id="atFigOnly" style="min-height:40px;font-family:inherit;font-size:12px">${esc((A.data.figure_only||[]).join('\n'))}</textarea>`:''}
+ <p class="hint" style="margin:0 0 6px">One obligation = one rule. A sentence that only says how to measure, or only relaxes a rule, is a slot of the rule it governs, not a rule. Highlight = the obligation sentence; underline = measurement, applicability and exception sentences of the same rule. The agent gets the whole clause and is scored per rule.</p>
+ <div class="row"><button class="btn" id="atDraft">Draft with LLM</button><button class="btn" id="atAdd">Add rule</button><button class="btn" id="atSave" ${A?'':'disabled'}>Save draft</button><button class="btn primary" id="atConfirm" ${A&&rules.length?'':'disabled'}>Confirm</button></div><div class="hint" id="atMsg" style="margin-top:4px"></div>
+ ${rules.map((r,i)=>{const c=r.comparison||{},m=r.measurement||{},ap=r.applicability||{};return`<div class="atom" data-i="${i}">
+  <div class="row"><span style="width:10px;height:10px;border-radius:3px;background:${QCOL[i%QCOL.length]}"></span>${inp('id',r.id,'id','44px')}<input type="text" data-p="title" value="${esc(r.title||'')}" class="grow" placeholder="short title">
+   <label style="margin:0"><input type="checkbox" data-p="checkable" ${r.checkable?'checked':''}> checkable</label></div>
+  <div class="row" style="margin-top:2px"><span class="grow"></span><a class="el" data-run="${i}" title="Load the whole clause into the Demo tab with this rule as the task">Run in Demo &rarr;</a><a class="el" data-del="${i}" style="color:var(--fail)">delete</a></div>
+  <label>Obligation (verbatim)${miss(r,'obligation')}</label>${qta('obligation_quote',r.obligation_quote,'the sentence that states the duty')}
+  <div class="row"><div class="grow"><label>Target</label>${inp('target',r.target)}</div><div class="grow"><label>Property</label>${inp('property',r.property)}</div></div>
+  <div class="row"><div><label>Comparison</label><select data-p="comparison.operator" style="width:auto">${(AT.operators||[]).map(o=>`<option ${c.operator===o?'selected':''}>${o}</option>`).join('')}</select></div>
+   <div><label>Threshold</label>${inp('comparison.threshold',c.threshold,'','70px')}</div><div><label>max</label>${inp('comparison.threshold_max',c.threshold_max,'','60px')}</div><div><label>Unit</label>${inp('comparison.unit',c.unit,'mm','50px')}</div>
+   <div class="grow"><label>ADCC code</label>${inp('adcc',r.adcc,'e.g. C-G-...')}</div></div>
+  <label>Measurement: sentence (verbatim, optional)${miss(r,'measurement')}</label>${qta('measurement.quote',m.quote,'how the property is measured, if the text says it')}
+  <div class="row"><div class="grow"><label>Convention in one line</label>${inp('measurement.convention',m.convention)}</div><div style="width:150px"><label>Applies to</label>${inp('measurement.applies_to',m.applies_to,'e.g. swinging doors')}</div></div>
+  <div class="row"><div class="grow"><label>Applicability: sentence${miss(r,'applicability')}</label>${inp('applicability.quote',ap.quote,'e.g. Openings more than 24 inches (610 mm) deep')}</div><div style="width:150px"><label>Condition</label>${inp('applicability.condition',ap.condition,'depth > 610 mm')}</div></div>
+  <label>Exceptions <a class="el" data-addex="${i}">+ add</a></label>${(r.exceptions||[]).map((e,j)=>`<div class="ft" style="grid-template-columns:44px 1fr auto"><input type="text" data-p="exceptions.${j}.id" value="${esc(e.id)}"><div class="fx" style="grid-template-columns:1fr 1fr">
+   <textarea data-p="exceptions.${j}.quote" style="grid-column:1/-1;min-height:34px" placeholder="verbatim">${esc(e.quote||'')}</textarea>${miss(r,'exception '+e.id)?'<span class="err" style="grid-column:1/-1">quote not found verbatim</span>':''}
+   <input type="text" data-p="exceptions.${j}.effect" value="${esc(e.effect||'')}" placeholder="effect on the rule" style="grid-column:1/-1"><input type="text" data-p="exceptions.${j}.adcc" value="${esc(e.adcc||'')}" placeholder="ADCC"><label style="margin:0"><input type="checkbox" data-p="exceptions.${j}.checkable" ${e.checkable?'checked':''}> checkable</label></div>
+   <a class="el" data-delex="${i}.${j}" style="color:var(--fail)">✕</a></div>`).join('')||'<span class="hint">none</span>'}
+  <label>Figures (each pairing: panel, which slot it informs, role) <a class="el" data-addfig="${i}">+ add pairing</a></label>
+  ${(r.figures||[]).map((p,j)=>{const f=S.clauseFigs.find(x=>x.id===p.figure);return`<div class="ft"><a class="el" data-delfig="${i}.${j}" style="color:var(--fail)">✕</a>${f?`<img src="${figUrl(f)}" title="${esc(f.caption)}">`:`<span class="err">${esc(p.figure)}</span>`}
+   <div class="fx" style="grid-template-columns:1fr 1fr 1fr"><select data-p="figures.${j}.figure">${S.clauseFigs.map(x=>`<option value="${esc(x.id)}" ${x.id===p.figure?'selected':''}>${esc(x.caption.slice(0,30))}</option>`).join('')}</select><input type="text" data-p="figures.${j}.panel" value="${esc(p.panel||'')}" placeholder="panel, e.g. (a)">
+   <select data-p="figures.${j}.slot">${(AT.slots||[]).map(x=>`<option ${p.slot===x?'selected':''}>${x}</option>`).join('')}</select>
+   <select data-p="figures.${j}.role" style="grid-column:1/-1">${Object.entries(AT.roles).map(([k,v])=>`<option value="${k}" ${p.role===k?'selected':''}>${k} ${esc(v)}</option>`).join('')}</select>
+   <input type="text" data-p="figures.${j}.note" value="${esc(p.note||'')}" placeholder="what the figure adds" style="grid-column:1/-1"></div></div>`}).join('')||'<span class="hint">none</span>'}
+  <label>Notes</label>${inp('notes',r.notes)}</div>`}).join('')}
+ ${A&&(A.data.non_rules||[]).length?`<h3 class="dh">Sentences that are not rules</h3>${A.data.non_rules.map(n=>`<p class="hint" style="margin:2px 0">"${esc(n.quote.slice(0,90))}…" ${esc(n.why)}</p>`).join('')}`:''}
  ${A&&A.data.made_by?`<p class="hint">Drafted by ${esc(A.data.made_by.model||A.data.made_by.backend)}${A.data.edited?', edited by hand':''}.</p>`:''}`;
  markText();bindAtoms();}
 function atomsChanged(msg){S.atoms.dirty=true;S.atoms.data.edited=true;if(S.atoms.data.status==='confirmed')S.atoms.data.status='draft';renderAtoms();if(msg)$('atMsg').textContent=msg}
+function setPath(o,path,v){const ks=path.split('.');let x=o;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(x[k]==null)x[k]=/^\d+$/.test(ks[i+1])?[]:{};x=x[k]}x[ks.at(-1)]=v}
 function bindAtoms(){const box=$('atomBox'),A=S.atoms;
- $('atDraft').onclick=async()=>{if(A&&A.data.atoms.length&&!confirm('Replace the current atomic rules with a new draft?'))return;$('atMsg').textContent=`Drafting with ${backendSpec()}...`;
+ $('atDraft').onclick=async()=>{if(A&&A.data.rules?.length&&!confirm('Replace the current atomic rules with a new draft?'))return;$('atMsg').textContent=`Drafting with ${backendSpec()}...`;
   try{const d=await api('/api/atomic/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc:S.doc.name,clause_id:S.clause.id,title:S.clause.title,text:S.clause.text,figures:S.clauseFigs.map(f=>({id:f.id,caption:f.caption,source:f.source,doc:f.doc,file:f.file})),backend:backendSpec(),api_key:$('apikey').value||null})});
-   S.atoms={data:d,dirty:true};renderAtoms();$('atMsg').textContent=`${d.atoms.length} atomic rules drafted. Check quotes, figures and roles, then Confirm.`}catch(e){$('atMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
- $('atAdd').onclick=()=>{if(!S.atoms)S.atoms={data:{atoms:[],figure_only:[],status:'draft',made_by:{backend:'hand'}},dirty:true};const n=S.atoms.data.atoms.length+1;S.atoms.data.atoms.push({id:'a'+n,kind:'requirement',quote:'',statement:'',applies_to:'',checkable:true,figures:[]});atomsChanged()};
+   S.atoms={data:d,dirty:true};renderAtoms();$('atMsg').textContent=`${d.rules.length} atomic rules drafted. Check every slot, then Confirm.`}catch(e){$('atMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+ $('atAdd').onclick=()=>{if(!S.atoms)S.atoms={data:{rules:[],status:'draft',made_by:{backend:'hand'}},dirty:true};const n=S.atoms.data.rules.length+1;
+  S.atoms.data.rules.push({id:'r'+n,title:'',obligation_quote:'',target:'',property:'',comparison:{operator:'>=',unit:'mm'},measurement:{quote:'',convention:'',applies_to:''},applicability:{quote:'',condition:''},exceptions:[],figures:[],checkable:true,adcc:'',notes:''});atomsChanged()};
  const save=async status=>{const d={...S.atoms.data,status,clause_text:S.clause.text,clause_title:S.clause.title,figures_available:S.clauseFigs.map(f=>f.id)};
   try{const r=await api('/api/atomic/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc:S.doc.name,clause_id:S.clause.id,data:d})});S.atoms={data:r,dirty:false};renderAtoms();$('atMsg').innerHTML=`<span class="ok">Saved to ${esc(r.file)}${status==='confirmed'?' as confirmed ground truth':''}.</span>`}catch(e){$('atMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
- if(A){$('atSave').onclick=()=>save('draft');$('atConfirm').onclick=()=>save('confirmed');const fo=$('atFigOnly');if(fo)fo.onchange=()=>{A.data.figure_only=fo.value.split('\n').map(x=>x.trim()).filter(Boolean);atomsChanged()}}
- box.querySelectorAll('.atom').forEach(el=>{const a=A.data.atoms[el.dataset.i];
+ if(!A)return;$('atSave').onclick=()=>save('draft');$('atConfirm').onclick=()=>save('confirmed');
+ box.querySelectorAll('.atom').forEach(el=>{const r=A.data.rules[el.dataset.i];
   el.onmouseenter=()=>{el.classList.add('hov');document.querySelectorAll(`mark.q[data-qa="${el.dataset.i}"]`).forEach(m=>m.style.outline='2px solid var(--accent)')};
   el.onmouseleave=()=>{el.classList.remove('hov');document.querySelectorAll('mark.q').forEach(m=>m.style.outline='')};
-  el.querySelectorAll('[data-k]').forEach(f=>f.onchange=()=>{const k=f.dataset.k;a[k]=f.type==='checkbox'?f.checked:k==='governs'?f.value.split(/[,\s]+/).filter(Boolean):f.value;if(k==='quote')a.quote_found=undefined;atomsChanged()});
-  el.querySelectorAll('[data-fig]').forEach(f=>f.onchange=()=>{const id=f.dataset.fig,k=f.dataset.fk;a.figures=a.figures||[];let p=a.figures.find(x=>x.figure===id);
-   if(k==='on'){if(f.checked&&!p)a.figures.push({figure:id,role:'F2',panel:'',note:''});if(!f.checked)a.figures=a.figures.filter(x=>x.figure!==id)}else if(p)p[k]=f.value;atomsChanged()});});
- box.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{A.data.atoms.splice(+x.dataset.del,1);atomsChanged()});
- box.querySelectorAll('[data-run]').forEach(x=>x.onclick=()=>runAtom(A.data.atoms[+x.dataset.run]));}
-function runAtom(a){const all=S.atoms.data.atoms,rel=all.filter(o=>o!==a&&(o.governs||[]).includes(a.id));
- $('cid').value=`${S.clause.id}#${a.id}`;$('ctitle').value=`${S.clause.title}: ${a.applies_to||a.statement.slice(0,40)}`;
- $('ctext').value=[a.quote||a.statement,...rel.map(o=>`${o.kind==='exception'?'EXCEPTION: ':''}${o.quote||o.statement}`)].join('\n');$('preset').value='';
- const ids=(a.figures||[]).filter(p=>p.role!=='F0').map(p=>p.figure);S.selected=S.clauseFigs.filter(f=>ids.includes(f.id));renderGallery();renderChips();
- document.querySelector('nav button[data-p="demo"]').click();status(`Atomic rule ${a.id} of ${S.clause.id} loaded with ${S.selected.length} figure(s)${rel.length?` and ${rel.length} related exception / measurement rule(s)`:''}.`,'ok')}
+  el.querySelectorAll('[data-p]').forEach(f=>f.onchange=()=>{const path=f.dataset.p;let v=f.type==='checkbox'?f.checked:f.value;
+   if(/threshold/.test(path))v=v===''?null:Number(v);setPath(r,path,v);r.quotes_missing=undefined;atomsChanged()});});
+ box.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{A.data.rules.splice(+x.dataset.del,1);atomsChanged()});
+ box.querySelectorAll('[data-addex]').forEach(x=>x.onclick=()=>{const r=A.data.rules[+x.dataset.addex];(r.exceptions=r.exceptions||[]).push({id:'e'+(r.exceptions.length+1),quote:'',effect:'',checkable:false,adcc:''});atomsChanged()});
+ box.querySelectorAll('[data-delex]').forEach(x=>x.onclick=()=>{const [i,j]=x.dataset.delex.split('.').map(Number);A.data.rules[i].exceptions.splice(j,1);atomsChanged()});
+ box.querySelectorAll('[data-addfig]').forEach(x=>x.onclick=()=>{const r=A.data.rules[+x.dataset.addfig];if(!S.clauseFigs.length)return;(r.figures=r.figures||[]).push({figure:S.clauseFigs[0].id,panel:'',slot:'measurement',role:'F4',note:''});atomsChanged()});
+ box.querySelectorAll('[data-delfig]').forEach(x=>x.onclick=()=>{const [i,j]=x.dataset.delfig.split('.').map(Number);A.data.rules[i].figures.splice(j,1);atomsChanged()});
+ box.querySelectorAll('[data-run]').forEach(x=>x.onclick=()=>runAtom(A.data.rules[+x.dataset.run]));}
+function runAtom(r){$('cid').value=`${S.clause.id}#${r.id}`;$('ctitle').value=`${S.clause.title}: ${r.title||r.property}`;
+ $('ctext').value=`${S.clause.text}\n\nCheck only this requirement of the clause: ${r.obligation_quote}`;$('preset').value='';
+ S.selected=[...S.clauseFigs];renderGallery();renderChips();
+ document.querySelector('nav button[data-p="demo"]').click();status(`Rule ${r.id} of ${S.clause.id}: the whole clause with ${S.selected.length} figure(s), asked to check this one rule.`,'ok')}
 function showOnPage(f){$('dlgImg').src=`/api/docs/${encodeURIComponent(f.doc)}/page/${f.page}?hl=${encodeURIComponent(f.id)}`;$('dlgCap').textContent=`${f.caption} (page ${f.page}; blue = this crop, orange = other detected figures)`;$('dlg').showModal()}
 function useClause(){const r=S.clause;$('cid').value=r.id;$('ctext').value=r.text;$('ctitle').value=r.title;$('preset').value='';
  renderGallery();renderChips();document.querySelector('nav button[data-p="demo"]').click();status(`Loaded ${r.id} with ${S.selected.length} figure(s). Check and run.`,'ok')}

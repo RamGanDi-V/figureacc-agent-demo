@@ -172,18 +172,21 @@ def test_atomic_rules_draft_and_save(client, monkeypatch, tmp_path):
     from figacc import atomic
 
     monkeypatch.setattr(atomic, "ATOMIC_DIR", tmp_path)
-    atoms = [{"id": "a1", "kind": "requirement", "quote": "clear width of 32 inches (815 mm) minimum", "statement": "s", "applies_to": "doors", "checkable": True, "figures": [{"figure": "f1", "role": "F4", "note": "datum"}]},
-             {"id": "a2", "kind": "requirement", "quote": "not in the text", "statement": "s", "applies_to": "doors", "checkable": True, "figures": [{"figure": "zz", "role": "F1", "note": ""}]}]
+    rules = [{"id": "r1", "title": "clear width", "obligation_quote": "Door openings shall provide a clear width of 32 inches (815 mm) minimum",
+              "comparison": {"operator": ">=", "threshold": 815, "unit": "mm"}, "measurement": {"quote": "not in the text", "convention": "x"},
+              "exceptions": [], "checkable": True, "figures": [{"figure": "f1", "slot": "measurement", "role": "F4", "note": "datum"}]},
+             {"id": "r2", "title": "bogus", "obligation_quote": "not in the text either", "comparison": {"operator": ">=", "threshold": 1},
+              "exceptions": [{"id": "e1", "quote": "clear\nwidth", "checkable": False}], "checkable": True, "figures": [{"figure": "zz", "slot": "other", "role": "F1", "note": ""}]}]
 
     class Fake(ScriptedBackend):
         model = "fake"
 
-    monkeypatch.setattr(server, "make_backend", lambda spec, api_key=None: Fake([("submit_atomic_rules", {"atoms": atoms})]))
+    monkeypatch.setattr(server, "make_backend", lambda spec, api_key=None: Fake([("submit_atomic_rules", {"rules": rules})]))
     text = "Door openings shall provide a clear\nwidth of 32 inches (815 mm) minimum."
     d = client.post("/api/atomic/draft", json={"doc": "ADA.pdf", "clause_id": "404.2.3", "text": text, "figures": []}).json()
-    assert [a["quote_found"] for a in d["atoms"]] == [True, False] and d["status"] == "draft"
+    assert [r["quotes_missing"] for r in d["rules"]] == [["measurement"], ["obligation"]] and d["status"] == "draft"
     r = client.post("/api/atomic/save", json={"doc": "ADA.pdf", "clause_id": "404.2.3", "data": {**d, "status": "confirmed", "clause_text": text, "figures_available": ["f1"]}}).json()
-    assert r["status"] == "confirmed" and r["atoms"][0]["figures"][0]["known"] and not r["atoms"][1]["figures"][0]["known"]
+    assert r["status"] == "confirmed" and r["rules"][0]["figures"][0]["known"] and not r["rules"][1]["figures"][0]["known"]
     assert client.get("/api/atomic/rule", params={"doc": "ADA.pdf", "clause": "404.2.3"}).json()["clause_id"] == "404.2.3"
     assert client.get("/api/atomic").json()[0]["status"] == "confirmed"
 

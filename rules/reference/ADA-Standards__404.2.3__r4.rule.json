@@ -9,9 +9,9 @@
     "total": 11,
     "figure_share": 0.091
   },
-  "clause_id": "ADA-Standards__404.2.3#a5",
-  "clause_title": "Doors - Clear Width: projections 865-2030 mm at most 100 mm (with exception 2)",
-  "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent. Between 865 and 2030 mm nothing may project more than 100 mm into the clear width; door closers and door stops at 1980 mm or higher are exempt (exception 2, e2).",
+  "clause_id": "ADA-Standards__404.2.3#r4",
+  "clause_title": "Doors - Clear Width: projections 865-2030 mm at most 100 mm (with exception e2)",
+  "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent. Between 865 and 2030 mm nothing may project more than 100 mm into the clear width; door closers and door stops at 1980 mm or higher are exempt (exception e2).",
   "figure_findings": "",
   "nodes": [
     {

@@ -135,7 +135,7 @@ def test_figure_only_withholds_text(model, tmp_path):
 
 
 def test_deep_doorway_tools(model):
-    """404.2.3 a3: only doorways deeper than 610 mm need 915 mm; D-B sits in a 650 mm deep reveal."""
+    """404.2.3 r2: only doorways deeper than 610 mm need 915 mm; D-B sits in a 650 mm deep reveal."""
     from figacc.tools import run_tool
 
     r = {}
@@ -150,7 +150,7 @@ def test_deep_doorway_tools(model):
 
 
 def test_projection_tools(model):
-    """404.2.3 a4/a5/e2: projections into the clear opening by height band, with the door-closer exception."""
+    """404.2.3 r3/r4/e2: projections into the clear opening by height band, with the door-closer exception."""
     from figacc.tools import run_tool
 
     name = lambda vals: {model.element(int(k)).Name: v for k, v in vals.items()}  # noqa: E731
@@ -170,6 +170,6 @@ def test_new_references_verdicts(model):
     from figacc.experiment import verdicts
 
     ref = ROOT / "rules" / "reference"
-    assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__a3.rule.json")) == {"D-B": False}
-    assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__a4.rule.json")) == {"D-A": True, "D-B": False, "D-C": True}
-    assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__a5.rule.json")) == {"D-A": True, "D-B": True, "D-C": False}
+    assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__r2.rule.json")) == {"D-B": False}
+    assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__r3.rule.json")) == {"D-A": True, "D-B": False, "D-C": True}
+    assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__r4.rule.json")) == {"D-A": True, "D-B": True, "D-C": False}

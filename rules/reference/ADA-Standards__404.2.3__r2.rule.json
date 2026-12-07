@@ -8,10 +8,10 @@
     "total": 7,
     "figure_share": 0.143
   },
-  "clause_id": "ADA-Standards__404.2.3#a3",
+  "clause_id": "ADA-Standards__404.2.3#r2",
   "clause_title": "Doors - Clear Width: door openings deeper than 610 mm",
   "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent. Doorways more than 610 mm deep need 915 mm clear width, measured with the 404.2.3 convention (a2).",
-  "figure_findings": "Measurement datum from Fig. 404.2.3 (a) via a2.",
+  "figure_findings": "Measurement datum from Fig. 404.2.3 (a) via the measurement slot.",
   "nodes": [
     {
       "id": "n1",
@@ -92,7 +92,7 @@
         {
           "arg": "datum",
           "source": "text+figure",
-          "evidence": "a2: 'measured between the face of the door and the stop, with the door open 90 degrees'; Fig. 404.2.3 (a)"
+          "evidence": "measurement slot: 'measured between the face of the door and the stop, with the door open 90 degrees'; Fig. 404.2.3 (a)"
         }
       ]
     },

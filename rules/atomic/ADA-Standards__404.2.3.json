@@ -1,117 +1,207 @@
 {
-  "format": "figureacc.atomicrules/v1",
+  "format": "figureacc.atomicrules/v2",
   "doc": "ADA-Standards.pdf",
   "clause_id": "404.2.3",
-  "atoms": [
-    {
-      "id": "a1",
-      "kind": "requirement",
-      "quote": "Door openings shall provide a clear width of 32 inches (815 mm) minimum.",
-      "statement": "Each door opening has a clear width of at least 815 mm.",
-      "applies_to": "door openings",
-      "checkable": true,
-      "figures": [
-        {
-          "figure": "p119_f25",
-          "panel": "(a) hinged door",
-          "role": "F4",
-          "note": "Dimension runs from the face of the door opened 90 degrees to the opposite stop.",
-          "known": true
-        }
-      ],
-      "quote_found": true
-    },
-    {
-      "id": "a2",
-      "kind": "measurement_method",
-      "quote": "Clear openings of doorways with swinging doors shall be measured between the face of the door and the stop, with the door open 90 degrees.",
-      "statement": "For swinging doors, clear width is measured from the door face (door open 90 degrees) to the stop.",
-      "applies_to": "doorways with swinging doors",
-      "governs": [
-        "a1",
-        "a3"
-      ],
-      "checkable": true,
-      "figures": [
-        {
-          "figure": "p119_f25",
-          "panel": "(a) hinged door",
-          "role": "F4",
-          "note": "Shows both datums of the measurement.",
-          "known": true
-        }
-      ],
-      "quote_found": true
-    },
-    {
-      "id": "a3",
-      "kind": "requirement",
-      "quote": "Openings more than 24 inches (610 mm) deep shall provide a clear opening of 36 inches (915 mm) minimum.",
-      "statement": "Door openings deeper than 610 mm have a clear width of at least 915 mm.",
-      "applies_to": "door openings deeper than 610 mm",
-      "checkable": true,
-      "figures": [],
-      "quote_found": true
-    },
-    {
-      "id": "a4",
-      "kind": "requirement",
-      "quote": "There shall be no projections into the required clear opening width lower than 34 inches (865 mm) above the finish floor or ground.",
-      "statement": "Nothing projects into the clear width below 865 mm above the floor.",
-      "applies_to": "door openings",
-      "checkable": true,
-      "figures": [],
-      "quote_found": true
-    },
-    {
-      "id": "a5",
-      "kind": "requirement",
-      "quote": "Projections into the clear opening width between 34 inches (865 mm) and 80 inches (2030 mm) above the finish floor or ground shall not exceed 4 inches (100 mm).",
-      "statement": "Between 865 mm and 2030 mm above the floor, nothing projects more than 100 mm into the clear opening width.",
-      "applies_to": "door openings",
-      "governs": [],
-      "checkable": true,
-      "figures": [],
-      "quote_found": true
-    },
-    {
-      "id": "e1",
-      "kind": "exception",
-      "quote": "In alterations, a projection of 5/8 inch (16 mm) maximum into the required clear width shall be permitted for the latch side stop.",
-      "statement": "In alterations the latch side stop may project up to 16 mm.",
-      "applies_to": "latch side stop in alterations",
-      "governs": [
-        "a1",
-        "a3"
-      ],
-      "checkable": false,
-      "figures": [],
-      "quote_found": true
-    },
-    {
-      "id": "e2",
-      "kind": "exception",
-      "quote": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
-      "statement": "Door closers and door stops may sit as low as 1980 mm above the floor (relaxes the 2030 mm limit of a5).",
-      "applies_to": "door closers and door stops",
-      "governs": [
-        "a5"
-      ],
-      "checkable": true,
-      "figures": [],
-      "quote_found": true
-    }
-  ],
-  "figure_only": [],
-  "made_by": {
-    "backend": "hand",
-    "model": "Claude Code session draft (needs your review)"
-  },
-  "status": "draft",
-  "clause_text": "404.2.3 Clear Width.  Door openings shall provide a clear width of 32 inches (815 mm) minimum.\nClear openings of doorways with swinging doors shall be measured between the face of the door\nand the stop, with the door open 90 degrees.  Openings more than 24 inches (610 mm) deep shall\nprovide a clear opening of 36 inches (915 mm) minimum. There shall be no projections into the\nrequired clear opening width lower than 34 inches (865 mm) above the finish floor or ground.\nProjections into the clear opening width between 34 inches (865 mm) and 80 inches (2030 mm)\nabove the finish floor or ground shall not exceed 4 inches (100 mm).\nEXCEPTIONS:  1.  In alterations, a projection of 5/8 inch (16 mm) maximum into the required\nclear width shall be permitted for the latch side stop.\n2.  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above\nthe finish floor or ground.",
   "clause_title": "Clear Width",
+  "clause_text": "404.2.3 Clear Width.  Door openings shall provide a clear width of 32 inches (815 mm) minimum.\nClear openings of doorways with swinging doors shall be measured between the face of the door\nand the stop, with the door open 90 degrees.  Openings more than 24 inches (610 mm) deep shall\nprovide a clear opening of 36 inches (915 mm) minimum. There shall be no projections into the\nrequired clear opening width lower than 34 inches (865 mm) above the finish floor or ground.\nProjections into the clear opening width between 34 inches (865 mm) and 80 inches (2030 mm)\nabove the finish floor or ground shall not exceed 4 inches (100 mm).\nEXCEPTIONS:  1.  In alterations, a projection of 5/8 inch (16 mm) maximum into the required\nclear width shall be permitted for the latch side stop.\n2.  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above\nthe finish floor or ground.",
   "figures_available": [
     "p119_f25"
   ],
-  "edited": false
+  "status": "draft",
+  "made_by": {
+    "backend": "hand",
+    "model": "Claude Code session draft, restructured 2026-12-07 (needs your review)"
+  },
+  "rules": [
+    {
+      "id": "r1",
+      "title": "Clear width of door openings",
+      "obligation_quote": "Door openings shall provide a clear width of 32 inches (815 mm) minimum.",
+      "target": "door openings",
+      "property": "clear width",
+      "comparison": {
+        "operator": ">=",
+        "threshold": 815,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "Clear openings of doorways with swinging doors shall be measured between the face of the door and the stop, with the door open 90 degrees.",
+        "convention": "From the face of the door opened 90 degrees to the stop on the latch side (swinging doors); figure panels (b) and (c) give the datums for sliding and folding doors, which the text does not state.",
+        "applies_to": "swinging doors (text); sliding and folding doors (figure only)"
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [
+        {
+          "id": "e1",
+          "quote": "In alterations, a projection of 5/8 inch (16 mm) maximum into the required clear width shall be permitted for the latch side stop.",
+          "effect": "In alterations the latch-side stop may project up to 16 mm into the required clear width.",
+          "checkable": false,
+          "adcc": "N-S-D",
+          "note": "Needs the alteration status of the project or door, which the model does not carry."
+        }
+      ],
+      "figures": [
+        {
+          "figure": "p119_f25",
+          "panel": "(a) hinged door",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Dimension line from the face of the leaf opened 90 degrees to the stop; same datum as the measurement sentence.",
+          "known": true
+        },
+        {
+          "figure": "p119_f25",
+          "panel": "(b) sliding door",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Datum for sliding doors (face of the open leaf to the stop); not in the text.",
+          "known": true
+        },
+        {
+          "figure": "p119_f25",
+          "panel": "(c) folding door",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Datum for folding doors (face of the folded leaves to the stop); not in the text.",
+          "known": true
+        }
+      ],
+      "checkable": true,
+      "adcc": "",
+      "notes": "",
+      "quotes_missing": []
+    },
+    {
+      "id": "r2",
+      "title": "Clear width of deep door openings",
+      "obligation_quote": "Openings more than 24 inches (610 mm) deep shall provide a clear opening of 36 inches (915 mm) minimum.",
+      "target": "door openings more than 610 mm deep",
+      "property": "clear width",
+      "comparison": {
+        "operator": ">=",
+        "threshold": 915,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "Clear openings of doorways with swinging doors shall be measured between the face of the door and the stop, with the door open 90 degrees.",
+        "convention": "From the face of the door opened 90 degrees to the stop on the latch side (swinging doors); figure panels (b) and (c) give the datums for sliding and folding doors, which the text does not state.",
+        "applies_to": "swinging doors (text); sliding and folding doors (figure only)"
+      },
+      "applicability": {
+        "quote": "Openings more than 24 inches (610 mm) deep",
+        "condition": "opening depth > 610 mm"
+      },
+      "exceptions": [
+        {
+          "id": "e1",
+          "quote": "In alterations, a projection of 5/8 inch (16 mm) maximum into the required clear width shall be permitted for the latch side stop.",
+          "effect": "In alterations the latch-side stop may project up to 16 mm into the required clear width.",
+          "checkable": false,
+          "adcc": "N-S-D",
+          "note": "Needs the alteration status of the project or door, which the model does not carry."
+        }
+      ],
+      "figures": [
+        {
+          "figure": "p119_f25",
+          "panel": "(a) hinged door",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Dimension line from the face of the leaf opened 90 degrees to the stop; same datum as the measurement sentence.",
+          "known": true
+        },
+        {
+          "figure": "p119_f25",
+          "panel": "(b) sliding door",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Datum for sliding doors (face of the open leaf to the stop); not in the text.",
+          "known": true
+        },
+        {
+          "figure": "p119_f25",
+          "panel": "(c) folding door",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Datum for folding doors (face of the folded leaves to the stop); not in the text.",
+          "known": true
+        }
+      ],
+      "checkable": true,
+      "adcc": "",
+      "notes": "Separate rule, not a conditional threshold of r1: own applicability, own threshold, scored on its own. Shares r1's measurement slot.",
+      "quotes_missing": []
+    },
+    {
+      "id": "r3",
+      "title": "No projections below 865 mm",
+      "obligation_quote": "There shall be no projections into the required clear opening width lower than 34 inches (865 mm) above the finish floor or ground.",
+      "target": "required clear opening width of door openings",
+      "property": "projection into the clear opening below 865 mm",
+      "comparison": {
+        "operator": "none",
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "Clear opening as in r1, height band 0-865 mm above the floor",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [],
+      "checkable": true,
+      "adcc": "",
+      "notes": "",
+      "quotes_missing": []
+    },
+    {
+      "id": "r4",
+      "title": "Projections 865-2030 mm at most 100 mm",
+      "obligation_quote": "Projections into the clear opening width between 34 inches (865 mm) and 80 inches (2030 mm) above the finish floor or ground shall not exceed 4 inches (100 mm).",
+      "target": "clear opening width of door openings",
+      "property": "projection into the clear opening between 865 and 2030 mm",
+      "comparison": {
+        "operator": "<=",
+        "threshold": 100,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "Clear opening as in r1, height band 865-2030 mm above the floor",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [
+        {
+          "id": "e2",
+          "quote": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
+          "effect": "Door closers and door stops whose underside is at 1980 mm or higher are exempt from the projection limit.",
+          "checkable": true,
+          "adcc": "",
+          "note": ""
+        }
+      ],
+      "figures": [],
+      "checkable": true,
+      "adcc": "",
+      "notes": "",
+      "quotes_missing": []
+    }
+  ],
+  "non_rules": [
+    {
+      "quote": "Clear openings of doorways with swinging doors shall be measured between the face of the door and the stop, with the door open 90 degrees.",
+      "why": "Measurement convention, no duty of its own (ADCC N-C-N alone); it is the measurement slot of r1 and r2."
+    }
+  ]
 }

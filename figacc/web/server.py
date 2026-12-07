@@ -512,7 +512,7 @@ class AtomicDraftRequest(BaseModel):
 
 @app.get("/api/atomic/meta")
 def atomic_meta():
-    return {"roles": atomic.ROLES, "kinds": atomic.KINDS}
+    return {"roles": atomic.ROLES, "slots": atomic.SLOTS, "operators": atomic.OPERATORS}
 
 
 @app.get("/api/atomic")
