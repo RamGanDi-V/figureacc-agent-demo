@@ -206,6 +206,7 @@ mark.q{border-radius:3px;padding:0 1px;color:inherit}.badge.st-draft{background:
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/orbit';
+import {FragmentsModels,IfcImporter} from 'fragments';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STAGES=['select','filter','relate','measure','construct','aggregate','check'];
@@ -219,36 +220,63 @@ const status=(t,cls='')=>{$('status').innerHTML=`<span class="${cls}">${t}</span
 // nav
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='demo')resize();if(b.dataset.p==='model')MV.resize();if(b.dataset.p==='tools'&&$('tstats'))loadStats();});
 
-// ---------------- 3D viewer
-const host=$('viewer');const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(devicePixelRatio);host.prepend(renderer.domElement);
-const scene=new THREE.Scene();
+// ---------------- 3D viewers: That Open Fragments (web-ifc tessellation, worker streaming, culling)
+// One FragmentsModels worker serves both views. Item local ids are the IFC STEP ids, so they match
+// the ids the checking tools (IfcOpenShell) report. web-ifc is Y-up; the scene is Z-up like IFC.
+const FR=new FragmentsModels('/vendor/worker.min.mjs');FR.settings.autoCoordinate=false;
+// see-through items must not hide what is behind them (items are batched, so three cannot sort them)
+FR.models.materials.list.onItemSet.add(({value:m})=>{if(m.transparent&&m.opacity<0.9)m.depthWrite=false});
+let frTick=0;const frUpdate=()=>{if(frTick)return;frTick=requestAnimationFrame(()=>{frTick=0;FR.update(true)})};
+function makeView(host,{damping=false,far=2000}={}){const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(devicePixelRatio);host.prepend(r.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,0.05,far);cam.up.set(0,0,1);cam.position.set(5,-10,8);
+ const ctl=new OrbitControls(cam,r.domElement);ctl.enableDamping=damping;ctl.addEventListener('change',frUpdate);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x888888,1.1));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(5,-8,12);sc.add(dl);
+ const overlay=new THREE.Group();sc.add(overlay);
+ const V={host,r,sc,cam,ctl,overlay,model:null,ids:[],boxes:{},seq:0,off:new THREE.Vector3()};
+ V.resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w)return;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();frUpdate()};
+ addEventListener('resize',V.resize);V.resize();(function loop(){requestAnimationFrame(loop);if(!host.clientWidth)return;ctl.update();r.render(sc,cam);})();
+ V.load=async(buf,key)=>{if(V.model){sc.remove(V.model.object);try{await FR.disposeModel(V.model.modelId)}catch{}V.model=null}
+  const m=await FR.load(buf,{modelId:`${key}-${Date.now()}`,camera:cam});m.object.rotation.x=Math.PI/2;m.object.updateMatrixWorld(true);sc.add(m.object);V.model=m;
+  V.ids=await m.getItemsIdsWithGeometry();const bx=await m.getBoxes(V.ids);V.boxes={};
+  V.ids.forEach((id,i)=>{const b=bx[i];if(b&&!b.isEmpty())V.boxes[id]=b.clone()});
+  // web-ifc moves far-from-origin models next to the origin; off = where IFC world point 0 now sits (m, Z-up)
+  const c=await m.getCoordinates();V.off=new THREE.Vector3(c[0]||0,-(c[2]||0),c[1]||0);await FR.update(true);};
+ V.box=ids=>{const box=new THREE.Box3();ids.forEach(i=>V.boxes[i]&&box.union(V.boxes[i]));return box};
+ // fn(id) -> {color, opacity, visible}; items with the same style are highlighted in one call
+ V.style=async fn=>{const m=V.model;if(!m)return;const seq=++V.seq,groups=new Map(),hid=[],shown=[];
+  for(const id of V.ids){const st=fn(id);if(!st)continue;if(st.visible===false){hid.push(id);continue}shown.push(id);const k=st.color+'|'+st.opacity;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(id)}
+  await m.resetHighlight();if(seq!==V.seq)return;if(shown.length)await m.setVisible(shown,true);if(hid.length)await m.setVisible(hid,false);
+  for(const [k,ids] of groups){if(seq!==V.seq)return;const [c,o]=k.split('|').map(Number);await m.highlight(ids,{color:new THREE.Color(c),opacity:o,transparent:o<1,renderedFaces:1,preserveOriginalMaterial:false,depthTest:true})}
+  await FR.update(true);};
+ V.pickAll=async e=>{if(!V.model)return[];const h=await V.model.raycastAll({camera:cam,mouse:new THREE.Vector2(e.clientX,e.clientY),dom:r.domElement});return(h||[]).sort((a,b)=>a.distance-b.distance).map(x=>x.localId)};
+ return V;}
+async function fragFor(info,onp){try{const r=await fetch(`/api/models/${info.id}/frag`);if(r.ok)return new Uint8Array(await r.arrayBuffer())}catch{}
+ onp(null,'Reading IFC in the browser...');const bytes=new Uint8Array(await (await fetch(`/api/models/${info.id}/ifc`)).arrayBuffer());
+ const imp=new IfcImporter();imp.wasm={path:'/vendor/',absolute:true};
+ const frag=await imp.process({bytes,progressCallback:p=>onp(Math.min(1,p),`Converting IFC to Fragments ${Math.round(p*100)}%`)});
+ fetch(`/api/models/${info.id}/frag`,{method:'PUT',body:frag}).catch(()=>{});return frag;}
+
+const DV=makeView($('viewer'));window.__figacc={DV};const {overlay}=DV;const camera=DV.cam,controls=DV.ctl;const resize=DV.resize;
 function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('figacc-theme',t);$('theme').textContent=t==='dark'?'Light':'Dark';
- scene.background=new THREE.Color(t==='dark'?'#17171a':'#fbfbfa');S.base=t==='dark'?0x6a6a72:0xcfcfcf;if(S.repaint)S.repaint();}
+ DV.sc.background=new THREE.Color(t==='dark'?'#17171a':'#fbfbfa');S.base=t==='dark'?0x6a6a72:0xcfcfcf;if(S.repaint)S.repaint();}
 $('theme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-const camera=new THREE.PerspectiveCamera(40,1,0.05,2000);camera.up.set(0,0,1);
-const controls=new OrbitControls(camera,renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x888888,1.1));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(5,-8,12);scene.add(dl);
-const modelGroup=new THREE.Group(),overlay=new THREE.Group();scene.add(modelGroup,overlay);let meshes={};
-function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
-addEventListener('resize',resize);resize();(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);})();
-const ray=new THREE.Raycaster();renderer.domElement.addEventListener('dblclick',e=>{const r=renderer.domElement.getBoundingClientRect();
- ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
- const hit=ray.intersectObjects(modelGroup.children).find(h=>S.meshInfo[h.object.userData.id].class!=='IfcSpace')||ray.intersectObjects(modelGroup.children)[0];
- if(hit){const m=S.meshInfo[hit.object.userData.id];$('vinfo').innerHTML=`<b>${esc(m.name)}</b> ${esc(m.class)}${m.predefined_type?' / '+esc(m.predefined_type):''}<br><span class="hint">#${m.id} ${esc(m.guid)}</span><br><a class="el" data-el="${m.id}">Properties in the Model tab &rarr;</a>`;}});
-function loadMeshes(list){modelGroup.clear();overlay.clear();meshes={};S.meshInfo={};const box=new THREE.Box3();
- for(const m of list){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.verts.map(v=>v/1000),3));g.setIndex(m.faces);g.computeVertexNormals();
-  const sp=m.class==='IfcSpace';const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:S.base??0xcfcfcf,transparent:true,opacity:sp?0.05:0.5,depthWrite:!sp}));
-  mesh.userData.id=m.id;modelGroup.add(mesh);meshes[m.id]=mesh;S.meshInfo[m.id]=m;if(!sp)box.expandByObject(mesh);}
- if(box.isEmpty())return;const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()).length();controls.target.copy(c);camera.position.set(c.x+s*0.2,c.y-s*0.9,c.z+s*0.8);$('vinfo').innerHTML='<span class="hint">double-click an element</span>';}
-function paint(st={},hl=null){S.repaint=()=>paint(st,hl);for(const [id,mesh] of Object.entries(meshes)){const m=S.meshInfo[id];const sp=m.class==='IfcSpace';let col=S.base??0xcfcfcf,op=sp?0.05:0.35;
+DV.r.domElement.addEventListener('dblclick',async e=>{const hits=(await DV.pickAll(e)).filter(i=>S.meshInfo[i]);
+ const id=hits.find(i=>S.meshInfo[i].class!=='IfcSpace')??hits[0];
+ if(id!=null){const m=S.meshInfo[id];$('vinfo').innerHTML=`<b>${esc(m.name)}</b> ${esc(m.class)}${m.predefined_type?' / '+esc(m.predefined_type):''}<br><span class="hint">#${m.id} ${esc(m.guid)}</span><br><a class="el" data-el="${m.id}">Properties in the Model tab &rarr;</a>`;}});
+async function loadMeshes(list,frag){overlay.clear();S.meshInfo={};for(const m of list)S.meshInfo[m.id]=m;await DV.load(frag.slice(),'demo');
+ const box=DV.box(DV.ids.filter(i=>S.meshInfo[i]?.class!=='IfcSpace'));if(box.isEmpty())return;
+ const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()).length();controls.target.copy(c);camera.position.set(c.x+s*0.2,c.y-s*0.9,c.z+s*0.8);controls.update();
+ $('vinfo').innerHTML='<span class="hint">double-click an element</span>';paint();}
+function paint(st={},hl=null){S.repaint=()=>paint(st,hl);DV.style(id=>{const m=S.meshInfo[id];const sp=m?.class==='IfcSpace';let col=S.base??0xcfcfcf,op=sp?0.05:0.35;
   if(st[id]===true){col=0x1f9d55;op=0.9}else if(st[id]===false){col=0xd64545;op=0.95}
-  if(hl&&hl.has(Number(id))){if(st[id]===undefined)col=0xf0b400;op=Math.max(op,sp?0.35:0.9)}mesh.material.color.setHex(col);mesh.material.opacity=op;}}
+  if(hl&&hl.has(Number(id))){if(st[id]===undefined)col=0xf0b400;op=Math.max(op,sp?0.35:0.9)}return{color:col,opacity:op}});}
+const L=(x,y,z=0)=>[x/1000+DV.off.x,y/1000+DV.off.y,z+DV.off.z]; // tool output (IFC mm) -> scene metres
 function drawRegions(regs){if(!regs)return;for(const g of Object.values(regs)){if(!g)continue;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
- for(const poly of polys){const ring=poly[0];const pts=ring.map(([x,y])=>new THREE.Vector3(x/1000,y/1000,0.03));overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x2a9fd6})));
-  const sh=new THREE.Shape(ring.map(([x,y])=>new THREE.Vector2(x/1000,y/1000)));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x2a9fd6,transparent:true,opacity:0.22,side:THREE.DoubleSide,depthWrite:false}));m.position.z=0.025;overlay.add(m);}}}
+ for(const poly of polys){const ring=poly[0];const pts=ring.map(([x,y])=>new THREE.Vector3(...L(x,y,0.03)));overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x2a9fd6})));
+  const sh=new THREE.Shape(ring.map(([x,y])=>new THREE.Vector2(...L(x,y))));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x2a9fd6,transparent:true,opacity:0.22,side:THREE.DoubleSide,depthWrite:false}));m.position.z=0.025+DV.off.z;overlay.add(m);}}}
 function drawViz(res){overlay.clear();if(!res)return;drawRegions(res.regions);if(!res.viz)return;for(const v of Object.values(res.viz)){
- if(v.circle){const [x,y,r]=v.circle.map(t=>t/1000);const pts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;pts.push(new THREE.Vector3(x+r*Math.cos(a),y+r*Math.sin(a),0.02))}overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x1d4ed8})));}
- if(v.line){const [a,b,c,d]=v.line.map(t=>t/1000);overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a,b,0.45),new THREE.Vector3(c,d,0.45)]),new THREE.LineBasicMaterial({color:0x1d4ed8})));}}}
+ if(v.circle){const [x,y]=L(v.circle[0],v.circle[1]),r=v.circle[2]/1000;const pts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;pts.push(new THREE.Vector3(x+r*Math.cos(a),y+r*Math.sin(a),0.02+DV.off.z))}overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x1d4ed8})));}
+ if(v.line){overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...L(v.line[0],v.line[1],0.45)),new THREE.Vector3(...L(v.line[2],v.line[3],0.45))]),new THREE.LineBasicMaterial({color:0x1d4ed8})));}}}
 const label=id=>{const m=S.meshInfo[id];return m?(m.name||m.class):'#'+id};
 const elLink=id=>`<a class="el" data-el="${id}" title="open in the Model tab">${esc(label(id))}</a>`;
 
@@ -260,8 +288,10 @@ function xhrUpload(url,file,onp,extra={}){return new Promise((res,rej)=>{const x
 const mb=n=>(n/1048576).toFixed(1)+' MB';
 async function setModel(info){S.model=info;const counts=Object.entries(info.summary).map(([k,v])=>`${k.replace('Ifc','')} ${v.count}`).join(', ');
  $('modelInfo').innerHTML=`<span class="ok">Loaded ${esc(info.name)}</span> (${info.schema})<br>${esc(counts)}`;status('Building 3D geometry...');
- const t0=Date.now();bar(IFCB,null,'Building geometry...');const poll=setInterval(async()=>{try{const p=await api(`/api/models/${info.id}/progress`);if(p.total){const f=p.done/p.total,el=(Date.now()-t0)/1000;bar(IFCB,f,`Geometry ${p.done} / ${p.total} elements${f>0.05?` · about ${Math.max(0,Math.round(el/f-el))} s left`:''}`)}}catch{}},400);
- try{const ml=await api(`/api/models/${info.id}/meshes`);bar(IFCB,1,'Drawing...');loadMeshes(ml);MV.load(info,ml);status('Model ready.','ok');}finally{clearInterval(poll);setTimeout(()=>bar(IFCB,false),400)}}
+ const t0=performance.now();bar(IFCB,null,'Loading geometry...');
+ try{const [ml,frag]=await Promise.all([api(`/api/models/${info.id}/elements`),fragFor(info,(f,t)=>bar(IFCB,f,t))]);bar(IFCB,1,'Drawing...');
+  await loadMeshes(ml,frag);await MV.load(info,ml,frag);status(`Model ready (${((performance.now()-t0)/1000).toFixed(1)} s).`,'ok');}
+ catch(e){status(`3D view failed: ${esc(e.message)}`,'err');throw e}finally{setTimeout(()=>bar(IFCB,false),400)}}
 $('loadSample').onclick=async()=>{try{status('Loading sample...');bar(IFCB,null,'Reading IFC...');await setModel(await api(`/api/models/sample/${encodeURIComponent($('sample').value)}`,{method:'POST'}))}catch(e){status(e.message,'err')}};
 function dropZone(zone,input,handler){zone.onclick=()=>input.click();input.onchange=()=>input.files[0]&&handler(input.files[0]);
  zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')};zone.ondragleave=()=>zone.classList.remove('over');
@@ -632,44 +662,37 @@ function renderExp(j){const R=j.report;if(!R){$('eReport').innerHTML=`<p class="
 document.querySelector('nav button[data-p="exp"]').addEventListener('click',()=>{loadExpItems();loadPast();expCount()});
 
 // ---------------- Model tab: standalone BIM viewer with selection and properties
-const MV=(()=>{const host=$('mview');const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(devicePixelRatio);host.prepend(r.domElement);
- const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,0.05,5000);cam.up.set(0,0,1);cam.position.set(5,-10,8);const ctl=new OrbitControls(cam,r.domElement);ctl.enableDamping=true;
- sc.add(new THREE.HemisphereLight(0xffffff,0x888888,1.1));const d=new THREE.DirectionalLight(0xffffff,1.0);d.position.set(5,-8,12);sc.add(d);
- const grp=new THREE.Group();sc.add(grp);
- const M={info:null,list:[],by:{},mesh:{},edges:{},sel:new Set(),hidden:new Set(),hiddenCls:new Set(),xray:false,res:false,tree:null,cache:{}};
- const SELC=0x2f6bff;
- function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w)return;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
- addEventListener('resize',resize);(function loop(){requestAnimationFrame(loop);if(!host.clientWidth)return;ctl.update();r.render(sc,cam);})();
+const MV=(()=>{const host=$('mview');const V=makeView(host,{damping:true,far:5000});const {sc,cam,ctl}=V;
+ const M={info:null,list:[],by:{},geo:new Set(),sel:new Set(),hidden:new Set(),hiddenCls:new Set(),xray:false,res:false,tree:null,cache:{}};
+ const SELC=0x2f6bff;const resize=V.resize;
  function bg(){sc.background=new THREE.Color(document.documentElement.dataset.theme==='dark'?'#17171a':'#fbfbfa');}
- function visible(id){const m=M.by[id];return !M.hidden.has(id)&&!M.hiddenCls.has(m.class)}
+ function visible(id){const m=M.by[id];return !M.hidden.has(id)&&!(m&&M.hiddenCls.has(m.class))}
  function repaint(){bg();const st=M.res&&S.run&&S.run.outputs.length?statusMap():{};const dark=document.documentElement.dataset.theme==='dark';
-  for(const [k,mesh] of Object.entries(M.mesh)){const id=Number(k),m=M.by[id],sp=m.class==='IfcSpace',on=M.sel.has(id);let col=dark?0x8a8a94:0xd4d4d0,op=sp?0.06:0.92;
+  V.style(id=>{const m=M.by[id]||{class:''},sp=m.class==='IfcSpace',on=M.sel.has(id);let col=dark?0x8a8a94:0xd4d4d0,op=sp?0.06:1;
    if(m.class==='IfcDoor')col=dark?0xb08a5a:0xc9a27a;if(m.class.startsWith('IfcSanitary')||m.class.startsWith('IfcFurnish'))col=dark?0x7fa0b8:0xa9c4d8;
    if(st[id]===true)col=0x1f9d55;else if(st[id]===false)col=0xd64545;
-   if(M.xray&&!on)op=sp?0.03:0.12;if(on){col=SELC;op=sp?0.4:0.98}
-   mesh.material.color.setHex(col);mesh.material.opacity=op;mesh.material.depthWrite=op>0.5;mesh.visible=visible(id);if(M.edges[id]){M.edges[id].visible=mesh.visible&&!sp&&!(M.xray&&!on);}}}
- function load(info,list){M.info=info;M.list=list;M.by={};M.mesh={};M.edges={};M.sel.clear();M.hidden.clear();M.hiddenCls=new Set();M.cache={};grp.clear();
-  const ec=new THREE.LineBasicMaterial({color:0x55555c,transparent:true,opacity:0.5});
-  for(const m of list){M.by[m.id]=m;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.verts.map(v=>v/1000),3));g.setIndex(m.faces);g.computeVertexNormals();
-   const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({transparent:true,side:THREE.DoubleSide}));mesh.userData.id=m.id;grp.add(mesh);M.mesh[m.id]=mesh;
-   if(m.class!=='IfcSpace'){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,30),ec);grp.add(e);M.edges[m.id]=e;}}
-  $('mname').textContent=info.name;classes();repaint();resize();fit([...Object.keys(M.mesh)].map(Number).filter(i=>M.by[i].class!=='IfcSpace'),'iso');
+   if(M.xray&&!on)op=sp?0.03:0.12;if(on){col=SELC;op=sp?0.4:1}
+   return{color:col,opacity:op,visible:visible(id)}});}
+ async function load(info,list,frag){M.info=info;M.list=list;M.by={};M.sel.clear();M.hidden.clear();M.hiddenCls=new Set();M.cache={};
+  for(const m of list)M.by[m.id]=m;await V.load(frag.slice(),'model');M.geo=new Set(V.ids);
+  $('mname').textContent=info.name;classes();repaint();resize();fit([...M.geo].filter(i=>M.by[i]?.class!=='IfcSpace'),'iso');
   $('mprops').innerHTML='<p class="hint">Click an element in the view or the tree to see its IFC attributes, type, property sets, quantities and relations.</p>';
   api(`/api/models/${info.id}/tree`).then(t=>{M.tree=t;tree();});}
- function fit(ids,view){const box=new THREE.Box3();ids.forEach(i=>M.mesh[i]&&box.expandByObject(M.mesh[i]));if(box.isEmpty())return;
+ function fit(ids,view){const box=V.box(ids);if(box.isEmpty())return;
   const c=box.getCenter(new THREE.Vector3()),s=Math.max(box.getSize(new THREE.Vector3()).length(),0.8);ctl.target.copy(c);
-  if(view==='top')cam.position.set(c.x,c.y-0.001,c.z+s*1.6);else{const dir=view==='iso'?new THREE.Vector3(0.45,-0.85,0.75):cam.position.clone().sub(ctl.target);if(dir.length()<1e-6)dir.set(0.45,-0.85,0.75);dir.normalize();cam.position.copy(c.clone().add(dir.multiplyScalar(s*1.7)));}}
+  if(view==='top')cam.position.set(c.x,c.y-0.001,c.z+s*1.6);else{const dir=view==='iso'?new THREE.Vector3(0.45,-0.85,0.75):cam.position.clone().sub(ctl.target);if(dir.length()<1e-6)dir.set(0.45,-0.85,0.75);dir.normalize();cam.position.copy(c.clone().add(dir.multiplyScalar(s*1.7)));}
+  ctl.update();frUpdate();}
  function classes(){const cnt={};M.list.forEach(m=>cnt[m.class]=(cnt[m.class]||0)+1);
   $('mclasses').innerHTML=Object.entries(cnt).sort().map(([c,n])=>`<label title="${c}"><input type="checkbox" data-c="${c}" ${M.hiddenCls.has(c)?'':'checked'}> ${c.replace('Ifc','')} <span class="hint">${n}</span></label>`).join('');
   $('mclasses').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?M.hiddenCls.delete(i.dataset.c):M.hiddenCls.add(i.dataset.c);repaint();});}
  function tree(){const q=$('msearch').value.trim().toLowerCase();
   const match=n=>!q||[n.name,n.class,'#'+n.id,M.by[n.id]?.guid].some(x=>String(x??'').toLowerCase().includes(q));
-  const rec=(n,depth)=>{if(n.group){const kids=n.children.filter(match);if(!kids.length)return'';return`<details ${q||kids.length<=12?'open':''}><summary><span class="cls">${esc(n.group.replace('Ifc',''))} (${kids.length})</span></summary>${kids.map(k=>`<div class="leaf ${M.sel.has(k.id)?'on':''} ${M.by[k.id]?'':'nogeo'}" data-id="${k.id}" title="${esc(k.class)} #${k.id}">${esc(k.name)}</div>`).join('')}</details>`}
+  const rec=(n,depth)=>{if(n.group){const kids=n.children.filter(match);if(!kids.length)return'';return`<details ${q||kids.length<=12?'open':''}><summary><span class="cls">${esc(n.group.replace('Ifc',''))} (${kids.length})</span></summary>${kids.map(k=>`<div class="leaf ${M.sel.has(k.id)?'on':''} ${M.geo.has(k.id)?'':'nogeo'}" data-id="${k.id}" title="${esc(k.class)} #${k.id}">${esc(k.name)}</div>`).join('')}</details>`}
    const inner=n.children.map(c=>rec(c,depth+1)).join('');if(q&&!inner&&!match(n))return'';
-   if(!n.children.length)return`<div class="leaf ${M.sel.has(n.id)?'on':''} ${M.by[n.id]?'':'nogeo'}" data-id="${n.id}">${esc(n.name)} <span class="cls">${esc(n.class.replace('Ifc',''))}</span></div>`;
+   if(!n.children.length)return`<div class="leaf ${M.sel.has(n.id)?'on':''} ${M.geo.has(n.id)?'':'nogeo'}" data-id="${n.id}">${esc(n.name)} <span class="cls">${esc(n.class.replace('Ifc',''))}</span></div>`;
    return`<details open><summary><span data-id="${n.id}" class="${M.sel.has(n.id)?'on':''}">${esc(n.name)}</span> <span class="cls">${esc(n.class.replace('Ifc',''))}</span></summary>${inner}</details>`;};
   $('mtreebox').innerHTML=M.tree?rec(M.tree,0)||'<span class="hint">No match.</span>':'';
-  $('mtreebox').querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{e.preventDefault();select(Number(el.dataset.id),e.ctrlKey||e.metaKey||e.shiftKey);if(M.mesh[el.dataset.id]&&e.detail>=2)fit([...M.sel]);});}
+  $('mtreebox').querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{e.preventDefault();select(Number(el.dataset.id),e.ctrlKey||e.metaKey||e.shiftKey);if(M.geo.has(Number(el.dataset.id))&&e.detail>=2)fit([...M.sel]);});}
  function select(id,add){if(id==null){M.sel.clear()}else if(add){M.sel.has(id)?M.sel.delete(id):M.sel.add(id)}else{M.sel=new Set([id])}
   repaint();tree();const t=$('mtreebox').querySelector(`[data-id="${id}"]`);t&&t.scrollIntoView({block:'nearest'});props(id!=null&&M.sel.has(id)?id:[...M.sel].pop());}
  const val=v=>{if(Array.isArray(v))return v.map(val).join('<br>');const s=String(v??'');const m=s.match(/^#(\d+) (Ifc\w+)(.*)$/);if(m)return`<a class="el" data-el="${m[1]}" data-local="1">${esc((m[3]||'').trim().replace(/^'|'$/g,'')||m[2])}</a> <span class="hint">${esc(m[2])} #${m[1]}</span>`;return typeof v==='number'?esc(Math.round(v*1000)/1000):esc(s)};
@@ -688,28 +711,28 @@ const MV=(()=>{const host=$('mview');const r=new THREE.WebGLRenderer({antialias:
    $('mprops').innerHTML=h;$('mcopy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(p.guid);}
   catch(e){$('mprops').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
  // click picking (ignore drags)
- const ray=new THREE.Raycaster();let down=null;r.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
- r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4||e.button!==0)return;const b=r.domElement.getBoundingClientRect();
-  ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),cam);
-  const hits=ray.intersectObjects(Object.values(M.mesh).filter(m=>m.visible&&(!M.xray||M.sel.has(m.userData.id)||M.by[m.userData.id].class!=='IfcSpace')));
-  const hit=hits.find(h=>M.by[h.object.userData.id].class!=='IfcSpace')||hits[0];select(hit?hit.object.userData.id:null,e.ctrlKey||e.metaKey||e.shiftKey);});
+ let down=null;V.r.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ V.r.domElement.addEventListener('pointerup',async e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4||e.button!==0)return;const add=e.ctrlKey||e.metaKey||e.shiftKey;
+  const hits=(await V.pickAll(e)).filter(i=>visible(i)&&(!M.xray||M.sel.has(i)||M.by[i]?.class!=='IfcSpace'));
+  const hit=hits.find(i=>M.by[i]?.class!=='IfcSpace')??hits[0];select(hit??null,add);});
  const tog=(id,on)=>$(id).classList.toggle('on',on);
- $('mFitAll').onclick=()=>fit(Object.keys(M.mesh).map(Number).filter(i=>visible(i)&&M.by[i].class!=='IfcSpace'));
+ const shownIds=()=>[...M.geo].filter(i=>visible(i)&&M.by[i]?.class!=='IfcSpace');
+ $('mFitAll').onclick=()=>fit(shownIds());
  $('mFitSel').onclick=()=>M.sel.size&&fit([...M.sel]);
- $('mIso').onclick=()=>{if(!M.sel.size)return;M.hidden=new Set(Object.keys(M.mesh).map(Number).filter(i=>!M.sel.has(i)));repaint();fit([...M.sel]);};
+ $('mIso').onclick=()=>{if(!M.sel.size)return;M.hidden=new Set([...M.geo].filter(i=>!M.sel.has(i)));repaint();fit([...M.sel]);};
  $('mHide').onclick=()=>{M.sel.forEach(i=>M.hidden.add(i));M.sel.clear();repaint();tree();props(null);};
  $('mShow').onclick=()=>{M.hidden.clear();M.hiddenCls.clear();classes();repaint();};
  $('mXray').onclick=()=>{M.xray=!M.xray;tog('mXray',M.xray);repaint();};
  $('mRes').onclick=()=>{M.res=!M.res;tog('mRes',M.res);repaint();};
- $('mTop').onclick=()=>fit(Object.keys(M.mesh).map(Number).filter(i=>visible(i)&&M.by[i].class!=='IfcSpace'),'top');
- $('mIso3').onclick=()=>fit(Object.keys(M.mesh).map(Number).filter(i=>visible(i)&&M.by[i].class!=='IfcSpace'),'iso');
+ $('mTop').onclick=()=>fit(shownIds(),'top');
+ $('mIso3').onclick=()=>fit(shownIds(),'iso');
  $('mAllCls').onclick=()=>{M.hiddenCls.clear();classes();repaint();};
  $('mNoSpace').onclick=()=>{M.hiddenCls.add('IfcSpace');classes();repaint();};
  $('msearch').oninput=tree;
  $('mSample').onclick=()=>$('loadSample').click();$('mUpload').onclick=()=>$('ifcFile').click();
  addEventListener('keydown',e=>{if(!$('model').classList.contains('on')||e.target.matches('input,textarea,select'))return;const k=e.key.toLowerCase();
   if(k==='escape')select(null);else if(k==='f')$('mFitAll').click();else if(k==='z')$('mFitSel').click();else if(k==='i')$('mIso').click();else if(k==='h')$('mHide').click();else if(k==='a')$('mShow').click();else if(k==='x')$('mXray').click();});
- function open(id){document.querySelector('nav button[data-p="model"]').click();if(!M.info)return;select(id,false);if(M.mesh[id])fit([id]);}
+ function open(id){document.querySelector('nav button[data-p="model"]').click();if(!M.info)return;select(id,false);if(M.geo.has(id))fit([id]);}
  return {load,resize,repaint,open,select};})();
 document.addEventListener('click',e=>{const a=e.target.closest('a.el[data-el]');if(!a)return;e.preventDefault();const id=Number(a.dataset.el);if(a.dataset.local)MV.select(id,false);else MV.open(id);});
 $('theme').addEventListener('click',()=>MV.repaint());

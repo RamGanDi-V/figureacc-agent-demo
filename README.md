@@ -35,6 +35,14 @@ python -m figacc.web            # web demo on http://127.0.0.1:8000
 3. **Clause**: type a section number and press *Find in PDF* to fill the text and preselect the figures whose caption matches; or pick a pilot clause. Edit freely.
 4. **Run**: the agent's tool calls appear live as a select → filter → compute → check graph; click a node to see its elements in 3D and its values; element names open in the Model tab. *What the agent gets* chooses text + figure, text only or figure only (text withheld, id and title kept). *Compare text / figure / both* runs all three in parallel and lines up the per-element verdicts, the kept tool chain, the figure share of arguments and agreement with the reference rule; *show graph* loads one condition into the graph view. *Run reference rule* executes the hand-written graph without any LLM, so the page also works with no API key. *Download rule JSON* saves the composed rule.
 
+Both 3D views use **That Open Engine Fragments** (`@thatopen/fragments` 3.6, MIT) on three.js 0.182: the browser
+tessellates the IFC with web-ifc (WASM, MPL-2.0) once, converts it to a Fragments file that the server caches next to
+the IFC (`webdata/models/<id>.frag`, reused until the IFC changes), and a web worker streams it with culling and LOD,
+so large models stay responsive. Item ids are the IFC STEP ids, the same ids the checking tools (IfcOpenShell) report,
+so verdict colours and clicks match exactly; overlays from the tools (turning circles, clear-opening regions) are
+shifted by the offset web-ifc applies to far-from-origin models. The checking itself still runs on IfcOpenShell geometry.
+Vendored builds are in `figacc/web/vendor/` (no Node needed).
+
 The **Model** tab is a separate BIM viewer: spatial tree (project → site → building → storey → spaces and elements by class) with search by name, class, GUID or #id; class visibility; click (Ctrl/Shift for multi) to select; isolate, hide, show all, X-ray, fit, top and 3D views; *Check colours* paints the last verdict. The properties panel shows IFC attributes, the type with its property sets (door lining and panel properties included), occurrence property sets, quantity sets, computed geometry (bounding box, footprint area) and relations (container, aggregate, openings, connections); linked objects are clickable. Keys: F fit, Z fit selection, I isolate, H hide, A show all, X X-ray, Esc clear.
 
 A light/dark switch sits in the header. The **Tools** tab shows usage statistics (every agent run is recorded in `webdata/runs/*/run.json`; filter by source: web runs, ablation runs or the reference rules, by model and by input condition): calls per tool, how many made it into the final rule, errors, argument sources (figure/text/...), common argument choices, the most frequent tool chains and recent runs. It then lists every atomic tool with the schema the agent sees and its source code.
@@ -154,6 +162,7 @@ the reference graphs and writes `results.csv` (agreement, figure share of argume
 | `figacc/graph.py` | Rule graph format (`figureacc.rulegraph/v1`) and the deterministic executor. |
 | `figacc/llm.py` | Backends: Claude (Anthropic SDK) and OpenRouter (OpenAI-compatible). |
 | `figacc/report.py` | Self-contained HTML report (three.js inlined, MIT). |
+| `figacc/web/vendor/` | Browser viewer builds: three.js 0.182, Fragments 3.6.1 + web-ifc 0.0.81 bundled with esbuild, the Fragments worker, web-ifc WASM, licences. |
 | `figacc/docs.py` | PDF figure extraction and clause lookup by section number. |
 | `figacc/web/` | Local web app (FastAPI + one HTML page). |
 | `regulations/ada2010/` | Pilot clauses and figure slots. |

@@ -8,7 +8,9 @@ key field in the page, which is kept in memory for that one run and never writte
 
 from __future__ import annotations
 
+import filecmp
 import inspect
+import mimetypes
 import json
 import os
 import shutil
@@ -20,8 +22,9 @@ from dataclasses import asdict
 from pathlib import Path
 
 import yaml
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, FileResponse, HTMLResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .. import atomic, experiment
@@ -32,7 +35,7 @@ from ..tools import ToolError
 from ..llm import fetch_openrouter_models, make_backend, openrouter_vision_tool_models  # noqa: F401
 from ..inspect_ifc import element_properties, spatial_tree
 from ..model import Model
-from ..report import _importmap, _jsonable
+from ..report import _jsonable
 from ..stats import load_records, tool_stats
 from ..layout import DEFAULT_PRESET, LAYOUT_PRESETS, available as _docling_ok
 from ..tools import REGISTRY
@@ -44,6 +47,19 @@ SAMPLES = ROOT / "samples"
 REFERENCE = ROOT / "rules" / "reference"
 
 app = FastAPI(title="FigureACC demo")
+# Windows registries often lack these; a wrong MIME type breaks ES modules and wasm streaming.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/javascript", ".mjs")
+mimetypes.add_type("application/wasm", ".wasm")
+VENDOR_WEB = Path(__file__).parent / "vendor"
+app.mount("/vendor", StaticFiles(directory=VENDOR_WEB), name="vendor")
+IMPORTMAP = json.dumps({"imports": {
+    "three": "/vendor/three/three.module.min.js",
+    "three/orbit": "/vendor/three/addons/controls/OrbitControls.js",
+    "three/addons/": "/vendor/three/addons/",
+    "three/examples/jsm/": "/vendor/three/addons/",
+    "fragments": "/vendor/fragments.bundle.mjs",
+}})
 MODELS: dict[str, Model] = {}
 DOCS: dict[str, dict] = {}
 JOBS: dict[str, dict] = {}
@@ -71,7 +87,7 @@ def _model_info(mid: str, name: str) -> dict:
 @app.get("/", response_class=HTMLResponse)
 def index():
     page = (Path(__file__).parent / "index.html").read_text(encoding="utf-8")
-    return page.replace("__IMPORTMAP__", _importmap())
+    return page.replace("__IMPORTMAP__", IMPORTMAP)
 
 
 @app.get("/api/config")
@@ -139,8 +155,10 @@ def load_sample(name: str):
         raise HTTPException(404, "No such sample.")
     mid = "sample-" + src.stem
     (DATA / "models").mkdir(parents=True, exist_ok=True)
-    shutil.copy(src, DATA / "models" / f"{mid}.ifc")
-    MODELS.pop(mid, None)
+    dst = DATA / "models" / f"{mid}.ifc"
+    if not (dst.exists() and filecmp.cmp(src, dst, shallow=False)):
+        shutil.copy(src, dst)  # unchanged samples keep their mtime, so the cached .frag stays valid
+        MODELS.pop(mid, None)
     return _model_info(mid, src.name)
 
 
@@ -156,6 +174,48 @@ def meshes(mid: str):
         return JSONResponse(m.mesh_payload(progress=report))
     finally:
         MESH_PROGRESS.pop(mid, None)
+
+
+@app.get("/api/models/{mid}/elements")
+def model_elements(mid: str):
+    """Element list for the viewer (no geometry: the browser tessellates the IFC itself)."""
+    m = _model(mid)
+    return [m.describe(el.id()) for el in m.ifc.by_type("IfcProduct")
+            if not el.is_a("IfcOpeningElement") and getattr(el, "Representation", None) is not None]
+
+
+@app.get("/api/models/{mid}/ifc")
+def model_ifc(mid: str):
+    path = DATA / "models" / f"{mid}.ifc"
+    if not path.exists():
+        raise HTTPException(404, "Model not found. Load it again.")
+    return FileResponse(path, media_type="application/octet-stream")
+
+
+def _frag_path(mid: str) -> Path:
+    ifc = DATA / "models" / f"{mid}.ifc"
+    if not ifc.exists():
+        raise HTTPException(404, "Model not found. Load it again.")
+    return ifc.with_suffix(".frag")
+
+
+@app.get("/api/models/{mid}/frag")
+def model_frag(mid: str):
+    """Fragments file converted earlier by the browser, if it is newer than the IFC."""
+    p = _frag_path(mid)
+    if not p.exists() or p.stat().st_mtime < p.with_suffix(".ifc").stat().st_mtime:
+        raise HTTPException(404, "Not converted yet.")
+    return FileResponse(p, media_type="application/octet-stream")
+
+
+@app.put("/api/models/{mid}/frag")
+async def save_frag(mid: str, request: Request):
+    p = _frag_path(mid)
+    body = await request.body()
+    if not body or len(body) > 2_000_000_000:
+        raise HTTPException(400, "Empty or too large.")
+    p.write_bytes(body)
+    return {"bytes": len(body)}
 
 
 @app.get("/api/models/{mid}/progress")

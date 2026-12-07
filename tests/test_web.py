@@ -222,3 +222,23 @@ def test_port_kinds_match_tool_inputs(client):
     t = {x["name"]: x for x in client.get("/api/tools").json()}
     assert t["filter_by_value"]["accepts"] == {"input": ["values"]}
     assert t["measure_projection"]["accepts"] == {"regions": ["regions"], "obstacles": ["elements"]}
+
+
+def test_viewer_assets_and_fragments_cache(client):
+    """The browser viewer (That Open Fragments) gets vendored modules, the raw IFC and a frag cache."""
+    page = client.get("/").text
+    assert '"fragments": "/vendor/fragments.bundle.mjs"' in page
+    for path, kind in [("/vendor/fragments.bundle.mjs", "javascript"), ("/vendor/worker.min.mjs", "javascript"),
+                       ("/vendor/web-ifc.wasm", "wasm"), ("/vendor/three/three.module.min.js", "javascript")]:
+        r = client.get(path)
+        assert r.status_code == 200 and kind in r.headers["content-type"], path
+    mid = client.post("/api/models/sample/ada_pilot.ifc").json()["id"]
+    els = client.get(f"/api/models/{mid}/elements").json()
+    assert {e["name"] for e in els if e["class"] == "IfcDoor"} == {"D-A", "D-B", "D-C"} and "verts" not in els[0]
+    assert client.get(f"/api/models/{mid}/ifc").content.startswith(b"ISO-10303-21")
+    client.put(f"/api/models/{mid}/frag", content=b"")  # empty body is refused
+    assert client.put(f"/api/models/{mid}/frag", content=b"\x01\x02frag").json()["bytes"] == 6
+    assert client.get(f"/api/models/{mid}/frag").content == b"\x01\x02frag"
+    # loading the same sample again keeps the IFC untouched, so the cache stays valid
+    client.post("/api/models/sample/ada_pilot.ifc")
+    assert client.get(f"/api/models/{mid}/frag").status_code == 200
