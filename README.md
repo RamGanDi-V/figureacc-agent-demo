@@ -25,7 +25,7 @@ python -m figacc.web            # web demo on http://127.0.0.1:8000
 
 ### LLM backends
 
-* **OpenRouter** (default in the web page): put `OPENROUTER_API_KEY` in `.env`, or paste the key in the page for one run. The model box lists only models that accept images *and* tool calls (fetched live from OpenRouter, with prices); the newest Claude, Gemini Pro and GPT models are starred at the top. Requests are routed only to providers that support tools and images (`provider.require_parameters`). CLI: `--backend openrouter:<model id>`.
+* **OpenRouter** (default in the web page): put `OPENROUTER_API_KEY` in `.env`, or paste the key in the page for one run. The model box lists only models that accept images *and* tool calls (fetched live from OpenRouter, with prices); the default is the best-value pick (newest Gemini Flash; cheapest recommended model otherwise), followed by the newest Claude Sonnet/Opus, Gemini Pro and GPT, then every other model cheapest first. *Other* takes any model id. Requests are routed only to providers that support tools and images (`provider.require_parameters`). CLI and `experiments/ablation.py` default to OpenRouter too: `--backend openrouter` uses `OPENROUTER_MODEL` or the best-value pick; `--backend openrouter:<model id>` picks one.
 * **Anthropic API**: `ANTHROPIC_API_KEY`, `--backend anthropic[:model]`.
 
 ### Web demo

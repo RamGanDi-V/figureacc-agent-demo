@@ -53,13 +53,14 @@ def test_openrouter_images_and_tool_loop(model, tmp_path):
 
 
 def test_model_list_filter():
-    from figacc.web.server import openrouter_vision_tool_models
+    from figacc.llm import openrouter_vision_tool_models
 
     def m(i, created, img=True, tools=True):
         return {"id": i, "created": created, "architecture": {"input_modalities": ["text"] + (["image"] if img else [])},
                 "supported_parameters": ["tools"] if tools else [], "pricing": {"prompt": "0.000003", "completion": "0.000015"}}
 
-    out = openrouter_vision_tool_models([m("anthropic/claude-sonnet-a", 1), m("anthropic/claude-sonnet-b", 2), m("x/text-only", 3, img=False), m("y/no-tools", 4, tools=False), m("openai/gpt-z-mini", 5)])
+    out = openrouter_vision_tool_models([m("anthropic/claude-sonnet-a", 1), m("anthropic/claude-sonnet-b", 2), m("x/text-only", 3, img=False), m("y/no-tools", 4, tools=False), m("openai/gpt-z-mini", 5), m("google/gemini-9-flash", 6), m("google/gemini-9-flash-lite", 7)])
     ids = [r["id"] for r in out]
-    assert ids[0] == "anthropic/claude-sonnet-b" and out[0]["recommended"] == "Claude Sonnet"
+    assert ids[0] == "google/gemini-9-flash" and out[0]["recommended"].startswith("Best value")
+    assert ids[1] == "anthropic/claude-sonnet-b" and out[1]["recommended"] == "Claude Sonnet"
     assert "x/text-only" not in ids and "y/no-tools" not in ids and out[0]["in_per_m"] == 3.0

@@ -1,6 +1,6 @@
 """Command line entry points.
 
-  python -m figacc.cli run    --ifc samples/ada_pilot.ifc --clause ADA-404.2.3 [--backend anthropic]
+  python -m figacc.cli run    --ifc samples/ada_pilot.ifc --clause ADA-404.2.3 [--backend openrouter[:model]]
   python -m figacc.cli replay --ifc other.ifc --rule rules/ADA-404.2.3.json
 """
 
@@ -74,7 +74,7 @@ def main():
     r.add_argument("--ifc", required=True)
     r.add_argument("--clause", nargs="+", required=True)
     r.add_argument("--clauses", default=str(DEFAULT_CLAUSES))
-    r.add_argument("--backend", default="anthropic", help="anthropic | anthropic:<model> | openrouter:<model>")
+    r.add_argument("--backend", default="openrouter", help="openrouter[:<model>] (default: OPENROUTER_MODEL or the best-value model) | anthropic[:<model>]")
     r.add_argument("--no-figure", action="store_true", help="Ablation: give the agent the text only.")
     r.add_argument("--inputs", choices=["text+figure", "text", "figure"], default=None, help="Modality ablation (overrides --no-figure).")
     r.add_argument("--text", default="text", help="Clause text variant key in clauses.yaml, e.g. text_without_convention.")

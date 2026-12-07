@@ -11,7 +11,7 @@ Conditions
   no_convention_text_only   same text, no figure (the figure is then the only source)
   oneshot         text + figure, the whole composition planned blind, run after (vs Zheng et al. 2026)
 
-    python experiments/ablation.py --ifc samples/ada_pilot.ifc --backend anthropic:claude-opus-5-5 --repeats 3
+    python experiments/ablation.py --ifc samples/ada_pilot.ifc --backend openrouter --repeats 3
 
 Each run costs API tokens; start with --repeats 1 and one backend.
 """
@@ -61,7 +61,7 @@ def main():
     ap.add_argument("--ifc", default=str(ROOT / "samples" / "ada_pilot.ifc"))
     ap.add_argument("--clause", nargs="*", default=["ADA-404.2.3", "ADA-404.2.4.1", "ADA-604.2", "ADA-603.2.1"])
     ap.add_argument("--condition", nargs="*", default=list(CONDITIONS))
-    ap.add_argument("--backend", nargs="*", default=["anthropic:claude-opus-5-5"])
+    ap.add_argument("--backend", nargs="*", default=["openrouter"])
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--out", default=str(ROOT / "runs" / f"ablation-{time.strftime('%Y%m%d-%H%M%S')}"))
     a = ap.parse_args()

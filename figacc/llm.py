@@ -163,6 +163,51 @@ class OpenRouterBackend(Backend):
             self.messages.append({"role": "tool", "tool_call_id": i, "content": ("ERROR: " if e else "") + c})
 
 
+# newest model of each family is suggested first: (label, id prefix, required word, excluded words)
+_OR_PICKS = [
+    ("Best value (default)", "google/gemini", "flash", ("lite", "image", "tts", "8b", "exp")),
+    ("Claude Sonnet", "anthropic/claude", "sonnet", ()),
+    ("Claude Opus", "anthropic/claude", "opus", ()),
+    ("Gemini Pro", "google/gemini", "pro", ("image", "preview-tts")),
+    ("GPT", "openai/gpt-", "", ("mini", "nano", "oss", "audio", "image", "chat", "codex", "search")),
+    ("Qwen VL (open weights)", "qwen/", "vl", ()),
+]
+
+
+def openrouter_vision_tool_models(data: list[dict]) -> list[dict]:
+    """Models that accept images and tool calls, newest of the main families first."""
+    rows = []
+    for m in data:
+        arch = m.get("architecture") or {}
+        if "image" not in (arch.get("input_modalities") or []) or "tools" not in (m.get("supported_parameters") or []):
+            continue
+        pr = m.get("pricing") or {}
+        price = lambda k: round(float(pr.get(k) or 0) * 1e6, 2)  # noqa: E731
+        rows.append({"id": m["id"], "name": m.get("name", m["id"]), "created": m.get("created", 0), "context": m.get("context_length"), "in_per_m": price("prompt"), "out_per_m": price("completion")})
+    rows.sort(key=lambda r: -r["created"])
+    picks = []
+    for label, prefix, word, bad in _OR_PICKS:
+        for r in rows:
+            i = r["id"].lower()
+            if i.startswith(prefix) and word in i and not any(b in i for b in bad) and ":free" not in i and r not in picks:
+                picks.append({**r, "recommended": label})
+                break
+    if not any(p["recommended"].startswith("Best value") for p in picks) and picks:
+        cheap = min(picks, key=lambda r: r["in_per_m"] + r["out_per_m"])
+        picks.remove(cheap)
+        picks.insert(0, {**cheap, "recommended": "Best value (default)"})
+    rest = sorted((r for r in rows if r["id"] not in {p["id"] for p in picks}), key=lambda r: (r["in_per_m"] + r["out_per_m"] * 0.25, -r["created"]))
+    return picks + rest
+
+
+def fetch_openrouter_models() -> list[dict]:
+    import httpx
+
+    r = httpx.get("https://openrouter.ai/api/v1/models", timeout=20)
+    r.raise_for_status()
+    return openrouter_vision_tool_models(r.json()["data"])
+
+
 def _or_message(e) -> str:
     try:
         err = e.body.get("error", e.body) if isinstance(e.body, dict) else e.body
@@ -185,6 +230,11 @@ def make_backend(spec: str, api_key: str | None = None) -> Backend:
         return AnthropicBackend(model or "claude-opus-5-5", api_key=api_key)
     if provider == "openrouter":
         model = model or os.environ.get("OPENROUTER_MODEL", "")
+        if not model:
+            try:
+                model = fetch_openrouter_models()[0]["id"]  # the best-value pick
+            except Exception:
+                pass
         if not model:
             raise ValueError("Give an OpenRouter model, e.g. openrouter:google/gemini-2.5-pro, or set OPENROUTER_MODEL in .env")
         return OpenRouterBackend(model, api_key=api_key)
