@@ -129,3 +129,31 @@ def test_boxed_figures_drawn_with_lines_and_merged_text_blocks(tmp_path):
     assert by["3"]["caption"].startswith("Figure 3 Clear Floor")
     assert len(figs) == 2  # the frames are not reported again as unlabelled graphics
     assert by["2"]["bbox"][1] <= 40 and by["3"]["bbox"][3] >= 790  # whole box, labels outside the drawing included
+
+
+def test_docling_engine_mapping(tmp_path, monkeypatch):
+    """Layout-model pictures (stubbed: no model weights in CI) become figures with their captions."""
+    from figacc import layout
+
+    doc = pymupdf.open()
+    p = doc.new_page()
+    p.insert_text((60, 60), "4.2.1 Clear width. See Figure 7 and Figure 8.", fontsize=9)
+    p.insert_text((100, 360), "Figure 7 Door clear width", fontsize=9)
+    p.insert_text((100, 660), "Figure 8 Turning space", fontsize=9)
+    p.insert_text((100, 790), "Table 2 Widths", fontsize=9)
+    doc.save(tmp_path / "d.pdf")
+    pics = [
+        layout.Picture(1, (100, 100, 400, 340), "Figure 7 Door clear width", (100, 350, 300, 365)),
+        layout.Picture(1, (100, 400, 240, 560)),  # two panels of figure 8, no caption linked
+        layout.Picture(1, (260, 400, 400, 560)),
+        layout.Picture(1, (100, 690, 400, 775), "Table 2 Widths", (100, 781, 300, 795)),
+    ]
+    monkeypatch.setattr(layout, "available", lambda: True)
+    monkeypatch.setattr(layout, "detect_pictures", lambda *a, **k: pics)
+    res = extract_figures(tmp_path / "d.pdf", tmp_path / "f", engine="docling")
+    assert res["engine"].startswith("docling")
+    by = {f["number"]: f for f in res["figures"] if f["number"]}
+    assert set(by) == {"7", "8"}
+    assert by["7"]["bbox"][3] >= 365  # caption included in the crop
+    assert by["8"]["bbox"][0] <= 100 and by["8"]["bbox"][2] >= 400  # both panels in one figure
+    assert not any(f["caption"].startswith("Table") for f in res["figures"])

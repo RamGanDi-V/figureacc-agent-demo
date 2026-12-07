@@ -20,7 +20,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 import yaml
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -32,6 +32,7 @@ from ..inspect_ifc import element_properties, spatial_tree
 from ..model import Model
 from ..report import _importmap, _jsonable
 from ..stats import load_records, tool_stats
+from ..layout import DEFAULT_PRESET, LAYOUT_PRESETS, available as _docling_ok
 from ..tools import REGISTRY
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -94,6 +95,7 @@ def config():
     return {
         "keys": {"anthropic": bool(os.environ.get("ANTHROPIC_API_KEY")), "openrouter": bool(os.environ.get("OPENROUTER_API_KEY"))},
         "openrouter_model": os.environ.get("OPENROUTER_MODEL", ""),
+        "layout": {"docling": _docling_ok(), "presets": LAYOUT_PRESETS, "default": DEFAULT_PRESET},
         "samples": [p.name for p in sorted(SAMPLES.glob("*.ifc"))],
         "presets": presets,
     }
@@ -189,7 +191,7 @@ def model_element(mid: str, eid: int):
 
 
 @app.post("/api/docs")
-async def upload_doc(file: UploadFile = File(...)):
+async def upload_doc(file: UploadFile = File(...), engine: str = Form("auto"), preset: str = Form("")):
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(400, "Upload a PDF.")
     did = uuid.uuid4().hex[:10]
@@ -202,14 +204,16 @@ async def upload_doc(file: UploadFile = File(...)):
 
     def work():
         def report(stage, done, total, nfig):
+            if stage == "layout":
+                job["layout"] = True
             job.update(stage=stage, done=done, total=total, figures=nfig)
 
         try:
-            res = extract_figures(pdf, d / "figures", progress=report)
+            res = extract_figures(pdf, d / "figures", progress=report, engine=engine, layout_preset=preset or None)
             res["name"] = file.filename
             DOCS[did] = res
             (d / "index.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-            job["result"] = {"id": did, "name": file.filename, "pages": len(res["pages"]), "sections": len(res["sections"]), "figures": res["figures"], "seconds": round(time.time() - job["t0"], 1)}
+            job["result"] = {"id": did, "name": file.filename, "pages": len(res["pages"]), "sections": len(res["sections"]), "figures": res["figures"], "seconds": round(time.time() - job["t0"], 1), "engine": res.get("engine"), "warning": res.get("warning")}
         except Exception as e:  # shown on the page
             job["error"] = f"Could not process the PDF: {e}"
         finally:
@@ -226,6 +230,8 @@ def doc_progress(did: str):
         raise HTTPException(404, "No such document job.")
     el = time.time() - job["t0"]
     frac = job["done"] / job["total"] if job["total"] else 0.0
+    if job.get("layout"):  # the layout model takes ~90% of the time; the PyMuPDF pass the rest
+        frac = 0.9 * frac if job["stage"] == "layout" else 0.9 + 0.1 * frac
     if job["stage"] in ("clauses", "links", "done"):
         frac = 1.0
     eta = round(el / frac - el) if 0.05 < frac < 1 else None

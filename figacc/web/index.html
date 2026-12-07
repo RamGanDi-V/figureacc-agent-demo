@@ -85,6 +85,7 @@ dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--
   <div class="pbar" id="ifcBar"><i></i><span></span></div><div id="modelInfo" class="hint" style="margin-top:6px"></div>
  </div>
  <div class="step"><h2><span class="n">2</span>Regulation document</h2>
+  <div class="row" style="margin-bottom:6px"><span class="hint">Figure detection</span><select id="pdfEngine" class="grow"><option value="pymupdf">Rules on vector drawings (PyMuPDF, fast)</option></select></div>
   <div class="drop" id="pdfDrop">drop / click to upload a regulation PDF (figures are extracted)</div><input type="file" id="pdfFile" accept=".pdf" hidden>
   <div class="pbar" id="pdfBar"><i></i><span></span></div><div id="docInfo" class="hint" style="margin-top:6px"></div>
   <label style="margin-top:6px"><input type="checkbox" id="showUnl"> also show unlabelled graphics</label>
@@ -191,7 +192,7 @@ const elLink=id=>`<a class="el" data-el="${id}" title="open in the Model tab">${
 // ---------------- step 1: model
 function bar(ids,frac,text){for(const id of [].concat(ids)){const b=$(id);if(frac===false){b.classList.remove('on');continue}b.classList.add('on');b.classList.toggle('ind',frac==null);b.querySelector('i').style.width=frac==null?'':`${Math.round(frac*100)}%`;b.querySelector('span').textContent=text;}}
 const IFCB=['ifcBar','mBar'];
-function xhrUpload(url,file,onp){return new Promise((res,rej)=>{const x=new XMLHttpRequest();const fd=new FormData();fd.append('file',file);x.open('POST',url);
+function xhrUpload(url,file,onp,extra={}){return new Promise((res,rej)=>{const x=new XMLHttpRequest();const fd=new FormData();fd.append('file',file);for(const [k,v] of Object.entries(extra))fd.append(k,v);x.open('POST',url);
  x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}x.status<300?res(j):rej(new Error(j.detail||x.statusText))};x.onerror=()=>rej(new Error('Upload failed'));x.send(fd);});}
 const mb=n=>(n/1048576).toFixed(1)+' MB';
 async function setModel(info){S.model=info;const counts=Object.entries(info.summary).map(([k,v])=>`${k.replace('Ifc','')} ${v.count}`).join(', ');
@@ -217,18 +218,19 @@ $('dlg').onclick=()=>$('dlg').close();
 function toggleFig(f){const k=figKey(f);S.selected=S.selected.some(s=>figKey(s)===k)?S.selected.filter(s=>figKey(s)!==k):[...S.selected,f];renderGallery();renderChips();}
 function renderChips(){$('chips').innerHTML=S.selected.length?S.selected.map(f=>`<span class="chip">${esc(f.caption.slice(0,40))}</span>`).join(''):'<span class="hint">none</span>';
  $('figimgs').innerHTML=S.selected.length?S.selected.map(f=>`<figure style="margin:0"><img src="${figUrl(f)}"><figcaption class="hint">${esc(f.caption)}</figcaption></figure>`).join(''):'<span class="hint">No figure selected.</span>';}
-const STAGE_TXT={queued:'Starting',pages:'Reading pages and cutting figures',clauses:'Splitting clauses',links:'Linking figures to clauses',done:'Done'};
-async function processPdf(f){const j=await xhrUpload('/api/docs',f,fr=>bar('pdfBar',fr*0.999,fr<1?`Uploading ${mb(f.size*fr)} / ${mb(f.size)}`:'Starting...'));
+const STAGE_TXT={queued:'Starting',layout:'Layout model',pages:'Reading pages and cutting figures',clauses:'Splitting clauses',links:'Linking figures to clauses',done:'Done'};
+async function processPdf(f){const eng=$('pdfEngine').value,[engine,preset]=eng.startsWith('docling:')?['docling',eng.slice(8)]:['pymupdf',''];
+ const j=await xhrUpload('/api/docs',f,fr=>bar('pdfBar',fr*0.999,fr<1?`Uploading ${mb(f.size*fr)} / ${mb(f.size)}`:(engine==='docling'?'Loading the layout model (first time: downloading weights)...':'Starting...')),{engine,preset});
  status('Extracting figures from the PDF...');
  for(;;){await new Promise(r=>setTimeout(r,500));const p=await api(`/api/docs/${j.id}/progress`);
   if(p.error){bar('pdfBar',false);throw new Error(p.error)}
-  const txt=p.stage==='pages'?`Page ${p.done} / ${p.total} · ${p.figures} figures${p.eta!=null?` · ~${p.eta} s left`:''}`:`${STAGE_TXT[p.stage]||p.stage}... ${p.figures} figures`;
-  bar('pdfBar',p.stage==='pages'?p.fraction:(p.finished?1:null),txt);
+  const txt=p.stage==='layout'?`Layout model: page ${p.done} / ${p.total}${p.eta!=null?` · ~${p.eta} s left`:''}`:p.stage==='pages'?`Page ${p.done} / ${p.total} · ${p.figures} figures${p.eta!=null?` · ~${p.eta} s left`:''}`:`${STAGE_TXT[p.stage]||p.stage}... ${p.figures} figures`;
+  bar('pdfBar',(p.stage==='pages'||p.stage==='layout')?p.fraction:(p.finished?1:null),txt);
   if(p.finished){setTimeout(()=>bar('pdfBar',false),800);return p.result}}}
 dropZone($('pdfDrop'),$('pdfFile'),async f=>{try{status('Uploading the PDF...');const d=await processPdf(f);S.doc=d;
  S.figs=[...d.figures.map(x=>({...x,source:'doc',doc:d.id})),...S.figs.filter(x=>x.source!=='doc'||x.doc.startsWith('img-'))];
  const nl=d.figures.filter(f=>f.number).length,nk=d.figures.filter(f=>(f.links||[]).length).length;
- $('docInfo').innerHTML=`<span class="ok">${esc(d.name)}</span>: ${d.pages} pages, ${d.sections} clauses, ${nl} captioned figures (${nk} linked to clauses), ${d.figures.length-nl} unlabelled graphics; ${d.seconds}s.<br>Click a clause tag on a figure to load that clause.`;renderGallery();status('Document ready. Type a clause number and press Find.','ok');}catch(e){bar('pdfBar',false);status(e.message,'err')}});
+ $('docInfo').innerHTML=`<span class="ok">${esc(d.name)}</span>: ${d.pages} pages, ${d.sections} clauses, ${nl} captioned figures (${nk} linked to clauses), ${d.figures.length-nl} unlabelled graphics; ${d.seconds}s, ${esc(d.engine||'')}.${d.warning?` <span class="err">${esc(d.warning)}</span>`:''}<br>Click a clause tag on a figure to load that clause.`;renderGallery();status('Document ready. Type a clause number and press Find.','ok');}catch(e){bar('pdfBar',false);status(e.message,'err')}});
 $('showUnl').onchange=renderGallery;
 $('imgBtn').onclick=()=>$('imgFile').click();
 $('imgFile').onchange=async()=>{const f=$('imgFile').files[0];if(!f)return;try{const r=await upload('/api/figures/upload',f);S.figs.unshift(r);toggleFig(r);}catch(e){status(e.message,'err')}};
@@ -459,6 +461,9 @@ applyTheme(localStorage.getItem('figacc-theme')||(matchMedia('(prefers-color-sch
  $('keys').innerHTML=`API keys in .env: Anthropic ${c.keys.anthropic?'<span class="ok">set</span>':'<span class="err">not set</span>'} · OpenRouter ${c.keys.openrouter?'<span class="ok">set</span>':'<span class="hint">not set</span>'}`;
  const be=localStorage.getItem('figacc-backend');if(be&&[...$('backend').options].some(o=>o.value===be))$('backend').value=be;$('backend').onchange();
  loadOrModels(c.openrouter_model);
+ if(c.layout){const L=c.layout;$('pdfEngine').innerHTML=(L.docling?Object.entries(L.presets).map(([k,v])=>`<option value="docling:${esc(k)}">${esc(v)}</option>`).join(''):'<option value="" disabled>Docling layout models (pip install docling)</option>')+'<option value="pymupdf">Rules on vector drawings (PyMuPDF, fast)</option>';
+  const pe=localStorage.getItem('figacc-pdf-engine');$('pdfEngine').value=pe&&[...$('pdfEngine').options].some(o=>o.value===pe&&!o.disabled)?pe:(L.docling?'docling:'+L.default:'pymupdf');}
+ $('pdfEngine').onchange=()=>localStorage.setItem('figacc-pdf-engine',$('pdfEngine').value);
  $('sample').innerHTML=c.samples.map(s=>`<option>${esc(s)}</option>`).join('');
  $('preset').innerHTML+=c.presets.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} - ${esc(p.title)}</option>`).join('');
  renderChips();loadTools();})();

@@ -11,3 +11,4 @@ uvicorn[standard]
 python-multipart
 pymupdf
 httpx
+docling>=2.150  # learned layout detection for figures (pulls PyTorch; optional, the rule-based detector works without it)

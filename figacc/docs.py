@@ -123,9 +123,30 @@ def _clip_to_caption(region: pymupdf.Rect, own: pymupdf.Rect | None, captions) -
     return region
 
 
-def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5, min_area_frac: float = 0.01, progress=None) -> dict:
-    """progress(stage, done, total, figures_so_far) is called once per page and per later stage."""
+def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5, min_area_frac: float = 0.01, progress=None,
+                    engine: str = "pymupdf", layout_preset: str | None = None) -> dict:
+    """engine: 'docling' (learned layout model, figacc.layout), 'pymupdf' (rules on vector drawings) or
+    'auto' (Docling when installed, else rules). progress(stage, done, total, figures_so_far)."""
     report = progress or (lambda *a: None)
+    used, warning, layout_pics = "pymupdf", "", None
+    if engine in ("docling", "auto"):
+        from . import layout
+
+        if layout.available():
+            try:
+                pics = layout.detect_pictures(pdf_path, layout_preset or layout.DEFAULT_PRESET, progress=lambda d, t: report("layout", d, t, 0))
+                layout_pics = {}
+                for pic in pics:
+                    layout_pics.setdefault(pic.page, []).append(pic)
+                used = f"docling:{layout_preset or layout.DEFAULT_PRESET}"
+            except Exception as e:  # model download or runtime failure: say so, use the rules
+                if engine == "docling":
+                    raise RuntimeError(f"Docling layout detection failed: {e}") from e
+                warning = f"Docling failed ({e}); used the rule-based detector."
+        elif engine == "docling":
+            raise RuntimeError("Docling is not installed: pip install docling")
+        else:
+            warning = "Docling is not installed; used the rule-based detector."
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     doc = pymupdf.open(pdf_path)
@@ -136,12 +157,21 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
         pages.append({"page": pno, "text": page.get_text()})
         parea = page.rect.width * page.rect.height
         captions = _captions(page)
-        graphics = []
-        try:
-            graphics += [pymupdf.Rect(r) for r in page.cluster_drawings(x_tolerance=8, y_tolerance=8)]
-        except Exception:
-            pass
-        graphics += [pymupdf.Rect(i["bbox"]) for i in page.get_image_info()]
+        graphics, learned = [], []
+        if layout_pics is not None:
+            # learned layout: pictures with a linked caption are figures as they are; the others go
+            # through the same caption matching as the rule-based clusters (multi-panel figures)
+            for pic in layout_pics.get(pno, []):
+                if pic.caption_bbox:
+                    learned.append((pymupdf.Rect(pic.bbox), pic.caption, pymupdf.Rect(pic.caption_bbox)))
+                else:
+                    graphics.append(pymupdf.Rect(pic.bbox))
+        else:
+            try:
+                graphics += [pymupdf.Rect(r) for r in page.cluster_drawings(x_tolerance=8, y_tolerance=8)]
+            except Exception:
+                pass
+            graphics += [pymupdf.Rect(i["bbox"]) for i in page.get_image_info()]
         # boxed figures (a frame around drawing + caption): the box is the figure
         boxed = []
         for f in sorted(_frames(page), key=lambda r: -r.width * r.height):  # outermost box first
@@ -151,6 +181,21 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
         if boxed:
             captions = [c for c in captions if not any(c is cap for _, cap in boxed)]
             graphics = [g for g in graphics if not any((g & f).get_area() > 0.5 * g.get_area() for f, _ in boxed)]
+            learned = [x for x in learned if not any((x[0] & f).get_area() > 0.5 * x[0].get_area() for f, _ in boxed)]
+        for rect, dcap, crect in learned:
+            dcap = " ".join(dcap.split())
+            dnum = _fig_number(dcap)
+            # the same caption as found in the text lines (same figure number), so it is not reused
+            mine = [c for c in captions if (c[0] & crect).get_area() > 0 and (not dnum or _fig_number(c[1]) == dnum) and not (TABLE_CAPTION.match(dcap) and CAPTION.match(c[1]))]
+            caption = dcap if (CAPTION.match(dcap) or TABLE_CAPTION.match(dcap) or not mine) else mine[0][1]
+            if TABLE_CAPTION.match(caption):
+                continue
+            captions = [c for c in captions if not any(c is m for m in mine)]
+            region = _clip_to_caption(rect | crect, crect, captions)
+            region = (region + (-6, -6, 6, 6)) & page.rect
+            fid = f"p{pno}_f{len(figures) + 1}"
+            page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=region).save(out_dir / f"{fid}.png")
+            figures.append(Figure(fid, pno, caption, [round(v, 1) for v in region], f"{fid}.png", _fig_number(caption)))
         graphics = [g for g in _merge(graphics, 12) if min_area_frac * parea < g.width * g.height < 0.9 * parea]
         for f, (cr, caption) in boxed:
             region = (f + (-2, -2, 2, 2)) & page.rect
@@ -160,7 +205,9 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
         if not graphics:
             continue
 
-        # attach captions; graphics sharing one caption become one figure (multi-panel figures)
+        # attach captions; graphics sharing one caption become one figure (multi-panel figures).
+        # Layout-model pictures are tight around the drawing, so the caption may sit further below.
+        max_gap = 150 if layout_pics is not None else 80
         groups: dict[int, list] = {}
         for g in graphics:
             best, best_d = None, 1e9
@@ -173,9 +220,22 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
                 if overlap <= 0:
                     continue
                 d = cr.y0 - g.y1 if cr.y0 >= g.y1 - 5 else g.y0 - cr.y1 + 20  # prefer captions below
-                if -5 <= d < 80 and d < best_d:
+                if -5 <= d < max_gap and d < best_d:
                     best, best_d = ci, d
             groups.setdefault(best if best is not None else -1 - len(groups), []).append(g)
+
+        # side-by-side panels: an uncaptioned graphic in the same row as a captioned one joins it
+        for key in [k for k in groups if k < 0]:
+            g = groups[key][0]
+            for k2, rects in list(groups.items()):
+                if k2 < 0:
+                    continue
+                same_row = lambda r: min(g.y1, r.y1) - max(g.y0, r.y0) > 0.5 * min(g.height, r.height)  # noqa: E731
+                near = lambda r: min(abs(g.x0 - r.x1), abs(r.x0 - g.x1)) < 0.25 * page.rect.width  # noqa: E731
+                if any(same_row(r) and near(r) for r in rects):
+                    rects.append(g)
+                    del groups[key]
+                    break
 
         for key, rects in groups.items():
             region = pymupdf.Rect(rects[0])
@@ -200,7 +260,7 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
     report("links", 0, 1, len(figs))
     link_figures(figs, sections)
     report("done", 1, 1, len(figs))
-    return {"name": Path(pdf_path).name, "pages": pages, "sections": sections, "figures": figs}
+    return {"name": Path(pdf_path).name, "pages": pages, "sections": sections, "figures": figs, "engine": used, "warning": warning}
 
 
 def split_sections(pages: list[dict]) -> list[dict]:
@@ -286,7 +346,7 @@ def figures_for_clause(figures: list[dict], number: str) -> list[dict]:
     return out
 
 
-def debug_page(pdf_path: str | Path, page_no: int, out_png: str | Path, zoom: float = 1.5) -> dict:
+def debug_page(pdf_path: str | Path, page_no: int, out_png: str | Path, zoom: float = 1.5, engine: str = "pymupdf") -> dict:
     """Draw what the extractor sees on one page: captions (blue), drawing clusters (red),
     frame boxes (green) and the final figure crops (orange, thick). For reporting crop problems."""
     import tempfile
@@ -304,7 +364,7 @@ def debug_page(pdf_path: str | Path, page_no: int, out_png: str | Path, zoom: fl
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td) / "one.pdf"
         single.save(tmp)
-        figs = extract_figures(tmp, Path(td) / "f")["figures"]
+        figs = extract_figures(tmp, Path(td) / "f", engine=engine)["figures"]
     p = single[0]
     sh = p.new_shape()
     for color, rects, w in [((0, 0.3, 1), [c for c, _ in caps], 1), ((1, 0, 0), clusters, 0.8), ((0, 0.7, 0), frames, 1.5), ((1, 0.5, 0), [pymupdf.Rect(f["bbox"]) for f in figs], 2.5)]:
@@ -329,7 +389,7 @@ if __name__ == "__main__":  # python -m figacc.docs debug <pdf> <page>
 
     if len(sys.argv) >= 4 and sys.argv[1] == "debug":
         out = Path(sys.argv[2]).with_name(f"debug_page{sys.argv[3]}.png")
-        print(json.dumps(debug_page(sys.argv[2], int(sys.argv[3]), out), indent=1))
+        print(json.dumps(debug_page(sys.argv[2], int(sys.argv[3]), out, engine=sys.argv[4] if len(sys.argv) > 4 else "pymupdf"), indent=1))
         print("annotated page written to", out)
     else:
-        print("usage: python -m figacc.docs debug <file.pdf> <page number>")
+        print("usage: python -m figacc.docs debug <file.pdf> <page number> [pymupdf|docling]")

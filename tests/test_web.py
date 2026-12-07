@@ -110,7 +110,7 @@ def test_pdf_upload_reports_progress(client, tmp_path):
     for _ in range(3):
         doc.new_page().insert_text((50, 60), "101.1 Scope. Text.", fontsize=9)
     doc.save(tmp_path / "x.pdf")
-    did = client.post("/api/docs", files={"file": ("x.pdf", (tmp_path / "x.pdf").read_bytes(), "application/pdf")}).json()["id"]
+    did = client.post("/api/docs", files={"file": ("x.pdf", (tmp_path / "x.pdf").read_bytes(), "application/pdf")}, data={"engine": "pymupdf"}).json()["id"]
     for _ in range(50):
         p = client.get(f"/api/docs/{did}/progress").json()
         if p["finished"]:
