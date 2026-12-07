@@ -147,3 +147,29 @@ def test_deep_doorway_tools(model):
     assert [model.element(i).Name for i in r["n3"]["ids"]] == ["D-B"]
     lining = run_tool(model, r, "measure_depth", {"input": "n1", "datum": "lining_depth"})
     assert sorted(lining["values"].values()) == [100.0, 100.0, 650.0]
+
+
+def test_projection_tools(model):
+    """404.2.3 a4/a5/e2: projections into the clear opening by height band, with the door-closer exception."""
+    from figacc.tools import run_tool
+
+    name = lambda vals: {model.element(int(k)).Name: v for k, v in vals.items()}  # noqa: E731
+    r = {}
+    r["d"] = run_tool(model, r, "select_by_class", {"ifc_class": "IfcDoor"})
+    r["o"] = run_tool(model, r, "select_by_class", {"ifc_class": "IfcBuildingElementProxy"})
+    r["low"] = run_tool(model, r, "construct_clear_opening", {"doors": "d", "datum": "door_face_to_stop", "z_min_mm": 0, "z_max_mm": 865})
+    assert name(run_tool(model, r, "measure_projection", {"regions": "low", "obstacles": "o"})["values"]) == {"D-A": 0.0, "D-B": 80.0, "D-C": 0.0}
+    r["mid"] = run_tool(model, r, "construct_clear_opening", {"doors": "d", "datum": "door_face_to_stop", "z_min_mm": 865, "z_max_mm": 2030})
+    assert name(run_tool(model, r, "measure_projection", {"regions": "mid", "obstacles": "o"})["values"]) == {"D-A": 120.0, "D-B": 80.0, "D-C": 130.0}
+    r["closer"] = run_tool(model, r, "filter_by_attribute", {"input": "o", "attribute": "ObjectType", "operator": "equals", "value": "DOOR_CLOSER"})
+    r["rest"] = run_tool(model, r, "combine_sets", {"a": "o", "b": "closer", "op": "difference"})
+    assert name(run_tool(model, r, "measure_projection", {"regions": "mid", "obstacles": "rest"})["values"])["D-A"] == 0.0
+
+
+def test_new_references_verdicts(model):
+    from figacc.experiment import verdicts
+
+    ref = ROOT / "rules" / "reference"
+    assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__a3.rule.json")) == {"D-B": False}
+    assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__a4.rule.json")) == {"D-A": True, "D-B": False, "D-C": True}
+    assert verdicts(model, RuleGraph.load(ref / "ADA-Standards__404.2.3__a5.rule.json")) == {"D-A": True, "D-B": True, "D-C": False}

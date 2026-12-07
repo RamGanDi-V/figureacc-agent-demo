@@ -239,6 +239,22 @@ def filter_by_value(model: Model, results, input, operator, threshold, threshold
 
 
 @tool(
+    "combine_sets",
+    "filter",
+    "Set operation on two element sets: 'union' (in a or b), 'intersection' (in both), 'difference' (in a, not in "
+    "b). Use 'difference' to take exempted elements out of a set, e.g. obstacles minus the door closers an "
+    "exception allows.",
+    {"a": NODE, "b": NODE, "op": {"type": "string", "enum": ["union", "intersection", "difference"]}},
+    ["a", "b", "op"],
+    node_inputs=("a", "b"),
+    output="elements",
+)
+def combine_sets(model: Model, results, a, b, op) -> Result:
+    sa, sb = set(_ids(results, a)), set(_ids(results, b))
+    return _elements({"union": sa | sb, "intersection": sa & sb, "difference": sa - sb}[op])
+
+
+@tool(
     "filter_by_relation",
     "filter",
     "Keep elements that stand in a spatial relation to any element of a target set, judged in plan: "
@@ -417,7 +433,7 @@ def _opening_depth(model: Model, el, i) -> tuple[float | None, dict]:
             walls.append(wl.Name)
     if not vs:
         return None, {"walls": []}
-    return round(float(max(vs) - min(vs)), 1), {"walls": walls}
+    return round(float(max(vs) - min(vs)), 1), {"walls": walls, "v_min": round(float(min(vs)), 1), "v_max": round(float(max(vs)), 1)}
 
 
 @tool(
@@ -611,6 +627,98 @@ def construct_clear_space(model: Model, results, anchors, side, depth_mm, beyond
     return _regions(out, det)
 
 
+@tool(
+    "construct_clear_opening",
+    "construct",
+    "The clear opening of each door as a region: in plan, across the door between two datums (as in measure_width: "
+    "'door_face_to_stop' = leaf opened 90 degrees to the stop, 'between_linings' = frame face to frame face) and "
+    "through the full depth of the opening (walls and reveals at the jambs); in height, from z_min_mm to z_max_mm "
+    "above the floor (a height band, e.g. 0-865 or 865-2030). Use with measure_projection for objects that "
+    "project into a clear width.",
+    {"doors": NODE, "datum": {"type": "string", "enum": ["door_face_to_stop", "between_linings"]}, "z_min_mm": {"type": "number"}, "z_max_mm": {"type": "number"}},
+    ["doors", "datum", "z_min_mm", "z_max_mm"],
+    node_inputs=("doors",),
+    output="regions, keyed by door (with height band)",
+)
+def construct_clear_opening(model: Model, results, doors, datum, z_min_mm, z_max_mm) -> Result:
+    if z_max_mm <= z_min_mm:
+        raise ToolError("z_max_mm must be above z_min_mm.")
+    out, det = {}, {}
+    s = model.length_to_mm
+    for i in _ids(results, doors):
+        el = model.element(i)
+        if not el.is_a("IfcDoor") or el.OverallWidth is None:
+            raise ToolError(f"construct_clear_opening needs doors with OverallWidth; element {i} is {el.is_a()}.")
+        lining, panel = _door_props(el)
+        w = el.OverallWidth * s
+        lt = (lining.LiningThickness or 0) * s if lining else 0.0
+        pt = (panel.PanelDepth or 0) * s if panel else 0.0
+        optype = str(getattr(el, "OperationType", None) or getattr(uel.get_type(el), "OperationType", None) or "SINGLE_SWING_LEFT")
+        hinge_low = "RIGHT" not in optype  # SINGLE_SWING_LEFT: hinge at local -X, the open leaf stands there
+        leaf = pt if datum == "door_face_to_stop" else 0.0
+        u0, u1 = (lt + leaf, w - lt) if hinge_low else (lt, w - lt - leaf)
+        _, d = _opening_depth(model, el, i)
+        v0, v1 = (d["v_min"], d["v_max"]) if "v_min" in d else (-50.0, 150.0)
+        o, ex, ey = _local_frame(model, el)
+        out[i] = Polygon([tuple(o + a * ex + b * ey) for a, b in [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]])
+        det[i] = {"datum": datum, "width_mm": round(u1 - u0, 1), "depth_mm": round(v1 - v0, 1), "z_min_mm": z_min_mm, "z_max_mm": z_max_mm, "axis": [float(ex[0]), float(ex[1])], "origin": [float(o[0]), float(o[1])], "u0": round(u0, 1), "u1": round(u1, 1)}
+    return _regions(out, det)
+
+
+@tool(
+    "measure_projection",
+    "measure",
+    "How far obstacle elements project into each region, in mm: for every obstacle whose footprint overlaps the "
+    "region and whose height overlaps the region's height band (if it has one, e.g. from construct_clear_opening), "
+    "the depth it reaches into the region measured across the region from the nearer side. The value per region "
+    "is the largest projection (0 = nothing projects); details list each obstacle.",
+    {"regions": NODE, "obstacles": NODE},
+    ["regions", "obstacles"],
+    node_inputs=("regions", "obstacles"),
+    output="values (mm), keyed like the regions",
+)
+def measure_projection(model: Model, results, regions, obstacles) -> Result:
+    src = _get(results, regions, "regions")
+    obs = []
+    for j in _ids(results, obstacles):
+        g = model.geometry(j)
+        if g is not None and g.footprint is not None:
+            obs.append((j, g.footprint, float(g.bbox_min[2]), float(g.bbox_max[2])))
+    vals, det = {}, {}
+    for k, geo in src["regions"].items():
+        if not geo:
+            vals[k] = None
+            continue
+        reg = shape(geo)
+        d = src["details"].get(k, {})
+        zlo, zhi = d.get("z_min_mm", float("-inf")), d.get("z_max_mm", float("inf"))
+        if "axis" in d:
+            ax, org, u0, u1 = np.array(d["axis"]), np.array(d["origin"]), d["u0"], d["u1"]
+        else:  # across the region's shorter side
+            r = reg.minimum_rotated_rectangle
+            c = np.array(r.exterior.coords[:4])
+            e1, e2 = c[1] - c[0], c[2] - c[1]
+            ax = (e1 if np.linalg.norm(e1) < np.linalg.norm(e2) else e2)
+            ax = ax / np.linalg.norm(ax)
+            org = c[0]
+            us = (np.array(reg.exterior.coords) - org) @ ax
+            u0, u1 = float(us.min()), float(us.max())
+        hits = []
+        for j, fp, zb, zt in obs:
+            if int(j) == int(k) or zt <= zlo or zb >= zhi:
+                continue
+            part = reg.intersection(fp)
+            if part.is_empty or part.area < 1.0:
+                continue
+            us = np.array([c for gg in getattr(part, "geoms", [part]) for c in gg.exterior.coords])
+            us = (us - org) @ ax
+            depth = min(float(us.max()) - u0, u1 - float(us.min()))
+            hits.append({"element": model.element(j).Name or str(j), "id": int(j), "projection_mm": round(max(0.0, depth), 1), "z_mm": [round(zb), round(zt)]})
+        vals[k] = max((h["projection_mm"] for h in hits), default=0.0)
+        det[k] = {"band_mm": [zlo, zhi], "obstacles": hits}
+    return _values(vals, det)
+
+
 # ============================================================================== 6. aggregate
 
 
@@ -727,6 +835,7 @@ INPUT_KINDS: dict[str, dict[str, list[str]]] = {
     "check_values": {"input": ["values"]},
     "check_exists": {"input": ["regions", "values"]},
     "check_region_clear": {"regions": ["regions"], "obstacles": ["elements"]},
+    "measure_projection": {"regions": ["regions"], "obstacles": ["elements"]},
 }
 
 

@@ -59,7 +59,7 @@
       "quote": "There shall be no projections into the required clear opening width lower than 34 inches (865 mm) above the finish floor or ground.",
       "statement": "Nothing projects into the clear width below 865 mm above the floor.",
       "applies_to": "door openings",
-      "checkable": false,
+      "checkable": true,
       "figures": [],
       "quote_found": true
     },
@@ -70,7 +70,7 @@
       "statement": "Between 865 mm and 2030 mm above the floor, nothing projects more than 100 mm into the clear opening width.",
       "applies_to": "door openings",
       "governs": [],
-      "checkable": false,
+      "checkable": true,
       "figures": [],
       "quote_found": true
     },
@@ -97,7 +97,7 @@
       "governs": [
         "a5"
       ],
-      "checkable": false,
+      "checkable": true,
       "figures": [],
       "quote_found": true
     }

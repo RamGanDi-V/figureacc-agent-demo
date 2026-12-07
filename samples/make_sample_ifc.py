@@ -156,6 +156,17 @@ def build(path: str) -> None:
         ifcopenshell.api.type.assign_type(f, related_objects=[d], relating_type=dtype)
         ifcopenshell.api.spatial.assign_container(f, products=[d], relating_structure=storey)
 
+    # ---- things that project into door openings (ADA 404.2.3 projections, exception 2) --------
+    # latch-side jamb faces: D-A x=1200, D-B x=3450, D-C x=6900 (door x + width - lining)
+    def proxy(name, kind, x0, y0, x1, y1, z0, z1):
+        e = element("IfcBuildingElementProxy", name, [rect_solid(f, x0, y0, x1, y1, z0, z1 - z0)])
+        e.ObjectType = kind
+        return e
+
+    proxy("Closer-A", "DOOR_CLOSER", 1200 - 120, 1760, 1220, 1840, 1990, 2080)  # 120 deep, high: exempt by exception 2
+    proxy("Rail-B", "HANDRAIL", 3450 - 80, 2000, 3470, 2300, 700, 900)  # 80 deep, starts below 865
+    proxy("Sign-C", "SIGN", 6900 - 130, 1760, 6920, 1790, 1300, 1500)  # 130 deep at eye height
+
     # ---- fixtures ------------------------------------------------------------------
     def wc(name, centre_x, back_y):
         # 380 wide pan with a 200 deep cistern against the north (rear) wall

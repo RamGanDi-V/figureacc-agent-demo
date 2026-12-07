@@ -1,0 +1,132 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+    "counts": {
+      "text": 5,
+      "text+figure": 1,
+      "model_data": 1
+    },
+    "total": 7,
+    "figure_share": 0.143
+  },
+  "clause_id": "ADA-Standards__404.2.3#a4",
+  "clause_title": "Doors - Clear Width: no projections below 865 mm",
+  "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent. Nothing may project into the clear opening width below 865 mm.",
+  "figure_findings": "",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcDoor"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "'required clear opening width' of doors"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "construct_clear_opening",
+      "args": {
+        "doors": "n1",
+        "datum": "door_face_to_stop",
+        "z_min_mm": 0,
+        "z_max_mm": 865
+      },
+      "stage": "construct",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "datum",
+          "source": "text+figure",
+          "evidence": "clear opening as measured in a2 / Fig. 404.2.3 (a)"
+        },
+        {
+          "arg": "z_min_mm",
+          "source": "text",
+          "evidence": "'above the finish floor'"
+        },
+        {
+          "arg": "z_max_mm",
+          "source": "text",
+          "evidence": "'lower than 34 inches (865 mm)'"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcBuildingElementProxy"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "projecting items (hardware, rails, signs) are proxies in this model"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "tool": "measure_projection",
+      "args": {
+        "regions": "n2",
+        "obstacles": "n3"
+      },
+      "stage": "measure",
+      "rationale": "",
+      "inputs": [
+        "n2",
+        "n3"
+      ],
+      "provenance": []
+    },
+    {
+      "id": "n5",
+      "tool": "check_values",
+      "args": {
+        "input": "n4",
+        "operator": "<=",
+        "threshold": 0,
+        "requirement": "no projections lower than 34 inches (865 mm)"
+      },
+      "stage": "check",
+      "rationale": "",
+      "inputs": [
+        "n4"
+      ],
+      "provenance": [
+        {
+          "arg": "threshold",
+          "source": "text",
+          "evidence": "'There shall be no projections'"
+        },
+        {
+          "arg": "operator",
+          "source": "text",
+          "evidence": "'no projections'"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "n5"
+  ],
+  "meta": {
+    "reference": true
+  }
+}
