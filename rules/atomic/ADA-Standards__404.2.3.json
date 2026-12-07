@@ -64,13 +64,38 @@
       "quote_found": true
     },
     {
+      "id": "a5",
+      "kind": "requirement",
+      "quote": "Projections into the clear opening width between 34 inches (865 mm) and 80 inches (2030 mm) above the finish floor or ground shall not exceed 4 inches (100 mm).",
+      "statement": "Between 865 mm and 2030 mm above the floor, nothing projects more than 100 mm into the clear opening width.",
+      "applies_to": "door openings",
+      "governs": [],
+      "checkable": false,
+      "figures": [],
+      "quote_found": true
+    },
+    {
       "id": "e1",
       "kind": "exception",
       "quote": "In alterations, a projection of 5/8 inch (16 mm) maximum into the required clear width shall be permitted for the latch side stop.",
       "statement": "In alterations the latch side stop may project up to 16 mm.",
       "applies_to": "latch side stop in alterations",
       "governs": [
-        "a1"
+        "a1",
+        "a3"
+      ],
+      "checkable": false,
+      "figures": [],
+      "quote_found": true
+    },
+    {
+      "id": "e2",
+      "kind": "exception",
+      "quote": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
+      "statement": "Door closers and door stops may sit as low as 1980 mm above the floor (relaxes the 2030 mm limit of a5).",
+      "applies_to": "door closers and door stops",
+      "governs": [
+        "a5"
       ],
       "checkable": false,
       "figures": [],
