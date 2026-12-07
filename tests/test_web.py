@@ -33,7 +33,7 @@ def test_reference_replay(client):
 def test_agent_run_streams_nodes(client, monkeypatch):
     script = [
         ("select_by_class", {"ifc_class": "IfcDoor"}),
-        ("compute_door_clear_width", {"input": "n1", "measured_between": "door_face_and_stop"}),
+        ("measure_width", {"input": "n1", "datum": "door_face_to_stop"}),
         ("check_values", {"input": "n2", "operator": ">=", "threshold": 815, "requirement": "815 mm"}),
         ("submit_rule", {"outputs": ["n3"], "interpretation": "i", "figure_findings": "f", "limitations": ""}),
     ]

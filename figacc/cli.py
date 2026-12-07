@@ -32,13 +32,13 @@ def cmd_run(a):
     payloads = []
     for cid in a.clause:
         clause = load_clause(a.clauses, cid)
-        print(f"\n== {cid}: {clause['title']}  (backend {a.backend}, figures {'off' if a.no_figure else 'on'}, text {a.text})")
-        run = run_agent(model, clause, make_backend(a.backend), use_figures=not a.no_figure, text_key=a.text, max_steps=a.max_steps)
+        print(f"\n== {cid}: {clause['title']}  (backend {a.backend}, mode {a.mode}, figures {'off' if a.no_figure else 'on'}, text {a.text})")
+        run = run_agent(model, clause, make_backend(a.backend), use_figures=not a.no_figure, text_key=a.text, max_steps=a.max_steps, mode=a.mode)
         rule = run.graph.prune()
         rule.save(out_dir / f"{cid}.rule.json")
         (out_dir / f"{cid}.transcript.json").write_text(json.dumps({"transcript": run.transcript, "usage": run.usage}, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
         payloads.append(clause_payload(clause, run.graph, run.trace, run.limitations, run.transcript, a.text))
-        print(f"  rule graph: {len(rule.nodes)} nodes (of {len(run.graph.nodes)} explored) -> {out_dir / (cid + '.rule.json')}")
+        print(f"  rule graph: {len(rule.nodes)} nodes (of {len(run.graph.nodes)} explored), argument sources {rule.provenance_stats()['counts']} -> {out_dir / (cid + '.rule.json')}")
     write_report(out_dir / "report.html", model, payloads)
     print(f"\nreport: {out_dir / 'report.html'}")
 
@@ -78,6 +78,7 @@ def main():
     r.add_argument("--no-figure", action="store_true", help="Ablation: give the agent the text only.")
     r.add_argument("--text", default="text", help="Clause text variant key in clauses.yaml, e.g. text_without_convention.")
     r.add_argument("--max-steps", type=int, default=25)
+    r.add_argument("--mode", default="interactive", choices=["interactive", "oneshot"], help="oneshot = ablation: compose the whole rule blind, run after.")
     r.add_argument("--out", default="runs")
     r.set_defaults(fn=cmd_run)
 

@@ -1,6 +1,6 @@
 # Pilot clauses from the 2010 ADA Standards for Accessible Design (U.S. Access Board / DOJ).
-# Text is transcribed for the pilot; check it against the official edition before publishing
-# results: https://www.access-board.gov/ada/
+# Text checked against the official edition (access-board.gov ADA Standards PDF), 2026-12-07.
+# Exceptions and later sentences not used by the pilot are left out.
 # Figures: put the official figure images in ./figures/ with the file names below
 # (U.S. federal works, public domain). Without a figure the agent runs text-only and the
 # report says so.
@@ -46,3 +46,16 @@ ADA-603.2.1:
     - file: fig_304_3.png
       caption: Figure 304.3 Size of Turning Space
   scope_hint: Toilet rooms.
+
+ADA-404.2.4.1:
+  title: Doors - Maneuvering Clearances (front approach, pull side)
+  text: |
+    404.2.4.1 Swinging Doors and Gates. Swinging doors and gates shall have maneuvering
+    clearances complying with Table 404.2.4.1.
+    Table 404.2.4.1 Maneuvering Clearances at Manual Swinging Doors and Gates
+    Approach: From front. Door side: Pull. Perpendicular to doorway: 60 inches (1525 mm) min.
+    Parallel to doorway (beyond latch side unless noted): 18 inches (455 mm) min.
+  figures:
+    - file: fig_404_2_4_1.png
+      caption: Figure 404.2.4.1 Maneuvering Clearances at Manual Swinging Doors and Gates (a) front approach, pull side
+  scope_hint: Doors into the toilet rooms and the office, approached from the corridor (front approach, pull side = the side the door swings toward).

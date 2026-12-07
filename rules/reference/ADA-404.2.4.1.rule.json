@@ -1,0 +1,156 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+    "counts": {
+      "text": 4,
+      "text+figure": 2,
+      "default": 2
+    },
+    "total": 8,
+    "figure_share": 0.25
+  },
+  "clause_id": "ADA-404.2.4.1",
+  "clause_title": "Doors - Maneuvering Clearances (front approach, pull side)",
+  "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent.",
+  "figure_findings": "See argument provenance.",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcDoor"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "'Swinging doors'"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "construct_clear_space",
+      "args": {
+        "anchors": "n1",
+        "side": "swing",
+        "depth_mm": 1525,
+        "beyond_latch_mm": 455
+      },
+      "stage": "construct",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "side",
+          "source": "text+figure",
+          "evidence": "Table: 'Pull'; Fig. 404.2.4.1(a) shows the space on the side the door swings toward"
+        },
+        {
+          "arg": "depth_mm",
+          "source": "text",
+          "evidence": "Table: perpendicular to doorway 60 in (1525 mm)"
+        },
+        {
+          "arg": "beyond_latch_mm",
+          "source": "text+figure",
+          "evidence": "Table: 18 in (455 mm) parallel to doorway; Fig. 404.2.4.1(a) places it beyond the latch side, measured from the door face"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcBuildingElement"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "default",
+          "evidence": "walls and other built elements obstruct"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcFlowTerminal"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "default",
+          "evidence": "fixtures obstruct"
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "tool": "check_region_clear",
+      "args": {
+        "regions": "n2",
+        "obstacles": "n3",
+        "requirement": "clear floor space 1525 deep, 455 beyond latch"
+      },
+      "stage": "check",
+      "rationale": "",
+      "inputs": [
+        "n2",
+        "n3"
+      ],
+      "provenance": [
+        {
+          "arg": "requirement",
+          "source": "text",
+          "evidence": "Table 404.2.4.1"
+        }
+      ]
+    },
+    {
+      "id": "n6",
+      "tool": "check_region_clear",
+      "args": {
+        "regions": "n2",
+        "obstacles": "n4",
+        "requirement": "no fixture in the clear floor space"
+      },
+      "stage": "check",
+      "rationale": "",
+      "inputs": [
+        "n2",
+        "n4"
+      ],
+      "provenance": [
+        {
+          "arg": "requirement",
+          "source": "text",
+          "evidence": "Table 404.2.4.1"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "n5",
+    "n6"
+  ],
+  "meta": {
+    "backend": "reference",
+    "model": "human",
+    "text_variant": "text",
+    "figures": [],
+    "mode": "reference"
+  }
+}

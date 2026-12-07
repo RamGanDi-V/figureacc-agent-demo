@@ -1,9 +1,19 @@
 {
-  "format": "figureacc.rulegraph/v1",
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+    "counts": {
+      "text": 3,
+      "model_data": 1,
+      "default": 2,
+      "text+figure": 1
+    },
+    "total": 7,
+    "figure_share": 0.143
+  },
   "clause_id": "ADA-603.2.1",
   "clause_title": "Toilet and Bathing Rooms - Turning Space",
   "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent.",
-  "figure_findings": "-",
+  "figure_findings": "See argument provenance.",
   "nodes": [
     {
       "id": "n1",
@@ -13,7 +23,14 @@
       },
       "stage": "select",
       "rationale": "",
-      "inputs": []
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "'within the room'"
+        }
+      ]
     },
     {
       "id": "n2",
@@ -28,6 +45,13 @@
       "rationale": "",
       "inputs": [
         "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "value",
+          "source": "model_data",
+          "evidence": "toilet rooms are named 'Toilet ...'"
+        }
       ]
     },
     {
@@ -38,45 +62,91 @@
       },
       "stage": "select",
       "rationale": "",
-      "inputs": []
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "default",
+          "evidence": "fixtures obstruct the floor"
+        }
+      ]
     },
     {
       "id": "n4",
-      "tool": "compute_turning_circle",
+      "tool": "construct_free_area",
       "args": {
         "spaces": "n2",
         "obstacles": "n3"
       },
-      "stage": "compute",
+      "stage": "construct",
       "rationale": "",
       "inputs": [
         "n2",
         "n3"
+      ],
+      "provenance": [
+        {
+          "arg": "ignore_obstacles_above_mm",
+          "source": "default",
+          "evidence": "no knee/toe clearance modelled (306 not applied)"
+        }
       ]
     },
     {
       "id": "n5",
-      "tool": "check_values",
+      "tool": "construct_turning_space",
       "args": {
-        "input": "n4",
-        "operator": ">=",
-        "threshold": 1525,
-        "requirement": "60 in (1525 mm) diameter min"
+        "regions": "n4",
+        "shape": "circle",
+        "diameter_mm": 1525
+      },
+      "stage": "construct",
+      "rationale": "",
+      "inputs": [
+        "n4"
+      ],
+      "provenance": [
+        {
+          "arg": "shape",
+          "source": "text+figure",
+          "evidence": "'304.3.1 Circular Space'; Fig. 304.3"
+        },
+        {
+          "arg": "diameter_mm",
+          "source": "text",
+          "evidence": "'60 inches (1525 mm) diameter minimum'"
+        }
+      ]
+    },
+    {
+      "id": "n6",
+      "tool": "check_exists",
+      "args": {
+        "input": "n5",
+        "requirement": "turning circle 1525 mm fits in the room"
       },
       "stage": "check",
       "rationale": "",
       "inputs": [
-        "n4"
+        "n5"
+      ],
+      "provenance": [
+        {
+          "arg": "requirement",
+          "source": "text",
+          "evidence": "'shall be provided within the room'"
+        }
       ]
     }
   ],
   "outputs": [
-    "n5"
+    "n6"
   ],
   "meta": {
     "backend": "reference",
     "model": "human",
     "text_variant": "text",
-    "figures": []
+    "figures": [],
+    "mode": "reference"
   }
 }

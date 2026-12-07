@@ -9,6 +9,7 @@ from figacc.agent import load_clause, run_agent
 from figacc.graph import RuleGraph, execute
 from figacc.llm import Backend, ToolCall, Turn
 from figacc.model import Model
+from rules import build_reference as ref
 
 ROOT = Path(__file__).resolve().parent.parent
 IFC = ROOT / "samples" / "ada_pilot.ifc"
@@ -24,68 +25,53 @@ def model():
     return Model(str(IFC))
 
 
-def verdict(model, graph):
+def verdict(model, graph, out=0):
     trace = execute(model, graph)
     assert not trace.errors, trace.errors
-    res = trace.results[graph.outputs[0]]["results"]
+    res = trace.results[graph.outputs[out]]["results"]
     return {model.element(int(i)).Name: r["pass"] for i, r in res.items()}, trace
 
 
-def door_graph(measured_between):
-    g = RuleGraph("ADA-404.2.3", "Doors - Clear Width")
-    g.add("select_by_class", {"ifc_class": "IfcDoor"})
-    g.add("compute_door_clear_width", {"input": "n1", "measured_between": measured_between})
-    g.add("check_values", {"input": "n2", "operator": ">=", "threshold": 815, "requirement": "32 in (815 mm) min"})
-    g.outputs = ["n3"]
-    return g
-
-
-def test_door_width_figure_convention_changes_verdict(model):
-    v_lining, _ = verdict(model, door_graph("lining_faces"))
-    v_fig, _ = verdict(model, door_graph("door_face_and_stop"))
+def test_door_width_figure_datum_changes_verdict(model):
+    v_lining, _ = verdict(model, ref.door_clear_width("between_linings"))
+    v_fig, _ = verdict(model, ref.door_clear_width("door_face_to_stop"))
     assert v_lining == {"D-A": False, "D-B": True, "D-C": True}
     assert v_fig == {"D-A": False, "D-B": True, "D-C": False}
 
 
-def wc_graph():
-    g = RuleGraph("ADA-604.2", "Water Closets - Location")
-    g.add("select_by_class", {"ifc_class": "IfcSanitaryTerminal"})
-    g.add("filter_by_attribute", {"input": "n1", "attribute": "PredefinedType", "operator": "equals", "value": "TOILETPAN"})
-    g.add("select_by_class", {"ifc_class": "IfcWall"})
-    g.add("compute_wall_distances", {"sources": "n2", "targets": "n3", "report": "side"})
-    g.add("check_values", {"input": "n4", "operator": "between", "threshold": 405, "threshold_max": 455, "requirement": "16-18 in (405-455 mm)"})
-    g.outputs = ["n5"]
-    return g
-
-
 def test_wc_centerline(model):
-    v, trace = verdict(model, wc_graph())
+    v, trace = verdict(model, ref.wc_location())
     assert v == {"WC-A": False, "WC-B": True}
-    vals = {model.element(int(i)).Name: x for i, x in trace.results["n4"]["values"].items()}
+    vals = {model.element(int(i)).Name: x for i, x in trace.results["n5"]["values"].items()}
     assert vals == {"WC-A": 550.0, "WC-B": 430.0}
 
 
-def turning_graph():
-    g = RuleGraph("ADA-603.2.1", "Toilet and Bathing Rooms - Turning Space")
-    g.add("select_by_class", {"ifc_class": "IfcSpace"})
-    g.add("filter_by_attribute", {"input": "n1", "attribute": "Name", "operator": "contains", "value": "toilet"})
-    g.add("select_by_class", {"ifc_class": "IfcSanitaryTerminal"})
-    g.add("compute_turning_circle", {"spaces": "n2", "obstacles": "n3"})
-    g.add("check_values", {"input": "n4", "operator": ">=", "threshold": 1525, "requirement": "60 in (1525 mm) diameter min"})
-    g.outputs = ["n5"]
-    return g
-
-
 def test_turning_space(model):
-    v, _ = verdict(model, turning_graph())
+    v, trace = verdict(model, ref.turning_space())
     assert v == {"Toilet A": False, "Toilet B": True}
 
 
-def test_rule_roundtrip(tmp_path, model):
-    g = wc_graph()
+def test_maneuvering_clearance(model):
+    walls, _ = verdict(model, ref.maneuvering_clearance(), 0)
+    fixtures, _ = verdict(model, ref.maneuvering_clearance(), 1)
+    assert all(walls.values())
+    assert fixtures == {"D-A": False, "D-B": True, "D-C": True}
+
+
+def test_rule_roundtrip_keeps_provenance(tmp_path, model):
+    g = ref.wc_location()
     g.save(tmp_path / "r.json")
-    v, _ = verdict(model, RuleGraph.load(tmp_path / "r.json"))
+    g2 = RuleGraph.load(tmp_path / "r.json")
+    assert g2.nodes[3].provenance[0]["source"] == "text+figure"
+    v, _ = verdict(model, g2)
     assert v["WC-A"] is False
+
+
+def test_tools_are_rule_agnostic():
+    from figacc.tools import REGISTRY, STAGES
+
+    assert {t.stage for t in REGISTRY.values()} == set(STAGES)
+    assert not any(n.startswith("compute_") for n in REGISTRY)
 
 
 class ScriptedBackend(Backend):
@@ -110,9 +96,26 @@ def test_agent_loop_with_scripted_backend(model):
     script = [
         ("select_by_class", {"ifc_class": "IfcDoor"}),
         ("inspect_elements", {"input": "n1"}),
-        ("compute_door_clear_width", {"input": "n1", "measured_between": "door_face_and_stop"}),
+        ("measure_width", {"input": "n1", "datum": "door_face_to_stop", "provenance": [{"arg": "datum", "source": "figure", "evidence": "Fig. 404.2.3"}]}),
         ("check_values", {"input": "n2", "operator": ">=", "threshold": 815, "requirement": "815 mm min"}),
         ("submit_rule", {"outputs": ["n3"], "interpretation": "x", "figure_findings": "y", "limitations": ""}),
     ]
     run = run_agent(model, clause, ScriptedBackend(script), log=lambda *_: None)
-    assert [n.tool for n in run.graph.prune().nodes] == ["select_by_class", "compute_door_clear_width", "check_values"]
+    pruned = run.graph.prune()
+    assert [n.tool for n in pruned.nodes] == ["select_by_class", "measure_width", "check_values"]
+    assert pruned.nodes[1].provenance[0]["source"] == "figure" and "provenance" not in pruned.nodes[1].args
+
+
+def test_oneshot_mode_runs_plan_after_submit(model):
+    clause = load_clause(CLAUSES, "ADA-404.2.3")
+    script = [
+        ("select_by_class", {"ifc_class": "IfcDoor"}),
+        ("measure_width", {"input": "n1", "datum": "between_linings"}),
+        ("check_values", {"input": "n2", "operator": ">=", "threshold": 815, "requirement": "815 mm min"}),
+        ("submit_rule", {"outputs": ["n3"], "interpretation": "x", "figure_findings": "y", "limitations": ""}),
+    ]
+    be = ScriptedBackend(script)
+    seen = []
+    run = run_agent(model, clause, be, mode="oneshot", log=lambda *_: None, on_event=seen.append)
+    assert [e["type"] for e in seen][:3] == ["planned"] * 3
+    assert run.trace.results["n3"]["kind"] == "checks"

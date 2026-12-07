@@ -1,9 +1,17 @@
 {
-  "format": "figureacc.rulegraph/v1",
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+    "counts": {
+      "text": 2,
+      "text+figure": 1
+    },
+    "total": 3,
+    "figure_share": 0.333
+  },
   "clause_id": "ADA-404.2.3",
   "clause_title": "Doors - Clear Width",
   "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent.",
-  "figure_findings": "-",
+  "figure_findings": "See argument provenance.",
   "nodes": [
     {
       "id": "n1",
@@ -13,19 +21,33 @@
       },
       "stage": "select",
       "rationale": "",
-      "inputs": []
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "'Door openings'"
+        }
+      ]
     },
     {
       "id": "n2",
-      "tool": "compute_door_clear_width",
+      "tool": "measure_width",
       "args": {
         "input": "n1",
-        "measured_between": "door_face_and_stop"
+        "datum": "door_face_to_stop"
       },
-      "stage": "compute",
+      "stage": "measure",
       "rationale": "",
       "inputs": [
         "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "datum",
+          "source": "text+figure",
+          "evidence": "'measured between the face of the door and the stop, with the door open 90 degrees'; Fig. 404.2.3 dimension line"
+        }
       ]
     },
     {
@@ -41,6 +63,13 @@
       "rationale": "",
       "inputs": [
         "n2"
+      ],
+      "provenance": [
+        {
+          "arg": "threshold",
+          "source": "text",
+          "evidence": "'32 inches (815 mm) minimum'"
+        }
       ]
     }
   ],
@@ -51,6 +80,7 @@
     "backend": "reference",
     "model": "human",
     "text_variant": "text",
-    "figures": []
+    "figures": [],
+    "mode": "reference"
   }
 }

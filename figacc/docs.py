@@ -18,10 +18,10 @@ import pymupdf
 #   NCC (BCA) 2019 style   D2.13, F2.4, H3.2
 #   NCC (BCA) 2022 style   D3D14, F4D5, S27C2 (specifications)
 CLAUSE_ID = r"(?:[A-J]\d{1,2}[A-Z]\d{1,2}|S\d{1,2}C\d{1,2}|[A-J]\d{1,2}\.\d{1,2}|\d{1,4}(?:\.\d+)+)"
-CAPTION = re.compile(rf"^\s*fig(?:ure)?\.?\s*({CLAUSE_ID}|\d+)\s*(\(?[a-z]\)?(?![a-z]))?", re.I)
+CAPTION = re.compile(rf"^\s*fig(?:ure)?\.?\s*({CLAUSE_ID}|\d+)(?:\s*\(?[a-z]\)?(?![a-z]))?(?=\s*(?:$|[:.\-–]?\s*[A-Z(]))", re.I)
 TABLE_CAPTION = re.compile(r"^\s*table\s+\S+", re.I)
 # a heading: clause id at the start of a line, then (maybe after a line break) a capitalised word
-HEADING = re.compile(rf"^[ \t]*({CLAUSE_ID})[ \t]*\n?[ \t]*(?=[A-Z][a-z])", re.M)
+HEADING = re.compile(rf"^[ \t]*({CLAUSE_ID})[ \t]*\n?[ \t]*(?=[A-Z][a-z]|[A-Z]-)", re.M)
 SECTION_START = HEADING
 
 
@@ -118,19 +118,25 @@ def split_sections(pages: list[dict]) -> list[dict]:
         offsets.append((len(text), p["page"]))
         text += p["text"] + "\n"
     heads = list(HEADING.finditer(text))
-    out, seen = [], set()
+    best: dict[str, dict] = {}
+    order: list[str] = []
     for k, m in enumerate(heads):
         end = heads[k + 1].start() if k + 1 < len(heads) else len(text)
         body = re.sub(r"[ \t]+\n", "\n", text[m.start() : end]).strip()
         cid = m.group(1)
-        if cid in seen or len(body) < len(cid) + 3:
-            continue  # running headers and cross-references repeat ids; keep the first real heading
-        seen.add(cid)
+        if len(body) < len(cid) + 3:
+            continue
+        # tables of contents and running headers repeat ids; keep the occurrence with the longest body
+        if cid in best and len(best[cid]["text"]) >= len(body):
+            continue
         page = max(pg for off, pg in offsets if off <= m.start())
         title = body[len(cid) :].strip().split("\n")[0]
         title = re.split(r"(?<=[a-z])\.\s", title)[0][:90]
-        out.append({"id": cid, "title": title, "page": page, "text": body[:6000]})
-    return out
+        if cid not in best:
+            order.append(cid)
+        title = re.sub(r"\s+\d+$", "", title)  # page number left by a contents line
+        best[cid] = {"id": cid, "title": title, "page": page, "text": body[:6000]}
+    return [best[c] for c in order]
 
 
 def _fig_number(caption: str) -> str:
@@ -146,6 +152,9 @@ def link_figures(figures: list[dict], sections: list[dict]) -> None:
     reference: the clause text cites the figure ("... shown in Figure D3D14").
     """
     by_id = {s["id"]: s for s in sections}
+    # sections that cite many figures are lists of figures or indexes, not the governing clauses
+    any_fig = re.compile(rf"fig(?:ure)?s?\.?\s*({CLAUSE_ID}|\d+)", re.I)
+    listing = {s["id"] for s in sections if len(set(any_fig.findall(s["text"]))) > 8}
     for f in figures:
         num = f.get("number") or _fig_number(f["caption"])
         f["number"] = num
@@ -157,9 +166,11 @@ def link_figures(figures: list[dict], sections: list[dict]) -> None:
                     links.append({"clause": cand, "title": by_id[cand]["title"], "page": by_id[cand]["page"], "how": "caption"})
                     break
                 cand = cand.rsplit(".", 1)[0] if "." in cand else ""
-            cite = re.compile(rf"fig(?:ure)?s?\.?\s*(?:[\w.]+\s*(?:,|and|&)\s*)*{re.escape(num)}(?![\d.]*\d)", re.I)
+            cite = re.compile(rf"fig(?:ure)?s?\.?\s*(?:[\w.]+\s*(?:,|and|&|to)\s*)*{re.escape(num)}(?![\d.]*\d)", re.I)
             for s in sections:
-                if s["id"] not in {l["clause"] for l in links} and cite.search(s["text"]):
+                if s["id"] in listing or s["id"] in {l["clause"] for l in links}:
+                    continue
+                if cite.search(s["text"]):
                     links.append({"clause": s["id"], "title": s["title"], "page": s["page"], "how": "reference"})
         f["links"] = links
 

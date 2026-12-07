@@ -16,6 +16,7 @@ import threading
 import time
 import traceback
 import uuid
+from dataclasses import asdict
 from pathlib import Path
 
 import yaml
@@ -101,7 +102,7 @@ def tools():
             src = inspect.getsource(t.fn)
         except OSError:
             src = ""
-        out.append({"name": t.name, "stage": t.stage, "description": t.description, "parameters": t.parameters, "node_inputs": t.node_inputs, "source": src})
+        out.append({"name": t.name, "stage": t.stage, "output": t.output, "description": t.description, "parameters": t.parameters, "node_inputs": t.node_inputs, "source": src})
     return out
 
 
@@ -226,6 +227,7 @@ class RunRequest(BaseModel):
     figures: list[dict] = []
     use_figures: bool = True
     backend: str = "anthropic"
+    mode: str = "interactive"  # or "oneshot" (ablation: plan the whole composition blind)
     api_key: str | None = None
     max_steps: int = 25
 
@@ -250,14 +252,14 @@ def _run_job(job: dict, req: RunRequest):
         if env and not (req.api_key or os.environ.get(env)):
             raise RuntimeError(f"No {provider} API key. Add {env} to .env and restart, or paste a key in the API key field.")
         backend = make_backend(req.backend, api_key=req.api_key or None)
-        run = run_agent(model, clause, backend, use_figures=req.use_figures, max_steps=req.max_steps, log=lambda *_: None, on_event=lambda e: _event(job, _jsonable(e)))
+        run = run_agent(model, clause, backend, use_figures=req.use_figures, max_steps=req.max_steps, mode=req.mode, log=lambda *_: None, on_event=lambda e: _event(job, _jsonable(e)))
         rule = run.graph.prune()
         out = DATA / "runs" / job["id"]
         out.mkdir(parents=True, exist_ok=True)
         rule.save(out / f"{req.clause_id}.rule.json")
         (out / "transcript.json").write_text(json.dumps({"transcript": run.transcript, "usage": run.usage}, ensure_ascii=False, default=str), encoding="utf-8")
         tokens = {k: sum((u.get(k) or 0) for u in run.usage) for k in ("input_tokens", "output_tokens")}
-        _event(job, {"type": "done", "graph": run.graph.to_json(), "kept": [n.id for n in rule.nodes], "limitations": run.limitations, "usage": tokens})
+        _event(job, {"type": "done", "graph": run.graph.to_json(), "rule_stats": rule.provenance_stats(), "kept": [n.id for n in rule.nodes], "limitations": run.limitations, "usage": tokens})
     except Exception as e:  # report every failure to the page
         _event(job, {"type": "error", "message": str(e), "trace": traceback.format_exc()[-1500:]})
     finally:
@@ -329,6 +331,6 @@ def replay(req: ReplayRequest):
     evs = []
     for n in g.nodes:
         out = execute_node(model, n, trace)
-        evs.append({"type": "node", "node": n.__dict__, "summary": out, "result": trace.results.get(n.id), "error": trace.errors.get(n.id)})
-    evs.append({"type": "done", "graph": g.to_json(), "kept": [n.id for n in g.nodes], "limitations": "", "usage": {}})
+        evs.append({"type": "node", "node": asdict(n), "summary": out, "result": trace.results.get(n.id), "error": trace.errors.get(n.id)})
+    evs.append({"type": "done", "graph": g.to_json(), "rule_stats": g.provenance_stats(), "kept": [n.id for n in g.nodes], "limitations": "", "usage": {}})
     return _jsonable({"events": evs})

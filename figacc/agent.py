@@ -20,24 +20,34 @@ from .model import Model
 from .tools import REGISTRY
 
 SYSTEM = """You are a building-code compliance engineer. You turn one regulation clause into an \
-executable check on an IFC building model by composing atomic tools.
+executable check on an IFC building model by composing general atomic tools.
+
+The tools are organised in seven stages: select (build the element set) -> filter (narrow it) -> \
+relate (pair elements, e.g. a fixture with the wall beside it) -> measure (raw measurements with an \
+explicit datum) -> construct (virtual regions such as turning spaces or clear floor spaces) -> \
+aggregate (min/max/count) -> check (compare with the requirement). Not every rule needs every stage. \
+Each tool returns a node id (n1, n2, ...) that later tools take as input.
 
 How to work:
 1. Read the clause text and its figure(s). Figures often fix what the text leaves open: \
-reference faces, measurement directions, which element a dimension starts from, ranges. \
-Say explicitly what you take from each figure.
-2. Build the check as a chain: select (by IFC class) -> filter (narrow to the elements the \
-clause governs) -> compute (measure the quantity the clause limits) -> check (compare with \
-the threshold, in mm). Every tool returns a node id (n1, n2, ...); later tools take those ids.
-3. Use inspect_elements when you need to see names, types or properties before filtering. \
-It is for exploration only and is not part of the rule.
-4. Each tool result shows real values from the model. If a result looks wrong (empty set, \
-implausible value), fix the chain instead of moving on.
-5. Use the metric values given in the clause. Choose tool options that match the figure's \
-measurement convention.
-6. Finish by calling submit_rule with the check node(s) that carry the verdict, your \
-interpretation of the clause, and what you took from the figure(s). Do not stop without \
-calling submit_rule."""
+measuring datums (which faces or lines a dimension runs between), the shape, size and position of \
+a required space, which side of an element, ranges. Read dimension lines carefully.
+2. For every argument you set, give its provenance: 'figure' if you read it from the figure, \
+'text' if the clause text states it, 'text+figure' if both, 'model_data' if chosen from the IFC \
+inventory or earlier results, 'default' if neither says. Quote the evidence briefly. Be honest: \
+do not label something 'figure' unless the figure shows it.
+3. Use the metric values given in the clause.
+__MODE__
+Finish by calling submit_rule with the check node(s) that carry the verdict, your interpretation \
+of the clause, what you took from the figure(s), and any limitations."""
+
+MODE_INTERACTIVE = """4. Each tool call is executed on the model at once and you see the result (element counts, \
+measured values). If a result looks wrong (empty set, implausible value), fix the chain before \
+moving on. Use inspect_elements to look at names, types or properties when you need to; it is for \
+exploration and is not part of the rule."""
+
+MODE_ONESHOT = """4. Plan the whole chain in advance. Your tool calls are recorded as a plan and are NOT \
+executed until you submit; you will not see any results. Call the tools in order, then submit."""
 
 INSPECT = {
     "name": "inspect_elements",
@@ -111,8 +121,15 @@ def run_agent(
     max_steps: int = 25,
     log=print,
     on_event=None,
+    mode: str = "interactive",
 ) -> AgentRun:
+    """mode: 'interactive' = tools run as they are called and the agent sees results (composition
+    during execution); 'oneshot' = the agent plans the whole composition blind and it runs after
+    submission (the ablation for one-shot function composition)."""
+    if mode not in ("interactive", "oneshot"):
+        raise ValueError("mode must be 'interactive' or 'oneshot'")
     emit = on_event or (lambda e: None)
+    oneshot = mode == "oneshot"
     figures = [p for p in clause["figure_paths"] if p.exists()] if use_figures else []
     missing = [p.name for p in clause["figure_paths"] if not p.exists()]
     if use_figures and missing:
@@ -127,11 +144,11 @@ def run_agent(
         + json.dumps(model.summary(), ensure_ascii=False, indent=1)
     )
 
-    tools = [t.schema() for t in REGISTRY.values()] + [INSPECT, SUBMIT]
-    backend.start(SYSTEM, prompt, figures, tools)
+    tools = [t.schema() for t in REGISTRY.values()] + ([] if oneshot else [INSPECT]) + [SUBMIT]
+    backend.start(SYSTEM.replace("__MODE__", MODE_ONESHOT if oneshot else MODE_INTERACTIVE), prompt, figures, tools)
 
     graph = RuleGraph(clause["id"], clause["title"])
-    graph.meta = {"backend": backend.name, "model": getattr(backend, "model", None), "figures": [p.name for p in figures], "text_variant": text_key}
+    graph.meta = {"backend": backend.name, "model": getattr(backend, "model", None), "figures": [p.name for p in figures], "text_variant": text_key, "mode": mode}
     trace = Trace()
     run = AgentRun(graph, trace, figures_used=[p.name for p in figures])
     run.transcript.append({"role": "user", "text": prompt, "figures": [p.name for p in figures]})
@@ -153,7 +170,11 @@ def run_agent(
                 graph.interpretation = call.args.get("interpretation", "")
                 graph.figure_findings = call.args.get("figure_findings", "")
                 run.limitations = call.args.get("limitations", "")
-                bad = [o for o in graph.outputs if o not in trace.results or trace.results[o]["kind"] != "checks"]
+                by_id = {n.id: n for n in graph.nodes}
+                if oneshot:
+                    bad = [o for o in graph.outputs if o not in by_id or by_id[o].stage != "check"]
+                else:
+                    bad = [o for o in graph.outputs if o not in trace.results or trace.results[o]["kind"] != "checks"]
                 if bad:
                     results.append((call.id, f"ERROR: {bad} are not successful check nodes.", True))
                 else:
@@ -173,6 +194,12 @@ def run_agent(
                 continue
             rationale = turn.text.strip().splitlines()[-1] if turn.text.strip() else ""
             node = graph.add(call.name, call.args, rationale=rationale)
+            if oneshot:
+                out = f"queued as {node.id} (not executed)"
+                run.transcript.append({"role": "tool", "node": node.id, "name": call.name, "args": call.args, "result": out})
+                emit({"type": "planned", "node": asdict(node)})
+                results.append((call.id, out, False))
+                continue
             out = execute_node(model, node, trace)
             log(f"  {node.id} {call.name}({json.dumps(call.args)}) -> {out[:200]}")
             run.transcript.append({"role": "tool", "node": node.id, "name": call.name, "args": call.args, "result": out})
@@ -180,5 +207,10 @@ def run_agent(
             results.append((call.id, f"{node.id}: {out}", out.startswith("ERROR")))
         backend.add_results(results)
         if submitted:
+            if oneshot:  # run the blind plan now
+                for node in graph.nodes:
+                    out = execute_node(model, node, trace)
+                    log(f"  {node.id} {node.tool} -> {out[:200]}")
+                    emit({"type": "node", "node": asdict(node), "summary": out, "result": trace.results.get(node.id), "error": trace.errors.get(node.id)})
             return run
     raise RuntimeError(f"Agent did not submit a rule within {max_steps} steps.")

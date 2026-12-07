@@ -1,15 +1,16 @@
 # FigureACC agent demo
 
 An MLLM agent reads a building-code clause (**text + figure**) and expresses it as a
-composition of **atomic BIM tools** (select → filter → compute → check). That composition is
+composition of **general atomic BIM tools** in seven stages
+(select → filter → relate → measure → construct → aggregate → check). That composition is
 saved as a small dataflow graph, which is the computer-processable representation of the
 clause: it runs on any IFC model with no language model in the loop.
 
 ```
 clause text + figure ──► MLLM agent ──► tool calls, run live on the IFC model
                                         n1 select_by_class(IfcDoor)
-                                        n2 compute_door_clear_width(n1, door_face_and_stop)
-                                        n3 check_values(n2, >= 815)
+                                        n2 measure_width(n1, datum=door_face_to_stop)   ← datum from the figure
+                                        n3 check_values(n2, >= 815)                      ← threshold from the text
                                      ──► rule graph (JSON)  ──► replay on other models
                                      ──► HTML report: clause, graph, intermediate results, 3D
 ```
@@ -55,6 +56,32 @@ Each `run` writes `runs/<timestamp>/` with `report.html` (opens offline), one
 `<clause>.rule.json` per clause (pruned to the nodes the verdict depends on), and the
 agent transcript with token usage.
 
+## Tool taxonomy
+
+| Stage | Tools | Typical figure-derived arguments |
+|---|---|---|
+| 1. Select | `select_by_class` | rare |
+| 2. Filter | `filter_by_attribute`, `filter_by_property`, `filter_by_relation` | applicability conditions |
+| 3. Relate | `relate_nearest` | which neighbour (rear / side wall) |
+| 4. Measure | `measure_width`, `measure_distance`, `measure_height`, `measure_area` | **datum**: which faces or lines a dimension runs between |
+| 5. Construct | `construct_free_area`, `construct_turning_space`, `construct_clear_space` | **shape, size and placement** of virtual spaces |
+| 6. Aggregate | `aggregate` | rare |
+| 7. Check | `check_values`, `check_exists`, `check_region_clear` | thresholds shown only in the figure |
+
+No tool encodes a clause. Every argument the agent sets carries a **provenance** tag
+(`figure`, `text`, `text+figure`, `model_data`, `default`) with a short evidence quote; the
+rule graph stores it and reports the share of figure-derived arguments per rule.
+
+## Composition modes and ablations
+
+* `--mode interactive` (default): each tool runs when called; the agent sees counts and values and can fix its chain.
+* `--mode oneshot`: the agent plans the whole chain without seeing any result; it runs after submission.
+  This isolates "composition during execution" from one-shot function composition (e.g. Zheng et al. 2026).
+* `--no-figure`, `--text text_without_convention`: figure ablations.
+
+`experiments/ablation.py` runs clauses × conditions × backends × repeats, compares verdicts with
+the reference graphs and writes `results.csv` (agreement, figure share of arguments, tokens).
+
 ## Pieces
 
 | Path | What |
@@ -68,15 +95,17 @@ agent transcript with token usage.
 | `figacc/web/` | Local web app (FastAPI + one HTML page). |
 | `regulations/ada2010/` | Pilot clauses and figure slots. |
 | `samples/make_sample_ifc.py` | Builds the test model with deliberate pass/fail cases. |
-| `rules/reference/` | Hand-written reference graphs (expert baseline for evaluation). |
+| `rules/build_reference.py`, `rules/reference/` | Hand-written reference graphs with provenance (expert baseline). |
+| `experiments/ablation.py` | Ablation runner (figure, text variant, one-shot vs interactive). |
 
 ## Pilot clauses and expected results on `samples/ada_pilot.ifc`
 
 | Clause | Expected | Why it is interesting |
 |---|---|---|
 | ADA 404.2.3 door clear width ≥ 815 mm | D-A fail, D-B pass, **D-C fail** | D-C passes (850) if measured between the frame linings, fails (810) if measured from the face of the open door to the stop as Figure 404.2.3 shows. |
-| ADA 604.2 WC centreline 405–455 mm from side wall | WC-A fail (550), WC-B pass (430) | "Side wall" vs rear wall has to be resolved from geometry; Figure 604.2 shows which. |
-| ADA 603.2.1 / 304.3.1 turning circle ≥ 1525 mm | Toilet A fail, Toilet B pass | Obstacles must be subtracted; 304.3 allows knee/toe clearance, which the current tool does not model (reported as a limitation). |
+| ADA 604.2 WC centreline 405–455 mm from side wall | WC-A fail (550), WC-B pass (430) | Relate stage picks the side wall, not the rear one; Figure 604.2 shows the centreline datum. |
+| ADA 603.2.1 / 304.3.1 turning circle ≥ 1525 mm | Toilet A fail, Toilet B pass | Construct stage: free area minus fixtures, then place the circle. 304.3 allows knee/toe clearance (`ignore_obstacles_above_mm`). |
+| ADA 404.2.4.1 maneuvering clearance, front approach, pull side | D-A fail (vanity in the space), D-B, D-C pass | Table gives 1525 / 455 mm; Figure 404.2.4.1(a) says where the rectangle sits (swing side, beyond the latch, from the door face). |
 
 ## Tests
 

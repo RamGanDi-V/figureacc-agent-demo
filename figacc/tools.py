@@ -1,14 +1,20 @@
-"""Atomic BIM tools the agent composes.
+"""Atomic BIM tools the agent composes, organised by execution stage.
 
-Each tool is a pure function of (model, earlier node results, arguments). Tools refer to
-earlier results by node id ("n1", "n2", ...), so a finished run is a small dataflow graph.
-That graph, saved as JSON, is the computer-processable form of the clause: it can be
-re-executed on another IFC model without the language model (see graph.py).
+    Select -> Filter -> Relate -> Measure -> Construct -> Aggregate -> Check
 
-Three kinds of results flow between nodes:
+The tools are general: none of them encodes a particular clause. What a clause adds is
+the composition and the arguments, and many arguments (measuring datums, the shape and
+size of a clear space, which side of a door) are read from the clause's figure. Every
+call therefore records, per argument, where the value came from (text, figure, model
+data, default). That provenance is part of the rule graph.
+
+Tools refer to earlier results by node id ("n1", "n2", ...). Result kinds:
   elements  {"kind": "elements", "ids": [...]}
-  values    {"kind": "values", "unit": "mm", "values": {id: float|None}, "details": {id: {...}}}
-  checks    {"kind": "checks", "results": {id: {"value": float|None, "pass": bool|None}}}
+  pairs     {"kind": "pairs", "pairs": {src_id: tgt_id}, "details": {...}}
+  values    {"kind": "values", "unit": "mm", "values": {key: float|None}, "details": {...}}
+  regions   {"kind": "regions", "regions": {key: GeoJSON geometry|None}, "details": {...}}
+  checks    {"kind": "checks", "results": {key: {"value": ..., "pass": bool|None}}}
+Keys are IFC step ids of the element a value or region belongs to.
 """
 
 from __future__ import annotations
@@ -19,13 +25,17 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 import ifcopenshell.util.element as uel
+import ifcopenshell.util.placement as upl
 import numpy as np
-from shapely.geometry import LineString, Point
+import shapely
+from shapely.geometry import LineString, Point, Polygon, box, mapping, shape
 from shapely.ops import unary_union
 
 from .model import Model
 
 Result = dict[str, Any]
+STAGES = ["select", "filter", "relate", "measure", "construct", "aggregate", "check"]
+SOURCES = ["text", "figure", "text+figure", "model_data", "default"]
 
 
 class ToolError(Exception):
@@ -35,29 +45,45 @@ class ToolError(Exception):
 @dataclass
 class Tool:
     name: str
-    stage: str  # select | filter | compute | check
+    stage: str
     description: str
-    parameters: dict  # JSON schema for the arguments
+    parameters: dict
     fn: Callable[..., Result]
-    node_inputs: tuple[str, ...] = ()  # argument names that reference earlier nodes
+    node_inputs: tuple[str, ...] = ()
+    output: str = ""
 
-    def schema(self) -> dict:
-        return {"name": self.name, "description": f"[{self.stage}] {self.description}", "input_schema": self.parameters}
+    def schema(self, with_provenance: bool = True) -> dict:
+        params = {k: v for k, v in self.parameters.items()}
+        if with_provenance:
+            params = {**params, "properties": {**params["properties"], "provenance": PROVENANCE}, "required": [*params["required"], "provenance"]}
+        return {"name": self.name, "description": f"[{self.stage}] {self.description} Returns {self.output}.", "input_schema": params}
 
+
+PROVENANCE = {
+    "type": "array",
+    "description": "For each non-node argument you set: where its value comes from. 'figure' when read from the "
+    "figure (dimension lines, datums, shapes, sides), 'text' when stated in the clause text, 'text+figure' when both, "
+    "'model_data' when chosen from the IFC inventory or earlier results, 'default' when neither source says.",
+    "items": {
+        "type": "object",
+        "properties": {
+            "arg": {"type": "string"},
+            "source": {"type": "string", "enum": SOURCES},
+            "evidence": {"type": "string", "description": "Short quote or description of what in the text/figure gives this value."},
+        },
+        "required": ["arg", "source", "evidence"],
+        "additionalProperties": False,
+    },
+}
 
 REGISTRY: dict[str, Tool] = {}
 
 
-def tool(name, stage, description, properties, required, node_inputs=()):
+def tool(name, stage, description, properties, required, node_inputs=(), output=""):
+    assert stage in STAGES
+
     def deco(fn):
-        REGISTRY[name] = Tool(
-            name=name,
-            stage=stage,
-            description=description,
-            parameters={"type": "object", "properties": properties, "required": required, "additionalProperties": False},
-            fn=fn,
-            node_inputs=tuple(node_inputs),
-        )
+        REGISTRY[name] = Tool(name, stage, description, {"type": "object", "properties": properties, "required": required, "additionalProperties": False}, fn, tuple(node_inputs), output)
         return fn
 
     return deco
@@ -66,20 +92,40 @@ def tool(name, stage, description, properties, required, node_inputs=()):
 NODE = {"type": "string", "description": "Id of an earlier node, e.g. 'n1'."}
 
 
-def _get(results: dict[str, Result], node_id: str, kind: str) -> Result:
+def _get(results: dict[str, Result], node_id: str, *kinds: str) -> Result:
     if node_id not in results:
         raise ToolError(f"Unknown node '{node_id}'. Existing nodes: {sorted(results)}")
     r = results[node_id]
-    if r["kind"] != kind:
-        raise ToolError(f"Node '{node_id}' holds {r['kind']}, but this argument needs {kind}.")
+    if kinds and r["kind"] not in kinds:
+        raise ToolError(f"Node '{node_id}' holds {r['kind']}, but this argument needs {' or '.join(kinds)}.")
     return r
 
 
-def _elements(ids) -> Result:
-    return {"kind": "elements", "ids": sorted(set(ids))}
+def _ids(results, node_id) -> list[int]:
+    return _get(results, node_id, "elements")["ids"]
 
 
-# ----------------------------------------------------------------------------- select
+def _elements(ids, **extra) -> Result:
+    return {"kind": "elements", "ids": sorted(set(int(i) for i in ids)), **extra}
+
+
+def _values(values: dict, details: dict | None = None, unit="mm", **extra) -> Result:
+    return {"kind": "values", "unit": unit, "values": values, "details": details or {}, **extra}
+
+
+def _fp(model: Model, i: int):
+    g = model.geometry(int(i))
+    return g.footprint if g is not None else None
+
+
+def _local_frame(model: Model, el) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Origin, local X and local Y of an element's placement, in mm (plan)."""
+    m = upl.get_local_placement(el.ObjectPlacement)
+    origin = m[:2, 3] * model.length_to_mm
+    return origin, m[:2, 0] / np.linalg.norm(m[:2, 0]), m[:2, 1] / np.linalg.norm(m[:2, 1])
+
+
+# ============================================================================== 1. select
 
 
 @tool(
@@ -88,6 +134,7 @@ def _elements(ids) -> Result:
     "Select every element of an IFC class (subclasses included), e.g. IfcDoor, IfcWall, IfcSpace, IfcSanitaryTerminal.",
     {"ifc_class": {"type": "string"}},
     ["ifc_class"],
+    output="elements",
 )
 def select_by_class(model: Model, results, ifc_class: str) -> Result:
     try:
@@ -97,7 +144,7 @@ def select_by_class(model: Model, results, ifc_class: str) -> Result:
     return _elements(e.id() for e in els)
 
 
-# ----------------------------------------------------------------------------- filter
+# ============================================================================== 2. filter
 
 _STR_OPS = {
     "equals": lambda a, b: str(a).lower() == str(b).lower(),
@@ -105,6 +152,7 @@ _STR_OPS = {
     "regex": lambda a, b: re.search(str(b), str(a), re.I) is not None,
 }
 _NUM_OPS = {">": op.gt, ">=": op.ge, "<": op.lt, "<=": op.le}
+OPERATORS = {"type": "string", "enum": [*_STR_OPS, *_NUM_OPS]}
 
 
 def _match(value, operator_name: str, target) -> bool:
@@ -112,21 +160,16 @@ def _match(value, operator_name: str, target) -> bool:
         return False
     if operator_name in _STR_OPS:
         return _STR_OPS[operator_name](value, target)
-    if operator_name in _NUM_OPS:
-        try:
-            return _NUM_OPS[operator_name](float(value), float(target))
-        except (TypeError, ValueError):
-            return False
-    raise ToolError(f"Unknown operator '{operator_name}'.")
-
-
-OPERATORS = {"type": "string", "enum": [*_STR_OPS, *_NUM_OPS]}
+    try:
+        return _NUM_OPS[operator_name](float(value), float(target))
+    except (TypeError, ValueError, KeyError):
+        return False
 
 
 @tool(
     "filter_by_attribute",
     "filter",
-    "Keep elements whose IFC attribute matches. attribute is one of Name, LongName, ObjectType, Description, PredefinedType.",
+    "Keep elements whose IFC attribute matches (Name, LongName, ObjectType, Description, PredefinedType).",
     {
         "input": NODE,
         "attribute": {"type": "string", "enum": ["Name", "LongName", "ObjectType", "Description", "PredefinedType"]},
@@ -135,10 +178,11 @@ OPERATORS = {"type": "string", "enum": [*_STR_OPS, *_NUM_OPS]}
     },
     ["input", "attribute", "operator", "value"],
     node_inputs=("input",),
+    output="elements",
 )
-def filter_by_attribute(model: Model, results, input: str, attribute: str, operator: str, value: str) -> Result:
+def filter_by_attribute(model: Model, results, input, attribute, operator, value) -> Result:
     keep = []
-    for i in _get(results, input, "elements")["ids"]:
+    for i in _ids(results, input):
         el = model.element(i)
         v = uel.get_predefined_type(el) if attribute == "PredefinedType" else getattr(el, attribute, None)
         if _match(v, operator, value):
@@ -153,52 +197,106 @@ def filter_by_attribute(model: Model, results, input: str, attribute: str, opera
     {"input": NODE, "pset": {"type": "string"}, "property": {"type": "string"}, "operator": OPERATORS, "value": {"type": "string"}},
     ["input", "pset", "property", "operator", "value"],
     node_inputs=("input",),
+    output="elements",
 )
 def filter_by_property(model: Model, results, input, pset, property, operator, value) -> Result:
-    keep = []
-    for i in _get(results, input, "elements")["ids"]:
-        v = uel.get_pset(model.element(i), pset, property)
-        if _match(v, operator, value):
-            keep.append(i)
-    return _elements(keep)
+    return _elements(i for i in _ids(results, input) if _match(uel.get_pset(model.element(i), pset, property), operator, value))
 
 
 @tool(
-    "filter_located_in",
+    "filter_by_relation",
     "filter",
-    "Keep elements whose plan centre lies inside any element of a container set (usually spaces). "
-    "Records which container each kept element is in.",
-    {"input": NODE, "containers": NODE},
-    ["input", "containers"],
-    node_inputs=("input", "containers"),
+    "Keep elements that stand in a spatial relation to any element of a target set, judged in plan: "
+    "contained_in (plan centre inside the target), intersects (footprints overlap), adjacent_to (footprints within "
+    "tolerance_mm). Records the related target of each kept element.",
+    {"input": NODE, "relation": {"type": "string", "enum": ["contained_in", "intersects", "adjacent_to"]}, "target": NODE, "tolerance_mm": {"type": "number"}},
+    ["input", "relation", "target"],
+    node_inputs=("input", "target"),
+    output="elements (with the related target of each)",
 )
-def filter_located_in(model: Model, results, input, containers) -> Result:
-    boxes = []
-    for c in _get(results, containers, "elements")["ids"]:
-        g = model.geometry(c)
-        if g is not None:
-            boxes.append((c, g.footprint.buffer(1.0)))
-    keep, where = [], {}
-    for i in _get(results, input, "elements")["ids"]:
+def filter_by_relation(model: Model, results, input, relation, target, tolerance_mm=50.0) -> Result:
+    tgts = [(t, _fp(model, t)) for t in _ids(results, target)]
+    tgts = [(t, fp) for t, fp in tgts if fp is not None and not fp.is_empty]
+    keep, rel = [], {}
+    for i in _ids(results, input):
         g = model.geometry(i)
         if g is None:
             continue
-        p = Point(g.centroid[:2])
-        for c, fp in boxes:
-            if fp.contains(p):
+        for t, fp in tgts:
+            if t == i:
+                continue
+            ok = (
+                fp.buffer(1.0).contains(Point(g.centroid[:2]))
+                if relation == "contained_in"
+                else g.footprint.intersection(fp).area > 1.0
+                if relation == "intersects"
+                else g.footprint.distance(fp) <= tolerance_mm
+            )
+            if ok:
                 keep.append(i)
-                where[i] = c
+                rel[i] = t
                 break
-    out = _elements(keep)
-    out["container_of"] = where
-    return out
+    return _elements(keep, related=rel)
 
 
-# ----------------------------------------------------------------------------- compute
+# ============================================================================== 3. relate
+
+_DIRS = {"+x": (1, 0), "-x": (-1, 0), "+y": (0, 1), "-y": (0, -1)}
 
 
-def _values(values: dict, details: dict, unit="mm", **extra) -> Result:
-    return {"kind": "values", "unit": unit, "values": values, "details": details, **extra}
+@tool(
+    "relate_nearest",
+    "relate",
+    "Pair each source element with a target element, found by casting plan rays from the source centre along "
+    "+x/-x/+y/-y. direction: 'any' = nearest hit; 'rear' = nearest hit overall (what the element backs onto); "
+    "'side' = nearest hit perpendicular to the rear direction; or a fixed axis.",
+    {"sources": NODE, "targets": NODE, "direction": {"type": "string", "enum": ["any", "rear", "side", *_DIRS]}},
+    ["sources", "targets", "direction"],
+    node_inputs=("sources", "targets"),
+    output="pairs (source -> target)",
+)
+def relate_nearest(model: Model, results, sources, targets, direction) -> Result:
+    tgts = [(t, _fp(model, t)) for t in _ids(results, targets)]
+    tgts = [(t, fp) for t, fp in tgts if fp is not None and not fp.is_empty]
+    if not tgts:
+        raise ToolError("Target set has no geometry.")
+    pairs, det = {}, {}
+    for i in _ids(results, sources):
+        g = model.geometry(i)
+        if g is None:
+            continue
+        c = g.centroid[:2]
+        hits = {}
+        for k, (dx, dy) in _DIRS.items():
+            ray = LineString([c, (c[0] + dx * 100000, c[1] + dy * 100000)])
+            best = None
+            for t, fp in tgts:
+                if t == i:
+                    continue
+                inter = ray.intersection(fp)
+                if not inter.is_empty:
+                    d = Point(c).distance(inter)
+                    if best is None or d < best[1]:
+                        best = (t, d)
+            if best:
+                hits[k] = best
+        if not hits:
+            continue
+        rear = min(hits, key=lambda k: hits[k][1])
+        if direction in ("any", "rear"):
+            pick = rear
+        elif direction == "side":
+            perp = [k for k in (["+y", "-y"] if rear in ("+x", "-x") else ["+x", "-x"]) if k in hits]
+            pick = min(perp, key=lambda k: hits[k][1]) if perp else None
+        else:
+            pick = direction if direction in hits else None
+        if pick:
+            pairs[i] = hits[pick][0]
+            det[i] = {"direction": pick, "rear_direction": rear, "target": model.element(hits[pick][0]).Name}
+    return {"kind": "pairs", "pairs": pairs, "details": det}
+
+
+# ============================================================================== 4. measure
 
 
 def _door_props(door):
@@ -216,154 +314,249 @@ def _door_props(door):
     return lining, panel
 
 
+WIDTH_DATUMS = ["overall", "between_linings", "door_face_to_stop", "bbox_plan_min", "bbox_plan_max"]
+
+
 @tool(
-    "compute_door_clear_width",
-    "compute",
-    "Clear opening width of each door in mm. measured_between chooses the reference faces: "
-    "'lining_faces' = between the two door frame (lining) faces, ignoring the leaf; "
-    "'door_face_and_stop' = from the face of the leaf opened 90 degrees to the opposite stop, "
-    "so the leaf thickness is subtracted as well.",
-    {"input": NODE, "measured_between": {"type": "string", "enum": ["lining_faces", "door_face_and_stop"]}},
-    ["input", "measured_between"],
+    "measure_width",
+    "measure",
+    "Width of each element in mm between two reference faces (the datum). For doors and windows: 'overall' = "
+    "nominal overall width; 'between_linings' = between the two frame (lining) faces; 'door_face_to_stop' = from the "
+    "face of the leaf opened 90 degrees to the opposite stop (leaf thickness deducted). For any element: "
+    "'bbox_plan_min' / 'bbox_plan_max' = shorter / longer plan side of its bounding box.",
+    {"input": NODE, "datum": {"type": "string", "enum": WIDTH_DATUMS}},
+    ["input", "datum"],
     node_inputs=("input",),
+    output="values (mm)",
 )
-def compute_door_clear_width(model: Model, results, input, measured_between) -> Result:
+def measure_width(model: Model, results, input, datum) -> Result:
     vals, det = {}, {}
     s = model.length_to_mm
-    for i in _get(results, input, "elements")["ids"]:
-        d = model.element(i)
-        if not d.is_a("IfcDoor"):
-            raise ToolError(f"Element {i} ({d.is_a()}) is not a door.")
-        lining, panel = _door_props(d)
-        if d.OverallWidth is None:
-            vals[i], det[i] = None, {"note": "OverallWidth missing"}
-            continue
-        overall = d.OverallWidth * s
-        lining_t = (lining.LiningThickness or 0) * s if lining else 0.0
-        leaf_t = (panel.PanelDepth or 0) * s if panel else 0.0
-        clear = overall - 2 * lining_t - (leaf_t if measured_between == "door_face_and_stop" else 0.0)
-        vals[i] = round(clear, 1)
-        det[i] = {"overall_width": overall, "lining_thickness": lining_t, "leaf_thickness": leaf_t, "measured_between": measured_between}
-    return _values(vals, det)
-
-
-@tool(
-    "compute_turning_circle",
-    "compute",
-    "Diameter (mm) of the largest circle that fits in the plan of each space, after removing the plan footprints "
-    "of obstacle elements (optional). Use it for turning-space requirements.",
-    {"spaces": NODE, "obstacles": NODE},
-    ["spaces"],
-    node_inputs=("spaces", "obstacles"),
-)
-def compute_turning_circle(model: Model, results, spaces, obstacles=None) -> Result:
-    obs = []
-    if obstacles:
-        for i in _get(results, obstacles, "elements")["ids"]:
+    for i in _ids(results, input):
+        el = model.element(i)
+        if datum.startswith("bbox"):
             g = model.geometry(i)
-            if g is not None:
-                obs.append(g.footprint)
-    obs_union = unary_union(obs) if obs else None
-    vals, det, viz = {}, {}, {}
-    for i in _get(results, spaces, "elements")["ids"]:
-        g = model.geometry(i)
-        if g is None:
-            vals[i] = None
+            if g is None:
+                vals[i] = None
+                continue
+            sx, sy = (g.bbox_max - g.bbox_min)[:2]
+            vals[i] = round(float(min(sx, sy) if datum == "bbox_plan_min" else max(sx, sy)), 1)
+            det[i] = {"size_x": round(float(sx), 1), "size_y": round(float(sy), 1)}
             continue
-        free = g.footprint
-        if obs_union is not None:
-            free = free.difference(obs_union)
-        if free.is_empty:
-            vals[i] = 0.0
-            continue
-        import shapely
-
-        mic = shapely.maximum_inscribed_circle(free, tolerance=1.0)
-        centre = np.array(mic.coords[0])
-        radius = float(np.linalg.norm(np.array(mic.coords[1]) - centre))
-        vals[i] = round(2 * radius, 1)
-        det[i] = {"free_area_m2": round(free.area / 1e6, 2), "obstacle_count": len(obs)}
-        viz[i] = {"circle": [round(centre[0], 1), round(centre[1], 1), round(radius, 1)]}
-    return _values(vals, det, viz=viz)
-
-
-_DIRS = {"+x": (1, 0), "-x": (-1, 0), "+y": (0, 1), "-y": (0, -1)}
-
-
-@tool(
-    "compute_wall_distances",
-    "compute",
-    "For each source element, cast plan rays from its centre in +x/-x/+y/-y and measure the distance (mm) to the "
-    "first target face (e.g. walls). 'rear' is the nearest hit (the wall the element backs onto); 'side' is the "
-    "nearest hit perpendicular to the rear direction. report picks which distance becomes the value.",
-    {"sources": NODE, "targets": NODE, "report": {"type": "string", "enum": ["side", "rear", "min", *_DIRS]}},
-    ["sources", "targets", "report"],
-    node_inputs=("sources", "targets"),
-)
-def compute_wall_distances(model: Model, results, sources, targets, report) -> Result:
-    tgt = [model.geometry(i) for i in _get(results, targets, "elements")["ids"]]
-    tgt_union = unary_union([g.footprint for g in tgt if g is not None])
-    if tgt_union.is_empty:
-        raise ToolError("Target set has no geometry.")
-    vals, det, viz = {}, {}, {}
-    for i in _get(results, sources, "elements")["ids"]:
-        g = model.geometry(i)
-        if g is None:
-            vals[i] = None
-            continue
-        c = g.centroid[:2]
-        hits = {}
-        for k, (dx, dy) in _DIRS.items():
-            ray = LineString([c, (c[0] + dx * 50000, c[1] + dy * 50000)])
-            inter = ray.intersection(tgt_union)
-            if not inter.is_empty:
-                hits[k] = round(Point(c).distance(inter), 1)
-        if not hits:
-            vals[i] = None
-            continue
-        rear = min(hits, key=hits.get)
-        perp = ["+y", "-y"] if rear in ("+x", "-x") else ["+x", "-x"]
-        side_hits = {k: hits[k] for k in perp if k in hits}
-        side = min(side_hits, key=side_hits.get) if side_hits else None
-        pick = {"rear": rear, "side": side, "min": rear}.get(report, report)
-        vals[i] = hits.get(pick) if pick else None
-        det[i] = {"hits": hits, "rear_direction": rear, "side_direction": side}
-        if pick in hits:
-            dx, dy = _DIRS[pick]
-            viz[i] = {"line": [round(c[0], 1), round(c[1], 1), round(c[0] + dx * hits[pick], 1), round(c[1] + dy * hits[pick], 1)]}
-    return _values(vals, det, viz=viz)
-
-
-@tool(
-    "compute_dimension",
-    "compute",
-    "Bounding-box dimension of each element in mm: size_x, size_y, height, plan_min (shorter plan side) or plan_max.",
-    {"input": NODE, "dimension": {"type": "string", "enum": ["size_x", "size_y", "height", "plan_min", "plan_max"]}},
-    ["input", "dimension"],
-    node_inputs=("input",),
-)
-def compute_dimension(model: Model, results, input, dimension) -> Result:
-    vals, det = {}, {}
-    for i in _get(results, input, "elements")["ids"]:
-        g = model.geometry(i)
-        if g is None:
-            vals[i] = None
-            continue
-        sx, sy, sz = g.bbox_max - g.bbox_min
-        v = {"size_x": sx, "size_y": sy, "height": sz, "plan_min": min(sx, sy), "plan_max": max(sx, sy)}[dimension]
-        vals[i] = round(float(v), 1)
-        det[i] = {"size_x": round(float(sx), 1), "size_y": round(float(sy), 1), "height": round(float(sz), 1)}
+        if not (el.is_a("IfcDoor") or el.is_a("IfcWindow")) or el.OverallWidth is None:
+            raise ToolError(f"Datum '{datum}' needs doors or windows with OverallWidth; element {i} is {el.is_a()}.")
+        lining, panel = _door_props(el)
+        overall = el.OverallWidth * s
+        lt = (lining.LiningThickness or 0) * s if lining else 0.0
+        pt = (panel.PanelDepth or 0) * s if panel else 0.0
+        v = {"overall": overall, "between_linings": overall - 2 * lt, "door_face_to_stop": overall - 2 * lt - pt}[datum]
+        vals[i] = round(v, 1)
+        det[i] = {"overall_width": overall, "lining_thickness": lt, "leaf_thickness": pt}
     return _values(vals, det)
 
 
-# ----------------------------------------------------------------------------- check
+@tool(
+    "measure_distance",
+    "measure",
+    "Plan distance in mm for each pair from a relate node: from the source's datum to the target's nearest face. "
+    "from_datum: 'centerline' = the source's centre line (plan centre); 'near_face' = the source face nearest the target.",
+    {"pairs": NODE, "from_datum": {"type": "string", "enum": ["centerline", "near_face"]}},
+    ["pairs", "from_datum"],
+    node_inputs=("pairs",),
+    output="values (mm), keyed by source",
+)
+def measure_distance(model: Model, results, pairs, from_datum) -> Result:
+    p = _get(results, pairs, "pairs")
+    vals, det, viz = {}, {}, {}
+    for src, tgt in p["pairs"].items():
+        gs, ft = model.geometry(int(src)), _fp(model, tgt)
+        if gs is None or ft is None:
+            vals[src] = None
+            continue
+        a = Point(gs.centroid[:2]) if from_datum == "centerline" else gs.footprint
+        d = a.distance(ft)
+        p1, p2 = shapely.ops.nearest_points(a, ft)
+        vals[src] = round(float(d), 1)
+        det[src] = {"to": model.element(int(tgt)).Name}
+        viz[src] = {"line": [round(p1.x, 1), round(p1.y, 1), round(p2.x, 1), round(p2.y, 1)]}
+    return _values(vals, det, viz=viz)
+
+
+@tool(
+    "measure_height",
+    "measure",
+    "Height in mm of each element: 'top' = top above its storey floor (z of highest point), 'bottom' = underside "
+    "above floor, 'extent' = top minus bottom.",
+    {"input": NODE, "datum": {"type": "string", "enum": ["top", "bottom", "extent"]}},
+    ["input", "datum"],
+    node_inputs=("input",),
+    output="values (mm)",
+)
+def measure_height(model: Model, results, input, datum) -> Result:
+    vals = {}
+    for i in _ids(results, input):
+        g = model.geometry(i)
+        if g is None:
+            vals[i] = None
+            continue
+        vals[i] = round(float({"top": g.bbox_max[2], "bottom": g.bbox_min[2], "extent": g.bbox_max[2] - g.bbox_min[2]}[datum]), 1)
+    return _values(vals)
+
+
+@tool(
+    "measure_area",
+    "measure",
+    "Plan area in m2 of each element (spaces) or region.",
+    {"input": NODE},
+    ["input"],
+    node_inputs=("input",),
+    output="values (m2)",
+)
+def measure_area(model: Model, results, input) -> Result:
+    r = _get(results, input, "elements", "regions")
+    if r["kind"] == "regions":
+        return _values({k: round(shape(g).area / 1e6, 3) if g else 0.0 for k, g in r["regions"].items()}, unit="m2")
+    return _values({i: round(_fp(model, i).area / 1e6, 3) if _fp(model, i) is not None else None for i in r["ids"]}, unit="m2")
+
+
+# ============================================================================== 5. construct
+
+
+def _regions(regions: dict, details=None, **extra) -> Result:
+    return {"kind": "regions", "regions": {k: (mapping(g) if g is not None and not g.is_empty else None) for k, g in regions.items()}, "details": details or {}, **extra}
+
+
+@tool(
+    "construct_free_area",
+    "construct",
+    "Free floor area of each space: its plan minus the footprints of obstacle elements. Obstacles whose underside "
+    "is at or above ignore_obstacles_above_mm are not subtracted (e.g. knee and toe clearance under a lavatory).",
+    {"spaces": NODE, "obstacles": NODE, "ignore_obstacles_above_mm": {"type": "number"}},
+    ["spaces", "obstacles"],
+    node_inputs=("spaces", "obstacles"),
+    output="regions, keyed by space",
+)
+def construct_free_area(model: Model, results, spaces, obstacles, ignore_obstacles_above_mm=None) -> Result:
+    obs = []
+    for i in _ids(results, obstacles):
+        g = model.geometry(i)
+        if g is None:
+            continue
+        if ignore_obstacles_above_mm is not None and g.bbox_min[2] >= ignore_obstacles_above_mm:
+            continue
+        obs.append(g.footprint)
+    ou = unary_union(obs) if obs else None
+    out, det = {}, {}
+    for s in _ids(results, spaces):
+        fp = _fp(model, s)
+        if fp is None:
+            continue
+        free = fp.difference(ou) if ou is not None else fp
+        out[s] = free
+        det[s] = {"area_m2": round(free.area / 1e6, 2), "obstacles_subtracted": len(obs)}
+    return _regions(out, det)
+
+
+@tool(
+    "construct_turning_space",
+    "construct",
+    "Try to place a wheelchair turning space of the given shape and size inside each free-area region. "
+    "circle: diameter_mm. The region is empty where it does not fit; details give the largest circle that fits.",
+    {"regions": NODE, "shape": {"type": "string", "enum": ["circle"]}, "diameter_mm": {"type": "number"}},
+    ["regions", "shape", "diameter_mm"],
+    node_inputs=("regions",),
+    output="regions (placed turning space or empty), keyed like the input",
+)
+def construct_turning_space(model: Model, results, regions, shape, diameter_mm) -> Result:
+    src = _get(results, regions, "regions")
+    out, det = {}, {}
+    for k, gj in src["regions"].items():
+        if not gj:
+            out[k], det[k] = None, {"max_diameter_mm": 0.0}
+            continue
+        free = shapely.geometry.shape(gj)
+        mic = shapely.maximum_inscribed_circle(free, tolerance=1.0)
+        c = np.array(mic.coords[0])
+        r = float(np.linalg.norm(np.array(mic.coords[1]) - c))
+        det[k] = {"max_diameter_mm": round(2 * r, 1), "required_mm": diameter_mm}
+        out[k] = Point(c).buffer(diameter_mm / 2, quad_segs=32) if 2 * r + 0.5 >= diameter_mm else None
+    return _regions(out, det)
+
+
+@tool(
+    "construct_clear_space",
+    "construct",
+    "Rectangular clear floor space at each anchor element (doors), for a front approach. It starts at the door's "
+    "face on the given side and runs depth_mm away from it; along the door it covers the door width plus "
+    "beyond_latch_mm on the latch side and beyond_hinge_mm on the hinge side. side 'swing' = the side the leaf opens "
+    "toward (pull side; local +Y in IFC), 'non_swing' = the push side. Latch side comes from the door's OperationType "
+    "(SINGLE_SWING_LEFT: hinge at local -X, latch at +X).",
+    {
+        "anchors": NODE,
+        "side": {"type": "string", "enum": ["swing", "non_swing"]},
+        "depth_mm": {"type": "number"},
+        "beyond_latch_mm": {"type": "number"},
+        "beyond_hinge_mm": {"type": "number"},
+    },
+    ["anchors", "side", "depth_mm"],
+    node_inputs=("anchors",),
+    output="regions, keyed by anchor",
+)
+def construct_clear_space(model: Model, results, anchors, side, depth_mm, beyond_latch_mm=0.0, beyond_hinge_mm=0.0) -> Result:
+    out, det = {}, {}
+    for i in _ids(results, anchors):
+        el, g = model.element(i), model.geometry(i)
+        if g is None or el.ObjectPlacement is None:
+            continue
+        o, ex, ey = _local_frame(model, el)
+        loc = (g.verts[:, :2] - o) @ np.vstack([ex, ey]).T  # door geometry in its own frame
+        x0, x1 = float(loc[:, 0].min()), float(loc[:, 0].max())
+        optype = getattr(el, "OperationType", None) or getattr(uel.get_type(el), "OperationType", None) or "SINGLE_SWING_LEFT"
+        latch_pos_x = "RIGHT" not in str(optype)
+        lo = x0 - (beyond_hinge_mm if latch_pos_x else beyond_latch_mm)
+        hi = x1 + (beyond_latch_mm if latch_pos_x else beyond_hinge_mm)
+        y = float(loc[:, 1].max()) if side == "swing" else float(loc[:, 1].min())
+        y2 = y + (depth_mm if side == "swing" else -depth_mm)
+        out[i] = Polygon([tuple(o + a * ex + b * ey) for a, b in [(lo, y), (hi, y), (hi, y2), (lo, y2)]])
+        det[i] = {"side": side, "depth_mm": depth_mm, "width_mm": round(hi - lo, 1), "operation": str(optype)}
+    return _regions(out, det)
+
+
+# ============================================================================== 6. aggregate
+
+
+@tool(
+    "aggregate",
+    "aggregate",
+    "Combine values: min, max, sum or count, over all values or grouped by the related element recorded by a "
+    "filter_by_relation node (group_by).",
+    {"input": NODE, "op": {"type": "string", "enum": ["min", "max", "sum", "count"]}, "group_by": NODE},
+    ["input", "op"],
+    node_inputs=("input", "group_by"),
+    output="values, keyed by group",
+)
+def aggregate(model: Model, results, input, op, group_by=None) -> Result:
+    src = _get(results, input, "values")
+    groups: dict[Any, list] = {}
+    rel = _get(results, group_by, "elements").get("related", {}) if group_by else {}
+    for k, v in src["values"].items():
+        if v is None:
+            continue
+        g = rel.get(int(k), rel.get(str(k))) if group_by else "all"
+        if g is None:
+            continue
+        groups.setdefault(g, []).append(v)
+    f = {"min": min, "max": max, "sum": sum, "count": len}[op]
+    return _values({g: round(float(f(v)), 3) for g, v in groups.items()}, {g: {"n": len(v)} for g, v in groups.items()}, unit=src["unit"] if op != "count" else "count")
+
+
+# ============================================================================== 7. check
 
 
 @tool(
     "check_values",
     "check",
-    "Compare each value of a compute node with the requirement. Thresholds are in the compute node's unit (mm). "
-    "Use 'between' with threshold (min) and threshold_max (max) for ranges.",
+    "Compare each value with the requirement, in the value's unit. Use 'between' with threshold (min) and threshold_max.",
     {
         "input": NODE,
         "operator": {"type": "string", "enum": [">=", "<=", ">", "<", "between"]},
@@ -373,6 +566,7 @@ def compute_dimension(model: Model, results, input, dimension) -> Result:
     },
     ["input", "operator", "threshold", "requirement"],
     node_inputs=("input",),
+    output="checks (pass/fail per element)",
 )
 def check_values(model: Model, results, input, operator, threshold, requirement, threshold_max=None) -> Result:
     src = _get(results, input, "values")
@@ -387,23 +581,59 @@ def check_values(model: Model, results, input, operator, threshold, requirement,
         else:
             ok = _NUM_OPS[operator](v, threshold)
         out[i] = {"value": v, "pass": ok}
-    return {
-        "kind": "checks",
-        "results": out,
-        "requirement": requirement,
-        "operator": operator,
-        "threshold": threshold,
-        "threshold_max": threshold_max,
-        "unit": src["unit"],
-    }
+    return {"kind": "checks", "results": out, "requirement": requirement, "operator": operator, "threshold": threshold, "threshold_max": threshold_max, "unit": src["unit"], "viz": src.get("viz")}
 
 
-# ----------------------------------------------------------------------------- helpers
+@tool(
+    "check_exists",
+    "check",
+    "Pass where the region (or value) exists: a constructed region that could be placed, or a non-empty result.",
+    {"input": NODE, "requirement": {"type": "string"}},
+    ["input", "requirement"],
+    node_inputs=("input",),
+    output="checks (pass/fail per key)",
+)
+def check_exists(model: Model, results, input, requirement) -> Result:
+    src = _get(results, input, "regions", "values")
+    items = src["regions"] if src["kind"] == "regions" else src["values"]
+    def value(k, v):
+        d = (src.get("details", {}).get(k) or {}).get("max_diameter_mm")
+        return f"largest fit {d} mm" if d is not None else ("present" if v else "none")
+
+    out = {k: {"value": value(k, v), "pass": bool(v)} for k, v in items.items()}
+    return {"kind": "checks", "results": out, "requirement": requirement, "operator": "exists", "threshold": None, "threshold_max": None, "unit": "", "regions": src.get("regions")}
+
+
+@tool(
+    "check_region_clear",
+    "check",
+    "Pass where a region is not obstructed: no obstacle footprint overlaps it by more than tolerance_mm2.",
+    {"regions": NODE, "obstacles": NODE, "requirement": {"type": "string"}, "tolerance_mm2": {"type": "number"}},
+    ["regions", "obstacles", "requirement"],
+    node_inputs=("regions", "obstacles"),
+    output="checks (pass/fail per region, with the obstructing elements)",
+)
+def check_region_clear(model: Model, results, regions, obstacles, requirement, tolerance_mm2=100.0) -> Result:
+    src = _get(results, regions, "regions")
+    obs = [(i, _fp(model, i)) for i in _ids(results, obstacles)]
+    out = {}
+    for k, gj in src["regions"].items():
+        if not gj:
+            out[k] = {"value": "no region", "pass": None}
+            continue
+        reg = shapely.geometry.shape(gj)
+        hit = [model.element(i).Name for i, fp in obs if fp is not None and int(i) != int(k) and reg.intersection(fp).area > tolerance_mm2]
+        out[k] = {"value": ", ".join(hit) if hit else "clear", "pass": not hit}
+    return {"kind": "checks", "results": out, "requirement": requirement, "operator": "clear", "threshold": None, "threshold_max": None, "unit": "", "regions": src["regions"]}
+
+
+# ============================================================================== helpers
 
 
 def run_tool(model: Model, results: dict[str, Result], name: str, args: dict) -> Result:
     if name not in REGISTRY:
         raise ToolError(f"Unknown tool '{name}'.")
+    args = {k: v for k, v in args.items() if k != "provenance"}
     try:
         return REGISTRY[name].fn(model, results, **args)
     except TypeError as e:
@@ -414,18 +644,28 @@ def summarize(model: Model, result: Result, limit: int = 25) -> str:
     """Compact text the agent reads after each call."""
 
     def label(i):
-        el = model.element(int(i))
-        return f"{el.Name or el.is_a()}#{i}"
+        try:
+            el = model.element(int(i))
+            return f"{el.Name or el.is_a()}#{i}"
+        except (ValueError, RuntimeError):
+            return str(i)
 
-    if result["kind"] == "elements":
+    k = result["kind"]
+    if k == "elements":
         ids = result["ids"]
-        names = ", ".join(label(i) for i in ids[:limit])
         more = f" (+{len(ids) - limit} more)" if len(ids) > limit else ""
-        return f"{len(ids)} elements: {names}{more}"
-    if result["kind"] == "values":
-        rows = [f"{label(i)}={v} {result['unit']}" for i, v in list(result["values"].items())[:limit]]
-        return f"{len(result['values'])} values: " + "; ".join(rows)
-    if result["kind"] == "checks":
+        return f"{len(ids)} elements: " + ", ".join(label(i) for i in ids[:limit]) + more
+    if k == "pairs":
+        return f"{len(result['pairs'])} pairs: " + "; ".join(f"{label(s)} -> {label(t)}" for s, t in list(result["pairs"].items())[:limit])
+    if k == "values":
+        return f"{len(result['values'])} values: " + "; ".join(f"{label(i)}={v} {result['unit']}" for i, v in list(result["values"].items())[:limit])
+    if k == "regions":
+        rows = []
+        for i, g in list(result["regions"].items())[:limit]:
+            d = result["details"].get(i, {})
+            rows.append(f"{label(i)}: " + ("none" if not g else f"{round(shape(g).area / 1e6, 2)} m2") + (f" {d}" if d else ""))
+        return f"{len(result['regions'])} regions: " + "; ".join(rows)
+    if k == "checks":
         res = result["results"]
         n_fail = sum(1 for r in res.values() if r["pass"] is False)
         rows = [f"{label(i)}: {r['value']} -> {'PASS' if r['pass'] else 'FAIL' if r['pass'] is False else 'N/A'}" for i, r in res.items()]

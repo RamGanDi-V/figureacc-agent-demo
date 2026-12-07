@@ -107,8 +107,9 @@ details summary{cursor:pointer;color:var(--mute)}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/orbit';
 const DATA = __DATA__;
-const STAGES=['select','filter','compute','check'];
-const COLORS={select:'#3d6fd9',filter:'#8a5cd6',compute:'#d98a1f',check:'#1f9d8a'};
+const STAGES=['select','filter','relate','measure','construct','aggregate','check'];
+const COLORS={select:'#3d6fd9',filter:'#8a5cd6',relate:'#c0569a',measure:'#d98a1f',construct:'#2a9fd6',aggregate:'#8c8c3a',check:'#1f9d8a'};
+const SRC={figure:'#d6457a','text+figure':'#a855f7',text:'#3d6fd9',model_data:'#8a8a92',default:'#b0b0b8'};
 const byId=Object.fromEntries(DATA.meshes.map(m=>[String(m.id),m]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -137,7 +138,10 @@ function paint(statusById, highlight){
   if(highlight&&highlight.has(Number(id))){col=st===undefined?0xf0b400:col;op=Math.max(op,m.class==='IfcSpace'?0.35:0.9)}
   mesh.material.color.setHex(col);mesh.material.opacity=op;}
 }
-function drawViz(res){overlay.clear();if(!res||!res.viz)return;const z=0.02;
+function drawViz(res){overlay.clear();if(!res)return;const z=0.02;
+ for(const g of Object.values(res.regions||{})){if(!g)continue;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+  for(const poly of polys)overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(poly[0].map(([x,y])=>new THREE.Vector3(x/1000,y/1000,0.03))),new THREE.LineBasicMaterial({color:0x2a9fd6})));}
+ if(!res.viz)return;
  for(const v of Object.values(res.viz)){
   if(v.circle){const [x,y,r]=v.circle.map(t=>t/1000);const pts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;pts.push(new THREE.Vector3(x+r*Math.cos(a),y+r*Math.sin(a),z))}
    overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x1d4ed8})));}
@@ -155,9 +159,9 @@ function show(i){cur=i;const cl=DATA.clauses[i];
  const v=verdictOf(cl);$('verdict').innerHTML=`<span class="badge" style="background:var(--fail)">${v.f} fail</span> <span class="badge" style="background:var(--pass)">${v.p} pass</span>`+(v.n?` <span class="badge" style="background:var(--na)">${v.n} n/a</span>`:'');
  $('ctitle').textContent=`${cl.id} - ${cl.title}`;$('ctext').textContent=cl.text;
  $('figs').innerHTML=cl.figures.length?cl.figures.map(f=>`<figure><img src="${f.src}"><figcaption>${esc(f.caption)}</figcaption></figure>`).join(''):'<span class="kv">No figure given to the agent.</span>';
- drawGraph(cl);paint(statusMap(cl));const o0=cl.graph.nodes.find(n=>n.id===cl.graph.outputs[0]);drawViz(o0?cl.results[o0.inputs[0]]:null);
+ drawGraph(cl);paint(statusMap(cl));const o0=cl.graph.nodes.find(n=>n.id===cl.graph.outputs[0]);const r0=cl.results[cl.graph.outputs[0]];drawViz(r0&&(r0.viz||r0.regions)?r0:o0?cl.results[o0.inputs[0]]:null);
  const outs=cl.graph.outputs.map(o=>cl.results[o]).filter(Boolean);
- let rows='';for(const r of outs)for(const [id,x] of Object.entries(r.results))rows+=`<tr data-id="${id}"><td>${esc(label(id))}</td><td>${x.value??'-'} ${r.unit}</td><td>${esc(r.operator)} ${r.threshold}${r.threshold_max!=null?' .. '+r.threshold_max:''}</td><td style="color:${x.pass?'var(--pass)':x.pass===false?'var(--fail)':'var(--na)'};font-weight:600">${x.pass?'PASS':x.pass===false?'FAIL':'N/A'}</td></tr>`;
+ let rows='';for(const r of outs)for(const [id,x] of Object.entries(r.results))rows+=`<tr data-id="${id}"><td>${esc(label(id))}</td><td>${esc(x.value??'-')} ${r.unit}</td><td>${r.threshold==null?esc(r.requirement):`${esc(r.operator)} ${r.threshold}${r.threshold_max!=null?' .. '+r.threshold_max:''}`}</td><td style="color:${x.pass?'var(--pass)':x.pass===false?'var(--fail)':'var(--na)'};font-weight:600">${x.pass?'PASS':x.pass===false?'FAIL':'N/A'}</td></tr>`;
  $('reason').innerHTML=`<table><tr><th>Element</th><th>Measured</th><th>Requirement</th><th></th></tr>${rows}</table>
   <p><b>Interpretation.</b> ${esc(cl.graph.interpretation)}</p><p><b>From the figure.</b> ${esc(cl.graph.figure_findings)}</p>${cl.limitations?`<p><b>Limitations.</b> ${esc(cl.limitations)}</p>`:''}
   <p class="kv">Model: ${esc(cl.graph.meta.backend)} / ${esc(cl.graph.meta.model)}; text variant: ${esc(cl.graph.meta.text_variant)}</p>`;
@@ -166,11 +170,11 @@ function show(i){cur=i;const cl=DATA.clauses[i];
 }
 function argText(n){return Object.entries(n.args).filter(([k])=>!['input','sources','targets','spaces','obstacles','containers','requirement'].includes(k)).map(([k,v])=>`${k}: ${v}`).join(', ')}
 function drawGraph(cl){const nodes=cl.graph.nodes;const W=230,H=74,GX=40,GY=18;
- const cols={};nodes.forEach(n=>{(cols[n.stage]=cols[n.stage]||[]).push(n)});
- const pos={};STAGES.forEach((st,ci)=>(cols[st]||[]).forEach((n,ri)=>pos[n.id]={x:10+ci*(W+GX),y:30+ri*(H+GY)}));
- const maxRows=Math.max(1,...STAGES.map(s=>(cols[s]||[]).length));const width=10+4*(W+GX),height=50+maxRows*(H+GY);
+ const cols={};nodes.forEach(n=>{(cols[n.stage]=cols[n.stage]||[]).push(n)});const used=STAGES.filter(s=>cols[s]);
+ const pos={};used.forEach((st,ci)=>cols[st].forEach((n,ri)=>pos[n.id]={x:10+ci*(W+GX),y:30+ri*(H+GY)}));
+ const maxRows=Math.max(1,...used.map(s=>cols[s].length));const width=Math.max(10+used.length*(W+GX),900),height=50+maxRows*(H+GY);
  let svg=`<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker></defs>`;
- STAGES.forEach((st,ci)=>svg+=`<text x="${10+ci*(W+GX)}" y="16" style="font-weight:600;fill:${COLORS[st]};text-transform:uppercase">${st}</text>`);
+ used.forEach((st,ci)=>svg+=`<text x="${10+ci*(W+GX)}" y="16" style="font-weight:600;fill:${COLORS[st]};text-transform:uppercase">${STAGES.indexOf(st)+1}. ${st}</text>`);
  for(const n of nodes)for(const i of n.inputs){const a=pos[i],b=pos[n.id];if(!a||!b)continue;
   const x1=a.x+W,y1=a.y+H/2,x2=b.x,y2=b.y+H/2;let d;
   if(x2-x1>GX+10||x2<=x1){const yb=Math.max(a.y,b.y)+H+GY/2;d=`M${x1},${y1} L${x1+14},${y1} L${x1+14},${yb} L${x2-14},${yb} L${x2-14},${y2} L${x2},${y2}`;}
@@ -190,8 +194,9 @@ function pick(nid){const cl=DATA.clauses[cur];const n=cl.graph.nodes.find(x=>x.i
  else if(r&&r.kind==='values'){Object.keys(r.values).forEach(i=>ids.add(Number(i)));body=`<table><tr><th>Element</th><th>Value (${r.unit})</th><th>Details</th></tr>${Object.entries(r.values).map(([i,v])=>`<tr><td>${esc(label(i))}</td><td>${v}</td><td class="mono">${esc(JSON.stringify(r.details[i]||{}))}</td></tr>`).join('')}</table>`;}
  else if(r&&r.kind==='checks'){Object.keys(r.results).forEach(i=>ids.add(Number(i)));body=`<p>${esc(r.requirement)}</p><table>${Object.entries(r.results).map(([i,v])=>`<tr><td>${esc(label(i))}</td><td>${v.value}</td><td>${v.pass?'PASS':v.pass===false?'FAIL':'N/A'}</td></tr>`).join('')}</table>`;}
  else body=`<p style="color:var(--fail)">${esc(cl.errors[nid]||'no result')}</p>`;
- $('ndetail').innerHTML=`<p><code>${n.id}</code> <b>${esc(n.tool)}</b> <span class="badge" style="background:${COLORS[n.stage]}">${n.stage}</span></p><p class="mono">${esc(JSON.stringify(n.args,null,1))}</p>${n.rationale?`<p class="kv">${esc(n.rationale)}</p>`:''}${body}`;
- paint(r&&r.kind==='checks'?Object.fromEntries(Object.entries(r.results).map(([i,v])=>[i,v.pass])):statusMap(cl),ids);drawViz(r&&r.kind==='checks'?cl.results[n.inputs[0]]:r);
+ const prov=(n.provenance||[]).map(p=>`<tr><td><code>${esc(p.arg)}</code></td><td><span class="badge" style="background:${SRC[p.source]||'#999'}">${esc(p.source)}</span></td><td class="kv">${esc(p.evidence)}</td></tr>`).join('');
+ $('ndetail').innerHTML=`<p><code>${n.id}</code> <b>${esc(n.tool)}</b> <span class="badge" style="background:${COLORS[n.stage]}">${n.stage}</span></p><p class="mono">${esc(JSON.stringify(n.args,null,1))}</p>${n.rationale?`<p class="kv">${esc(n.rationale)}</p>`:''}${prov?`<table><tr><th>Arg</th><th>Source</th><th>Evidence</th></tr>${prov}</table>`:''}${body}`;
+ paint(r&&r.kind==='checks'?Object.fromEntries(Object.entries(r.results).map(([i,v])=>[i,v.pass])):statusMap(cl),ids);drawViz(r&&(r.viz||r.regions)?r:cl.results[n.inputs[0]]);
 }
 DATA.clauses.forEach((cl,i)=>{const b=document.createElement('button');b.textContent=cl.id;b.onclick=()=>show(i);$('tabs').append(b)});
 show(0);

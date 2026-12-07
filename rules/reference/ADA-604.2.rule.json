@@ -1,9 +1,18 @@
 {
-  "format": "figureacc.rulegraph/v1",
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+    "counts": {
+      "model_data": 2,
+      "text": 3,
+      "text+figure": 2
+    },
+    "total": 7,
+    "figure_share": 0.286
+  },
   "clause_id": "ADA-604.2",
   "clause_title": "Water Closets - Location",
   "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent.",
-  "figure_findings": "-",
+  "figure_findings": "See argument provenance.",
   "nodes": [
     {
       "id": "n1",
@@ -13,7 +22,14 @@
       },
       "stage": "select",
       "rationale": "",
-      "inputs": []
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "water closets are IfcSanitaryTerminal in the model"
+        }
+      ]
     },
     {
       "id": "n2",
@@ -28,6 +44,13 @@
       "rationale": "",
       "inputs": [
         "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "value",
+          "source": "model_data",
+          "evidence": "TOILETPAN = water closet"
+        }
       ]
     },
     {
@@ -38,28 +61,62 @@
       },
       "stage": "select",
       "rationale": "",
-      "inputs": []
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "'side wall or partition'"
+        }
+      ]
     },
     {
       "id": "n4",
-      "tool": "compute_wall_distances",
+      "tool": "relate_nearest",
       "args": {
         "sources": "n2",
         "targets": "n3",
-        "report": "side"
+        "direction": "side"
       },
-      "stage": "compute",
+      "stage": "relate",
       "rationale": "",
       "inputs": [
         "n2",
         "n3"
+      ],
+      "provenance": [
+        {
+          "arg": "direction",
+          "source": "text+figure",
+          "evidence": "'a wall or partition to the rear and to one side'; Fig. 604.2 shows the side wall"
+        }
       ]
     },
     {
       "id": "n5",
+      "tool": "measure_distance",
+      "args": {
+        "pairs": "n4",
+        "from_datum": "centerline"
+      },
+      "stage": "measure",
+      "rationale": "",
+      "inputs": [
+        "n4"
+      ],
+      "provenance": [
+        {
+          "arg": "from_datum",
+          "source": "text+figure",
+          "evidence": "'The centerline of the water closet'; Fig. 604.2 dimension from centerline to wall"
+        }
+      ]
+    },
+    {
+      "id": "n6",
       "tool": "check_values",
       "args": {
-        "input": "n4",
+        "input": "n5",
         "operator": "between",
         "threshold": 405,
         "threshold_max": 455,
@@ -68,17 +125,30 @@
       "stage": "check",
       "rationale": "",
       "inputs": [
-        "n4"
+        "n5"
+      ],
+      "provenance": [
+        {
+          "arg": "threshold",
+          "source": "text",
+          "evidence": "'16 inches (405 mm) minimum'"
+        },
+        {
+          "arg": "threshold_max",
+          "source": "text",
+          "evidence": "'18 inches (455 mm) maximum'"
+        }
       ]
     }
   ],
   "outputs": [
-    "n5"
+    "n6"
   ],
   "meta": {
     "backend": "reference",
     "model": "human",
     "text_variant": "text",
-    "figures": []
+    "figures": [],
+    "mode": "reference"
   }
 }

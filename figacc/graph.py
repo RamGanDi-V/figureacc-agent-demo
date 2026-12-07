@@ -23,6 +23,7 @@ class Node:
     stage: str
     rationale: str = ""
     inputs: list[str] = field(default_factory=list)
+    provenance: list[dict] = field(default_factory=list)  # [{arg, source, evidence}]
 
 
 @dataclass
@@ -35,8 +36,10 @@ class RuleGraph:
     figure_findings: str = ""  # what the agent says it took from the figure
     meta: dict = field(default_factory=dict)
 
-    def add(self, tool: str, args: dict, rationale: str = "") -> Node:
+    def add(self, tool: str, args: dict, rationale: str = "", provenance: list[dict] | None = None) -> Node:
         t = REGISTRY[tool]
+        prov = list(provenance or args.get("provenance") or [])
+        args = {k: v for k, v in args.items() if k != "provenance"}
         node = Node(
             id=f"n{len(self.nodes) + 1}",
             tool=tool,
@@ -44,13 +47,24 @@ class RuleGraph:
             stage=t.stage,
             rationale=rationale,
             inputs=[args[k] for k in t.node_inputs if args.get(k)],
+            provenance=prov,
         )
         self.nodes.append(node)
         return node
 
+    def provenance_stats(self) -> dict:
+        """Share of argument values by source, over the nodes of this graph."""
+        counts: dict[str, int] = {}
+        for n in self.nodes:
+            for p in n.provenance:
+                counts[p["source"]] = counts.get(p["source"], 0) + 1
+        total = sum(counts.values())
+        return {"counts": counts, "total": total, "figure_share": round((counts.get("figure", 0) + counts.get("text+figure", 0)) / total, 3) if total else None}
+
     def to_json(self) -> dict:
         return {
-            "format": "figureacc.rulegraph/v1",
+            "format": "figureacc.rulegraph/v2",
+            "provenance_stats": self.provenance_stats(),
             "clause_id": self.clause_id,
             "clause_title": self.clause_title,
             "interpretation": self.interpretation,
@@ -67,7 +81,7 @@ class RuleGraph:
     def load(cls, path: str | Path) -> "RuleGraph":
         d = json.loads(Path(path).read_text(encoding="utf-8"))
         g = cls(d["clause_id"], d["clause_title"], interpretation=d.get("interpretation", ""), figure_findings=d.get("figure_findings", ""), meta=d.get("meta", {}))
-        g.nodes = [Node(**n) for n in d["nodes"]]
+        g.nodes = [Node(**{k: v for k, v in n.items() if k in Node.__dataclass_fields__}) for n in d["nodes"]]
         g.outputs = d.get("outputs", [])
         return g
 
