@@ -8,7 +8,7 @@ calls that the final verdict depends on form the rule graph.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import ifcopenshell.util.element as uel
@@ -110,7 +110,9 @@ def run_agent(
     text_key: str = "text",
     max_steps: int = 25,
     log=print,
+    on_event=None,
 ) -> AgentRun:
+    emit = on_event or (lambda e: None)
     figures = [p for p in clause["figure_paths"] if p.exists()] if use_figures else []
     missing = [p.name for p in clause["figure_paths"] if not p.exists()]
     if use_figures and missing:
@@ -140,6 +142,7 @@ def run_agent(
         if turn.text:
             run.transcript.append({"role": "assistant", "text": turn.text})
             log(f"  agent: {turn.text.strip()[:300]}")
+            emit({"type": "text", "text": turn.text})
         if turn.done:
             raise RuntimeError("Agent stopped without calling submit_rule.")
 
@@ -156,12 +159,14 @@ def run_agent(
                 else:
                     submitted = True
                     results.append((call.id, "Rule submitted.", False))
+                    emit({"type": "submit", "args": call.args})
                 run.transcript.append({"role": "tool", "name": call.name, "args": call.args})
                 continue
             if call.name == "inspect_elements":
                 out = _inspect(model, trace, call.args.get("input", ""))
                 results.append((call.id, out, out.startswith("ERROR")))
                 run.transcript.append({"role": "tool", "name": call.name, "args": call.args, "result": out[:2000]})
+                emit({"type": "inspect", "args": call.args, "result": out[:2000]})
                 continue
             if call.name not in REGISTRY:
                 results.append((call.id, f"ERROR: unknown tool {call.name}", True))
@@ -171,6 +176,7 @@ def run_agent(
             out = execute_node(model, node, trace)
             log(f"  {node.id} {call.name}({json.dumps(call.args)}) -> {out[:200]}")
             run.transcript.append({"role": "tool", "node": node.id, "name": call.name, "args": call.args, "result": out})
+            emit({"type": "node", "node": asdict(node), "summary": out, "result": trace.results.get(node.id), "error": trace.errors.get(node.id)})
             results.append((call.id, f"{node.id}: {out}", out.startswith("ERROR")))
         backend.add_results(results)
         if submitted:

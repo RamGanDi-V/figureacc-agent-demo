@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FigureACC demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e2e2df;--pass:#1f9d55;--fail:#d64545;--na:#9a9aa0;--accent:#1d4ed8;
+--select:#3d6fd9;--filter:#8a5cd6;--compute:#d98a1f;--check:#1f9d8a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+header{height:50px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:18px;align-items:center}
+header h1{font-size:15px;margin:0}nav button{border:0;background:none;padding:14px 4px;margin-right:12px;cursor:pointer;color:var(--mute);font:inherit;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+#keys{margin-left:auto;font-size:12px;color:var(--mute)}
+.page{display:none;height:calc(100% - 50px)}.page.on{display:grid}
+#demo{grid-template-columns:400px 1fr;gap:0}
+#side{overflow:auto;border-right:1px solid var(--line);background:var(--card);padding:14px}
+#main{overflow:auto;padding:14px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:14px}
+.step{border-bottom:1px solid var(--line);padding:4px 0 14px;margin-bottom:12px}.step:last-child{border:0}
+.step h2{font-size:13px;margin:4px 0 8px;display:flex;gap:8px;align-items:center}.step h2 .n{background:var(--ink);color:#fff;border-radius:50%;width:20px;height:20px;display:inline-grid;place-items:center;font-size:11px}
+label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
+input[type=text],input[type=password],select,textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;background:#fff}
+textarea{min-height:130px;font-family:Georgia,serif;font-size:13px;resize:vertical}
+button.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+button.btn:hover{border-color:#bbb}button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}button.primary:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}.grow{flex:1 1 auto!important}
+.hint{font-size:12px;color:var(--mute)}.ok{color:var(--pass)}.err{color:var(--fail)}
+.drop{border:1.5px dashed #c9c9c4;border-radius:8px;padding:10px;text-align:center;color:var(--mute);cursor:pointer;font-size:12px}
+.drop.over{border-color:var(--accent);color:var(--accent)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:300px;overflow:auto;margin-top:8px}
+.gallery .fig{border:2px solid var(--line);border-radius:6px;padding:3px;cursor:pointer;background:#fff;position:relative}
+.gallery .fig.sel{border-color:var(--accent);background:#eef3ff}.gallery .fig img{width:100%;height:70px;object-fit:contain;display:block}
+.gallery .fig div{font-size:10px;line-height:1.2;color:var(--mute);height:24px;overflow:hidden}
+.gallery .fig .zoom{position:absolute;right:3px;top:3px;background:#fffc;border-radius:4px;font-size:11px;padding:0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{background:#eef3ff;color:var(--accent);border-radius:12px;padding:2px 8px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;min-width:0}
+.card h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 8px;font-weight:600}
+.span2{grid-column:1/-1}
+#viewer{height:420px;padding:0;position:relative}#viewer canvas{display:block;border-radius:10px}
+#vlegend{position:absolute;left:10px;bottom:10px;background:#fffd;padding:5px 9px;border-radius:6px;font-size:12px}
+#vinfo{position:absolute;right:10px;top:10px;background:#fffd;padding:5px 9px;border-radius:6px;font-size:12px;max-width:50%}
+#figview{height:420px;display:flex;flex-direction:column}#figview .imgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#figview img{max-width:100%;border:1px solid var(--line);border-radius:6px}
+#gsvg svg{width:100%;height:auto}#gsvg .node{cursor:pointer}#gsvg .node rect{fill:#fff;stroke-width:2}
+#gsvg .node.sel rect{fill:#fff8e6}#gsvg .node.pruned{opacity:.35}#gsvg text{font-size:11px;fill:var(--ink)}#gsvg .t1{font-weight:600}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1}}#gsvg .node.new{animation:pop .4s}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+code{font-size:12px;background:#f0f0ee;padding:1px 4px;border-radius:4px}.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;color:#fff}
+#log{max-height:260px;overflow:auto}#log .e{padding:4px 0;border-bottom:1px solid #f0f0ee}
+.status{font-size:12px;padding:6px 8px;border-radius:6px;background:#f0f0ee;margin-top:8px}
+#tools{overflow:auto;padding:16px;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:14px;align-content:start}
+#tools .card pre{background:#fafaf8;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;max-height:320px;font-size:11.5px}
+dialog{border:0;border-radius:10px;padding:10px;max-width:90vw}dialog img{max-width:85vw;max-height:80vh}
+</style>
+<script type="importmap">__IMPORTMAP__</script>
+</head><body>
+<header><h1>FigureACC</h1><nav><button data-p="demo" class="on">Demo</button><button data-p="tools">Tools</button></nav><span id="keys"></span></header>
+
+<section class="page on" id="demo">
+<aside id="side">
+ <div class="step"><h2><span class="n">1</span>BIM model</h2>
+  <div class="row"><select id="sample" class="grow"></select><button class="btn" id="loadSample">Load</button></div>
+  <div class="drop" id="ifcDrop" style="margin-top:8px">or drop / click to upload an .ifc file</div><input type="file" id="ifcFile" accept=".ifc" hidden>
+  <div id="modelInfo" class="hint" style="margin-top:6px"></div>
+ </div>
+ <div class="step"><h2><span class="n">2</span>Regulation document</h2>
+  <div class="drop" id="pdfDrop">drop / click to upload a regulation PDF (figures are extracted)</div><input type="file" id="pdfFile" accept=".pdf" hidden>
+  <div id="docInfo" class="hint" style="margin-top:6px"></div>
+  <div class="gallery" id="gallery"></div>
+  <div class="row" style="margin-top:8px"><span class="hint">or add a single figure image</span><button class="btn" id="imgBtn">Add image</button><input type="file" id="imgFile" accept="image/*" hidden></div>
+ </div>
+ <div class="step"><h2><span class="n">3</span>Clause</h2>
+  <div class="row"><select id="preset" class="grow"><option value="">Pilot clause (ADA 2010)...</option></select></div>
+  <label>Clause number (finds the text and figures in the uploaded PDF)</label>
+  <div class="row"><input type="text" id="cid" class="grow" placeholder="e.g. 404.2.3"><button class="btn" id="findBtn">Find in PDF</button></div>
+  <label>Title</label><input type="text" id="ctitle">
+  <label>Text</label><textarea id="ctext"></textarea>
+  <label>Figures given to the agent (click thumbnails above to add or remove)</label><div class="chips" id="chips"></div>
+ </div>
+ <div class="step"><h2><span class="n">4</span>Run</h2>
+  <label>Model</label>
+  <select id="backend"><option value="anthropic:claude-opus-5-5">Claude Opus 5.5 (Anthropic API)</option><option value="anthropic:claude-sonnet-5-5">Claude Sonnet 5.5 (Anthropic API)</option><option value="openrouter">OpenRouter model...</option></select>
+  <input type="text" id="orModel" placeholder="OpenRouter model id, e.g. google/gemini-2.5-pro" style="display:none;margin-top:6px">
+  <label><input type="checkbox" id="useFig" checked> give the figures to the agent (untick for the text-only ablation)</label>
+  <label>API key (optional; overrides .env for this run, never saved)</label><input type="password" id="apikey" placeholder="leave empty to use .env">
+  <div class="row" style="margin-top:10px"><button class="btn primary" id="runBtn">Run agent</button><button class="btn" id="refBtn" title="Run the hand-written reference rule graph, no LLM">Run reference rule</button><button class="btn" id="ruleDl" disabled>Download rule JSON</button></div>
+  <div class="status" id="status">Load a model and a clause to start.</div>
+ </div>
+</aside>
+<div id="main">
+ <div class="card" id="viewer"><div id="vlegend"><span style="color:var(--fail)">&#9632;</span> fail &nbsp;<span style="color:var(--pass)">&#9632;</span> pass &nbsp;<span style="color:#f0b400">&#9632;</span> elements of the selected node</div><div id="vinfo"></div></div>
+ <div class="card" id="figview"><h3>Figures sent to the agent</h3><div class="imgs" id="figimgs"><span class="hint">No figure selected.</span></div></div>
+ <div class="card span2"><h3>Tool composition = rule representation <span class="hint" style="text-transform:none">(nodes appear as the agent calls tools; click one; faded = explored but not used by the verdict)</span></h3><div id="gsvg"><span class="hint">Nothing run yet.</span></div></div>
+ <div class="card"><h3>Node detail</h3><div id="ndetail" class="hint">Click a node.</div></div>
+ <div class="card"><h3>Verdict</h3><div id="verdict" class="hint">-</div></div>
+ <div class="card span2"><h3>Agent log</h3><div id="log" class="hint">-</div></div>
+</div>
+</section>
+
+<section class="page" id="tools"></section>
+<dialog id="dlg"><img id="dlgImg"><div class="hint" id="dlgCap"></div></dialog>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/orbit';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STAGES=['select','filter','compute','check'];const COLORS={select:'#3d6fd9',filter:'#8a5cd6',compute:'#d98a1f',check:'#1f9d8a'};
+const S={model:null,meshInfo:{},doc:null,figs:[],selected:[],presets:[],run:null,runId:null};
+const api=async(url,opt)=>{const r=await fetch(url,opt);if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail||m}catch{}throw new Error(m)}return r.json()};
+const status=(t,cls='')=>{$('status').innerHTML=`<span class="${cls}">${t}</span>`};
+
+// nav
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='demo')resize();});
+
+// ---------------- 3D viewer
+const host=$('viewer');const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(devicePixelRatio);host.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#fbfbfa');
+const camera=new THREE.PerspectiveCamera(40,1,0.05,2000);camera.up.set(0,0,1);
+const controls=new OrbitControls(camera,renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x888888,1.1));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(5,-8,12);scene.add(dl);
+const modelGroup=new THREE.Group(),overlay=new THREE.Group();scene.add(modelGroup,overlay);let meshes={};
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);})();
+const ray=new THREE.Raycaster();renderer.domElement.addEventListener('dblclick',e=>{const r=renderer.domElement.getBoundingClientRect();
+ ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
+ const hit=ray.intersectObjects(modelGroup.children).find(h=>S.meshInfo[h.object.userData.id].class!=='IfcSpace')||ray.intersectObjects(modelGroup.children)[0];
+ if(hit){const m=S.meshInfo[hit.object.userData.id];$('vinfo').innerHTML=`<b>${esc(m.name)}</b> ${esc(m.class)}${m.predefined_type?' / '+esc(m.predefined_type):''}<br><span class="hint">#${m.id} ${esc(m.guid)}</span>`;}});
+function loadMeshes(list){modelGroup.clear();overlay.clear();meshes={};S.meshInfo={};const box=new THREE.Box3();
+ for(const m of list){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.verts.map(v=>v/1000),3));g.setIndex(m.faces);g.computeVertexNormals();
+  const sp=m.class==='IfcSpace';const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xcfcfcf,transparent:true,opacity:sp?0.05:0.5,depthWrite:!sp}));
+  mesh.userData.id=m.id;modelGroup.add(mesh);meshes[m.id]=mesh;S.meshInfo[m.id]=m;if(!sp)box.expandByObject(mesh);}
+ if(box.isEmpty())return;const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()).length();controls.target.copy(c);camera.position.set(c.x+s*0.2,c.y-s*0.9,c.z+s*0.8);$('vinfo').innerHTML='<span class="hint">double-click an element</span>';}
+function paint(st={},hl=null){for(const [id,mesh] of Object.entries(meshes)){const m=S.meshInfo[id];const sp=m.class==='IfcSpace';let col=0xcfcfcf,op=sp?0.05:0.35;
+  if(st[id]===true){col=0x1f9d55;op=0.9}else if(st[id]===false){col=0xd64545;op=0.95}
+  if(hl&&hl.has(Number(id))){if(st[id]===undefined)col=0xf0b400;op=Math.max(op,sp?0.35:0.9)}mesh.material.color.setHex(col);mesh.material.opacity=op;}}
+function drawViz(res){overlay.clear();if(!res||!res.viz)return;for(const v of Object.values(res.viz)){
+ if(v.circle){const [x,y,r]=v.circle.map(t=>t/1000);const pts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;pts.push(new THREE.Vector3(x+r*Math.cos(a),y+r*Math.sin(a),0.02))}overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x1d4ed8})));}
+ if(v.line){const [a,b,c,d]=v.line.map(t=>t/1000);overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a,b,0.45),new THREE.Vector3(c,d,0.45)]),new THREE.LineBasicMaterial({color:0x1d4ed8})));}}}
+const label=id=>{const m=S.meshInfo[id];return m?(m.name||m.class):'#'+id};
+
+// ---------------- step 1: model
+async function setModel(info){S.model=info;const counts=Object.entries(info.summary).map(([k,v])=>`${k.replace('Ifc','')} ${v.count}`).join(', ');
+ $('modelInfo').innerHTML=`<span class="ok">Loaded ${esc(info.name)}</span> (${info.schema})<br>${esc(counts)}`;status('Loading geometry...');
+ loadMeshes(await api(`/api/models/${info.id}/meshes`));status('Model ready.','ok');}
+$('loadSample').onclick=async()=>{try{status('Loading sample...');await setModel(await api(`/api/models/sample/${encodeURIComponent($('sample').value)}`,{method:'POST'}))}catch(e){status(e.message,'err')}};
+function dropZone(zone,input,handler){zone.onclick=()=>input.click();input.onchange=()=>input.files[0]&&handler(input.files[0]);
+ zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')};zone.ondragleave=()=>zone.classList.remove('over');
+ zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');e.dataTransfer.files[0]&&handler(e.dataTransfer.files[0])};}
+const upload=(url,file)=>{const fd=new FormData();fd.append('file',file);return api(url,{method:'POST',body:fd})};
+dropZone($('ifcDrop'),$('ifcFile'),async f=>{try{status('Uploading IFC...');await setModel(await upload('/api/models',f))}catch(e){status(e.message,'err')}});
+
+// ---------------- step 2: document + figures
+const figUrl=f=>f.source==='doc'?`/api/figure?source=doc&doc=${encodeURIComponent(f.doc)}&file=${encodeURIComponent(f.file)}`:`/api/figure?source=preset&file=${encodeURIComponent(f.file)}`;
+const figKey=f=>`${f.source}:${f.doc||''}:${f.file}`;
+function renderGallery(){$('gallery').innerHTML=S.figs.map((f,i)=>`<div class="fig ${S.selected.some(s=>figKey(s)===figKey(f))?'sel':''}" data-i="${i}"><span class="zoom" data-z="${i}">&#x2922;</span><img src="${figUrl(f)}" loading="lazy"><div>${esc(f.caption)}</div></div>`).join('');
+ $('gallery').querySelectorAll('.fig').forEach(el=>el.onclick=e=>{const f=S.figs[el.dataset.i];if(e.target.dataset.z!==undefined){$('dlgImg').src=figUrl(f);$('dlgCap').textContent=f.caption;$('dlg').showModal();return;}toggleFig(f)});}
+$('dlg').onclick=()=>$('dlg').close();
+function toggleFig(f){const k=figKey(f);S.selected=S.selected.some(s=>figKey(s)===k)?S.selected.filter(s=>figKey(s)!==k):[...S.selected,f];renderGallery();renderChips();}
+function renderChips(){$('chips').innerHTML=S.selected.length?S.selected.map(f=>`<span class="chip">${esc(f.caption.slice(0,40))}</span>`).join(''):'<span class="hint">none</span>';
+ $('figimgs').innerHTML=S.selected.length?S.selected.map(f=>`<figure style="margin:0"><img src="${figUrl(f)}"><figcaption class="hint">${esc(f.caption)}</figcaption></figure>`).join(''):'<span class="hint">No figure selected.</span>';}
+dropZone($('pdfDrop'),$('pdfFile'),async f=>{try{status('Extracting figures from the PDF... (large code books take a minute)');const d=await upload('/api/docs',f);S.doc=d;
+ S.figs=[...d.figures.map(x=>({...x,source:'doc',doc:d.id})),...S.figs.filter(x=>x.source!=='doc'||x.doc.startsWith('img-'))];
+ $('docInfo').innerHTML=`<span class="ok">${esc(d.name)}</span>: ${d.pages} pages, ${d.figures.length} figures found in ${d.seconds}s`;renderGallery();status('Document ready. Type a clause number and press Find.','ok');}catch(e){status(e.message,'err')}});
+$('imgBtn').onclick=()=>$('imgFile').click();
+$('imgFile').onchange=async()=>{const f=$('imgFile').files[0];if(!f)return;try{const r=await upload('/api/figures/upload',f);S.figs.unshift(r);toggleFig(r);}catch(e){status(e.message,'err')}};
+
+// ---------------- step 3: clause
+$('findBtn').onclick=async()=>{if(!S.doc){status('Upload a PDF first.','err');return}const n=$('cid').value.trim();if(!n)return;
+ try{const r=await api(`/api/docs/${S.doc.id}/clause?number=${encodeURIComponent(n)}`);if(!r.text){status(`Section ${n} not found in the PDF text.`,'err');return}
+  $('ctext').value=r.text;const first=r.text.split('\n')[0];$('ctitle').value=first.replace(n,'').replace(/\..*/,'').trim();
+  S.selected=S.figs.filter(f=>f.source==='doc'&&f.doc===S.doc.id&&r.figures.includes(f.id));renderGallery();renderChips();
+  status(`Found ${n}; ${r.figures.length} figure(s) matched by caption. Check and adjust.`,'ok');}catch(e){status(e.message,'err')}};
+$('preset').onchange=()=>{const p=S.presets.find(x=>x.id===$('preset').value);if(!p)return;$('cid').value=p.id;$('ctitle').value=p.title;$('ctext').value=p.text;
+ const pf=p.figures.filter(f=>f.available);S.figs=[...pf,...S.figs.filter(f=>f.source!=='preset')];S.selected=pf;renderGallery();renderChips();
+ status(pf.length<p.figures.length?`Pilot clause loaded. ${p.figures.length-pf.length} figure file(s) missing in regulations/ada2010/figures; upload the PDF or add the image.`:'Pilot clause loaded.',pf.length<p.figures.length?'err':'ok');
+ $('refBtn').disabled=!p.reference;};
+$('backend').onchange=()=>{$('orModel').style.display=$('backend').value==='openrouter'?'block':'none'};
+
+// ---------------- graph + results
+function argText(n){return Object.entries(n.args).filter(([k])=>!['input','sources','targets','spaces','obstacles','containers','requirement'].includes(k)).map(([k,v])=>`${k}: ${v}`).join(', ')}
+function drawGraph(){const R=S.run;const nodes=R.nodes;const W=230,H=74,GX=40,GY=18;const cols={};nodes.forEach(n=>(cols[n.stage]=cols[n.stage]||[]).push(n));
+ const pos={};STAGES.forEach((st,ci)=>(cols[st]||[]).forEach((n,ri)=>pos[n.id]={x:10+ci*(W+GX),y:30+ri*(H+GY)}));
+ const maxRows=Math.max(1,...STAGES.map(s=>(cols[s]||[]).length));const width=10+4*(W+GX),height=50+maxRows*(H+GY);
+ let svg=`<svg viewBox="0 0 ${width} ${height}"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker></defs>`;
+ STAGES.forEach((st,ci)=>svg+=`<text x="${10+ci*(W+GX)}" y="16" style="font-weight:600;fill:${COLORS[st]};text-transform:uppercase">${st}</text>`);
+ for(const n of nodes)for(const i of n.inputs){const a=pos[i],b=pos[n.id];if(!a||!b)continue;const x1=a.x+W,y1=a.y+H/2,x2=b.x,y2=b.y+H/2;let d;
+  if(x2-x1>GX+10||x2<=x1){const yb=Math.max(a.y,b.y)+H+GY/2;d=`M${x1},${y1} L${x1+14},${y1} L${x1+14},${yb} L${x2-14},${yb} L${x2-14},${y2} L${x2},${y2}`}else d=`M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}`;
+  svg+=`<path d="${d}" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#ar)"/>`;}
+ for(const n of nodes){const p=pos[n.id];const sum=(R.errors[n.id]?'ERROR: '+R.errors[n.id]:R.summaries[n.id]||'').slice(0,34);const out=R.outputs.includes(n.id);const pruned=R.kept&&!R.kept.includes(n.id);
+  svg+=`<g class="node ${pruned?'pruned':''} ${n.id===R.lastNew?'new':''} ${n.id===R.sel?'sel':''}" data-id="${n.id}" transform="translate(${p.x},${p.y})"><rect rx="8" width="${W}" height="${H}" stroke="${R.errors[n.id]?'#d64545':COLORS[n.stage]}" style="${out?'stroke-width:3.5':''}"/>
+  <text x="10" y="18" class="t1">${n.id} · ${esc(n.tool)}</text><text x="10" y="36">${esc(argText(n).slice(0,34))}</text><text x="10" y="56" style="fill:#555">${esc(sum)}</text></g>`;}
+ $('gsvg').innerHTML=svg+'</svg>';$('gsvg').querySelectorAll('.node').forEach(g=>g.onclick=()=>pick(g.dataset.id));}
+function statusMap(){const R=S.run,st={};for(const o of R.outputs){const r=R.results[o];if(!r)continue;for(const [id,v] of Object.entries(r.results)){if(v.pass===false)st[id]=false;else if(v.pass===true&&st[id]!==false)st[id]=true}}return st}
+function pick(nid){const R=S.run;R.sel=nid;const n=R.nodes.find(x=>x.id===nid);const r=R.results[nid];drawGraph();let ids=new Set(),body='';
+ if(r&&r.kind==='elements'){r.ids.forEach(i=>ids.add(i));body=`<p>${r.ids.length} elements</p><table>${r.ids.map(i=>`<tr><td>${esc(label(i))}</td><td class="hint">${esc(S.meshInfo[i]?.class)}</td></tr>`).join('')}</table>`}
+ else if(r&&r.kind==='values'){Object.keys(r.values).forEach(i=>ids.add(Number(i)));body=`<table><tr><th>Element</th><th>${r.unit}</th><th>Details</th></tr>${Object.entries(r.values).map(([i,v])=>`<tr><td>${esc(label(i))}</td><td>${v}</td><td class="mono">${esc(JSON.stringify(r.details[i]||{}))}</td></tr>`).join('')}</table>`}
+ else if(r&&r.kind==='checks'){Object.keys(r.results).forEach(i=>ids.add(Number(i)));body=`<p>${esc(r.requirement)}</p><table>${Object.entries(r.results).map(([i,v])=>`<tr><td>${esc(label(i))}</td><td>${v.value}</td><td>${v.pass?'PASS':v.pass===false?'FAIL':'N/A'}</td></tr>`).join('')}</table>`}
+ else body=`<p class="err">${esc(R.errors[nid]||'no result')}</p>`;
+ $('ndetail').innerHTML=`<p><code>${n.id}</code> <b>${esc(n.tool)}</b> <span class="badge" style="background:${COLORS[n.stage]}">${n.stage}</span></p><p class="mono">${esc(JSON.stringify(n.args,null,1))}</p>${n.rationale?`<p class="hint">${esc(n.rationale)}</p>`:''}${body}`;
+ paint(r&&r.kind==='checks'?Object.fromEntries(Object.entries(r.results).map(([i,v])=>[i,v.pass])):statusMap(),ids);drawViz(r&&r.kind==='checks'?R.results[n.inputs[0]]:r);}
+function logLine(html){if($('log').classList.contains('hint')){$('log').classList.remove('hint');$('log').innerHTML=''}$('log').insertAdjacentHTML('beforeend',`<div class="e">${html}</div>`);$('log').scrollTop=1e9}
+function handle(ev){const R=S.run;
+ if(ev.type==='node'){R.nodes.push(ev.node);if(ev.result)R.results[ev.node.id]=ev.result;R.summaries[ev.node.id]=ev.summary;if(ev.error)R.errors[ev.node.id]=ev.error;R.lastNew=ev.node.id;drawGraph();
+  logLine(`<code>${ev.node.id}</code> <b>${esc(ev.node.tool)}</b> <span class="mono">${esc(JSON.stringify(ev.node.args))}</span><br>&rarr; ${esc(ev.summary)}`);
+  const ids=ev.result?new Set(ev.result.ids||Object.keys(ev.result.values||ev.result.results||{}).map(Number)):null;paint({},ids);status(`Agent working... ${R.nodes.length} tool calls`);}
+ else if(ev.type==='text')logLine(`<i>agent:</i> ${esc(ev.text)}`);
+ else if(ev.type==='inspect')logLine(`<b>inspect_elements</b> <span class="mono">${esc(JSON.stringify(ev.args))}</span> <span class="hint">(exploration, not part of the rule)</span>`);
+ else if(ev.type==='submit')logLine(`<b>submit_rule</b> outputs ${esc(ev.args.outputs)}`);
+ else if(ev.type==='done'){const g=ev.graph;R.outputs=g.outputs;R.kept=ev.kept;R.graph=g;drawGraph();paint(statusMap());const o=R.nodes.find(n=>n.id===R.outputs[0]);drawViz(o?R.results[o.inputs[0]]:null);
+  let f=0,p=0,rows='';for(const oid of R.outputs){const r=R.results[oid];if(!r)continue;for(const [id,x] of Object.entries(r.results)){x.pass===false?f++:x.pass&&p++;
+   rows+=`<tr><td>${esc(label(id))}</td><td>${x.value??'-'} ${r.unit}</td><td>${esc(r.operator)} ${r.threshold}${r.threshold_max!=null?' .. '+r.threshold_max:''}</td><td style="font-weight:600;color:${x.pass?'var(--pass)':x.pass===false?'var(--fail)':'var(--na)'}">${x.pass?'PASS':x.pass===false?'FAIL':'N/A'}</td></tr>`}}
+  $('verdict').classList.remove('hint');
+  $('verdict').innerHTML=`<p><span class="badge" style="background:var(--fail)">${f} fail</span> <span class="badge" style="background:var(--pass)">${p} pass</span></p><table><tr><th>Element</th><th>Measured</th><th>Requirement</th><th></th></tr>${rows}</table>
+   <p><b>Interpretation.</b> ${esc(g.interpretation)}</p><p><b>From the figure.</b> ${esc(g.figure_findings)}</p>${ev.limitations?`<p><b>Limitations.</b> ${esc(ev.limitations)}</p>`:''}
+   ${ev.usage&&ev.usage.input_tokens?`<p class="hint">Tokens: ${ev.usage.input_tokens} in / ${ev.usage.output_tokens} out</p>`:''}`;
+  status(`Done. Rule graph: ${R.kept.length} of ${R.nodes.length} nodes.`,'ok');$('runBtn').disabled=false;$('ruleDl').disabled=!S.runId;}
+ else if(ev.type==='error'){logLine(`<span class="err">${esc(ev.message)}</span><details><summary class="hint">trace</summary><pre class="mono">${esc(ev.trace)}</pre></details>`);status('Run failed: '+ev.message,'err');$('runBtn').disabled=false;}}
+function resetRun(){S.run={nodes:[],results:{},summaries:{},errors:{},outputs:[],kept:null};$('gsvg').innerHTML='';$('log').innerHTML='';$('log').classList.add('hint');$('verdict').innerHTML='-';$('ndetail').innerHTML='Click a node.';paint();overlay.clear();}
+function ready(){if(!S.model){status('Load a model first (step 1).','err');return false}if(!$('ctext').value.trim()){status('Give the clause text (step 3).','err');return false}return true}
+$('runBtn').onclick=async()=>{if(!ready())return;resetRun();S.runId=null;$('ruleDl').disabled=true;$('runBtn').disabled=true;status('Starting agent...');
+ const be=$('backend').value==='openrouter'?'openrouter:'+$('orModel').value.trim():$('backend').value;
+ try{const {id}=await api('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,clause_id:$('cid').value.trim()||'clause',title:$('ctitle').value,text:$('ctext').value,figures:S.selected,use_figures:$('useFig').checked,backend:be,api_key:$('apikey').value||null})});
+  S.runId=id;const es=new EventSource(`/api/runs/${id}/events`);es.onmessage=m=>handle(JSON.parse(m.data));es.addEventListener('end',()=>es.close());es.onerror=()=>es.close();}
+ catch(e){status(e.message,'err');$('runBtn').disabled=false}};
+$('refBtn').onclick=async()=>{if(!S.model){status('Load a model first (step 1).','err');return}const cid=$('preset').value||$('cid').value.trim();resetRun();S.runId=null;
+ try{const r=await api('/api/replay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,reference:cid})});r.events.forEach(handle);logLine('<span class="hint">Reference graph: hand-written, executed without any language model.</span>')}catch(e){status(e.message,'err')}};
+$('ruleDl').onclick=()=>{if(S.runId)location.href=`/api/runs/${S.runId}/rule`};
+
+// ---------------- tools page
+async function loadTools(){const t=await api('/api/tools');$('tools').innerHTML=`<div class="card span2" style="grid-column:1/-1"><h3>Atomic tool library</h3><p>The agent sees each tool's name, description and parameter schema (below) and composes them; each call becomes a node in the rule graph. Tools are plain Python functions in <code>figacc/tools.py</code>; add one with the <code>@tool</code> decorator and it appears here and in the agent's tool list.</p></div>`+
+ t.map(x=>`<div class="card"><p><b>${esc(x.name)}</b> <span class="badge" style="background:${COLORS[x.stage]}">${x.stage}</span></p><p>${esc(x.description)}</p>
+ <table><tr><th>Parameter</th><th>Type</th><th></th></tr>${Object.entries(x.parameters.properties).map(([k,v])=>`<tr><td><code>${k}</code>${x.parameters.required.includes(k)?'':' <span class="hint">optional</span>'}</td><td>${x.node_inputs.includes(k)?'node id':esc(v.type)}</td><td class="hint">${esc(v.enum?v.enum.join(' | '):v.description||'')}</td></tr>`).join('')}</table>
+ <details><summary class="hint">Source</summary><pre>${esc(x.source)}</pre></details></div>`).join('');}
+
+// ---------------- init
+(async()=>{const c=await api('/api/config');S.presets=c.presets;
+ $('keys').innerHTML=`API keys in .env: Anthropic ${c.keys.anthropic?'<span class="ok">set</span>':'<span class="err">not set</span>'} · OpenRouter ${c.keys.openrouter?'<span class="ok">set</span>':'<span class="hint">not set</span>'}`;
+ $('sample').innerHTML=c.samples.map(s=>`<option>${esc(s)}</option>`).join('');
+ $('preset').innerHTML+=c.presets.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} - ${esc(p.title)}</option>`).join('');
+ renderChips();loadTools();})();
+</script></body></html>

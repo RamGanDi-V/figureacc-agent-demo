@@ -52,10 +52,10 @@ class Backend:
 class AnthropicBackend(Backend):
     name = "anthropic"
 
-    def __init__(self, model: str = "claude-opus-5-5", effort: str = "high"):
+    def __init__(self, model: str = "claude-opus-5-5", effort: str = "high", api_key: str | None = None):
         import anthropic
 
-        self.client = anthropic.Anthropic()
+        self.client = anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
         self.model = model
         self.effort = effort
 
@@ -104,10 +104,13 @@ class AnthropicBackend(Backend):
 class OpenRouterBackend(Backend):
     name = "openrouter"
 
-    def __init__(self, model: str = "openai/gpt-5"):
+    def __init__(self, model: str, api_key: str | None = None):
         from openai import OpenAI
 
-        self.client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"])
+        key = api_key or os.environ.get("OPENROUTER_API_KEY")
+        if not key:
+            raise RuntimeError("OPENROUTER_API_KEY is not set.")
+        self.client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=key)
         self.model = model
 
     def start(self, system, text, images, tools):
@@ -140,13 +143,13 @@ class OpenRouterBackend(Backend):
             self.messages.append({"role": "tool", "tool_call_id": i, "content": ("ERROR: " if e else "") + c})
 
 
-def make_backend(spec: str) -> Backend:
+def make_backend(spec: str, api_key: str | None = None) -> Backend:
     """spec: 'anthropic' | 'anthropic:<model>' | 'openrouter:<model>'"""
     provider, _, model = spec.partition(":")
     if provider == "anthropic":
-        return AnthropicBackend(model or "claude-opus-5-5")
+        return AnthropicBackend(model or "claude-opus-5-5", api_key=api_key)
     if provider == "openrouter":
         if not model:
             raise ValueError("Give an OpenRouter model, e.g. openrouter:google/gemini-2.5-pro")
-        return OpenRouterBackend(model)
+        return OpenRouterBackend(model, api_key=api_key)
     raise ValueError(f"Unknown backend '{spec}'")

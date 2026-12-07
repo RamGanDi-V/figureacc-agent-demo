@@ -19,6 +19,22 @@ clause text + figure ──► MLLM agent ──► tool calls, run live on the 
 ```bash
 pip install -r requirements.txt
 cp .env.example .env            # add ANTHROPIC_API_KEY (and OPENROUTER_API_KEY if wanted)
+python -m figacc.web            # web demo on http://127.0.0.1:8000
+```
+
+### Web demo
+
+1. **BIM model**: load the sample or upload an IFC; it shows in the 3D viewer (double-click an element for its name and GUID).
+2. **Regulation document**: upload a PDF; vector drawings and images are clustered into figures and matched to their "Figure ..." captions. You can also add a single figure image.
+3. **Clause**: type a section number and press *Find in PDF* to fill the text and preselect the figures whose caption matches; or pick a pilot clause. Edit freely.
+4. **Run**: the agent's tool calls appear live as a select → filter → compute → check graph; click a node to see its elements in 3D and its values. *Run reference rule* executes the hand-written graph without any LLM, so the page also works with no API key. *Download rule JSON* saves the composed rule.
+
+The **Tools** tab lists every atomic tool with the schema the agent sees and its source code.
+The server binds to 127.0.0.1 only. Keys come from `.env`; a key pasted in the page is used for that run only and is not written to disk.
+
+### Command line
+
+```bash
 python samples/make_sample_ifc.py samples/ada_pilot.ifc   # already committed; rebuild if changed
 
 # agent run: interpret clauses and check the model
@@ -48,6 +64,8 @@ agent transcript with token usage.
 | `figacc/graph.py` | Rule graph format (`figureacc.rulegraph/v1`) and the deterministic executor. |
 | `figacc/llm.py` | Backends: Claude (Anthropic SDK) and OpenRouter (OpenAI-compatible). |
 | `figacc/report.py` | Self-contained HTML report (three.js inlined, MIT). |
+| `figacc/docs.py` | PDF figure extraction and clause lookup by section number. |
+| `figacc/web/` | Local web app (FastAPI + one HTML page). |
 | `regulations/ada2010/` | Pilot clauses and figure slots. |
 | `samples/make_sample_ifc.py` | Builds the test model with deliberate pass/fail cases. |
 | `rules/reference/` | Hand-written reference graphs (expert baseline for evaluation). |
