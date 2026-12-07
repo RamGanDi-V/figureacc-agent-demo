@@ -111,6 +111,9 @@ def build(path: str) -> None:
     xs = [0 - t] + [v for g in gaps for v in g] + [9000 + t]
     for i in range(0, len(xs), 2):
         walls.append((f"W-C{i // 2 + 1}", (xs[i], 1800 - t, xs[i + 1], 1800 + t)))
+    # deep opening at D-B: reveal walls on the Toilet B side make the doorway 650 mm deep
+    # (ADA 404.2.3: openings more than 610 mm deep need 915 mm clear width)
+    walls += [("W-R1", (2400, 1800 + t, 2500, 1800 + 600)), ("W-R2", (3500, 1800 + t, 3600, 1800 + 600))]
     for name, (x0, y0, x1, y1) in walls:
         element("IfcWall", name, [rect_solid(f, x0, y0, x1, y1, 0, STOREY_H)], predefined="SOLIDWALL")
 
@@ -131,10 +134,10 @@ def build(path: str) -> None:
         ifcopenshell.api.pset.edit_pset(f, pset=pset, properties={"Reference": usage})
 
     # ---- doors: real door geometry with lining and panel properties -------------
-    lining = {"LiningDepth": 100.0, "LiningThickness": 50.0}
     panel_depth = 40.0
-    doors = [("D-A", 400, 850), ("D-B", 2500, 1000), ("D-C", 6000, 950)]
-    for name, x, w in doors:
+    doors = [("D-A", 400, 850, 100.0), ("D-B", 2500, 1000, 650.0), ("D-C", 6000, 950, 100.0)]  # name, x, width, lining depth
+    for name, x, w, depth in doors:
+        lining = {"LiningDepth": depth, "LiningThickness": 50.0}
         dtype = ifcopenshell.api.root.create_entity(f, ifc_class="IfcDoorType", name=f"Door {w}", predefined_type="DOOR")
         dtype.OperationType = "SINGLE_SWING_LEFT"
         rep = ifcopenshell.api.geometry.add_door_representation(

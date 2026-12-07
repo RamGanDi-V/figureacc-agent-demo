@@ -1,0 +1,133 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+    "counts": {
+      "text": 6,
+      "text+figure": 1
+    },
+    "total": 7,
+    "figure_share": 0.143
+  },
+  "clause_id": "ADA-Standards__404.2.3#a3",
+  "clause_title": "Doors - Clear Width: door openings deeper than 610 mm",
+  "interpretation": "Hand-written reference graph (expert baseline), not produced by the agent. Doorways more than 610 mm deep need 915 mm clear width, measured with the 404.2.3 convention (a2).",
+  "figure_findings": "Measurement datum from Fig. 404.2.3 (a) via a2.",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcDoor"
+      },
+      "stage": "select",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "'Openings' of doors (404.2.3)"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "measure_depth",
+      "args": {
+        "input": "n1",
+        "datum": "opening_depth"
+      },
+      "stage": "measure",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "datum",
+          "source": "text",
+          "evidence": "'Openings more than 24 inches (610 mm) deep'"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "filter_by_value",
+      "args": {
+        "input": "n2",
+        "operator": ">",
+        "threshold": 610
+      },
+      "stage": "filter",
+      "rationale": "",
+      "inputs": [
+        "n2"
+      ],
+      "provenance": [
+        {
+          "arg": "operator",
+          "source": "text",
+          "evidence": "'more than'"
+        },
+        {
+          "arg": "threshold",
+          "source": "text",
+          "evidence": "'24 inches (610 mm)'"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "tool": "measure_width",
+      "args": {
+        "input": "n3",
+        "datum": "door_face_to_stop"
+      },
+      "stage": "measure",
+      "rationale": "",
+      "inputs": [
+        "n3"
+      ],
+      "provenance": [
+        {
+          "arg": "datum",
+          "source": "text+figure",
+          "evidence": "a2: 'measured between the face of the door and the stop, with the door open 90 degrees'; Fig. 404.2.3 (a)"
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "tool": "check_values",
+      "args": {
+        "input": "n4",
+        "operator": ">=",
+        "threshold": 915,
+        "requirement": "36 inches (915 mm) minimum"
+      },
+      "stage": "check",
+      "rationale": "",
+      "inputs": [
+        "n4"
+      ],
+      "provenance": [
+        {
+          "arg": "threshold",
+          "source": "text",
+          "evidence": "'36 inches (915 mm) minimum'"
+        },
+        {
+          "arg": "operator",
+          "source": "text",
+          "evidence": "'minimum'"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "n5"
+  ],
+  "meta": {
+    "reference": true
+  }
+}

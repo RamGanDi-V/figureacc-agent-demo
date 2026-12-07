@@ -214,6 +214,31 @@ def filter_by_property(model: Model, results, input, pset, property, operator, v
 
 
 @tool(
+    "filter_by_value",
+    "filter",
+    "Keep the elements whose computed value (from a measure or aggregate node) passes a comparison, e.g. doorways "
+    "deeper than 610 mm. Use it when a requirement applies only to elements meeting a measured condition. "
+    "'between' keeps threshold <= value <= threshold_max.",
+    {"input": NODE, "operator": {"type": "string", "enum": [">=", "<=", ">", "<", "between"]}, "threshold": {"type": "number"}, "threshold_max": {"type": "number"}},
+    ["input", "operator", "threshold"],
+    node_inputs=("input",),
+    output="elements",
+)
+def filter_by_value(model: Model, results, input, operator, threshold, threshold_max=None) -> Result:
+    src = _get(results, input, "values")
+    if operator == "between" and threshold_max is None:
+        raise ToolError("operator 'between' needs threshold_max.")
+    keep = []
+    for k, v in src["values"].items():
+        if v is None:
+            continue
+        ok = threshold <= v <= threshold_max if operator == "between" else _NUM_OPS[operator](v, threshold)
+        if ok:
+            keep.append(int(k))
+    return _elements(keep, condition={"operator": operator, "threshold": threshold, "threshold_max": threshold_max, "unit": src.get("unit")})
+
+
+@tool(
     "filter_by_relation",
     "filter",
     "Keep elements that stand in a spatial relation to any element of a target set, judged in plan: "
@@ -362,6 +387,60 @@ def measure_width(model: Model, results, input, datum) -> Result:
         v = {"overall": overall, "between_linings": overall - 2 * lt, "door_face_to_stop": overall - 2 * lt - pt}[datum]
         vals[i] = round(v, 1)
         det[i] = {"overall_width": overall, "lining_thickness": lt, "leaf_thickness": pt}
+    return _values(vals, det)
+
+
+DEPTH_DATUMS = ["opening_depth", "lining_depth"]
+
+
+def _opening_depth(model: Model, el, i) -> tuple[float | None, dict]:
+    """Depth of the opening a door or window sits in: the extent, across the element (its local Y),
+    of the walls at its jambs, within a strip 150 mm wider than the element on each side."""
+    w = (el.OverallWidth or 0) * model.length_to_mm if hasattr(el, "OverallWidth") else 0
+    g = model.geometry(i)
+    if not w and g is not None:
+        w = float(max((g.bbox_max - g.bbox_min)[:2]))
+    o, ux, uy = _local_frame(model, el)
+    strip = Polygon([tuple(o + ux * u + uy * v) for u, v in ((-150, -3000), (w + 150, -3000), (w + 150, 3000), (-150, 3000))])
+    vs, walls = [], []
+    for wl in model.ifc.by_type("IfcWall"):
+        fp = _fp(model, wl.id())
+        if fp is None or not fp.intersects(strip):
+            continue
+        part = fp.intersection(strip)
+        fpd = _fp(model, i)
+        if fpd is not None and part.distance(fpd) > 60:
+            continue
+        coords = np.array([c for geom in getattr(part, "geoms", [part]) for c in geom.exterior.coords]) if not part.is_empty else np.empty((0, 2))
+        if len(coords):
+            vs += list((coords - o) @ uy)
+            walls.append(wl.Name)
+    if not vs:
+        return None, {"walls": []}
+    return round(float(max(vs) - min(vs)), 1), {"walls": walls}
+
+
+@tool(
+    "measure_depth",
+    "measure",
+    "Depth in mm of the opening each door or window sits in, measured through the wall (perpendicular to its "
+    "width). datum: 'opening_depth' = extent of the walls at the jambs (reveals and thick walls included), from the "
+    "model geometry; 'lining_depth' = depth of the door / window frame (lining) from its properties.",
+    {"input": NODE, "datum": {"type": "string", "enum": DEPTH_DATUMS}},
+    ["input", "datum"],
+    node_inputs=("input",),
+    output="values (mm)",
+)
+def measure_depth(model: Model, results, input, datum) -> Result:
+    vals, det = {}, {}
+    for i in _ids(results, input):
+        el = model.element(i)
+        if datum == "lining_depth":
+            lining, _ = _door_props(el)
+            vals[i] = round(lining.LiningDepth * model.length_to_mm, 1) if lining and lining.LiningDepth else None
+            det[i] = {"source": "IfcDoorLiningProperties.LiningDepth" if vals[i] is not None else "no lining properties"}
+        else:
+            vals[i], det[i] = _opening_depth(model, el, i)
     return _values(vals, det)
 
 

@@ -132,3 +132,18 @@ def test_figure_only_withholds_text(model, tmp_path):
     except Exception:
         pass  # n1 is not a check node; only the prompt matters here
     assert "withheld" in be.prompt and "32 inches" not in be.prompt
+
+
+def test_deep_doorway_tools(model):
+    """404.2.3 a3: only doorways deeper than 610 mm need 915 mm; D-B sits in a 650 mm deep reveal."""
+    from figacc.tools import run_tool
+
+    r = {}
+    r["n1"] = run_tool(model, r, "select_by_class", {"ifc_class": "IfcDoor"})
+    r["n2"] = run_tool(model, r, "measure_depth", {"input": "n1", "datum": "opening_depth"})
+    depth = {model.element(int(k)).Name: v for k, v in r["n2"]["values"].items()}
+    assert depth == {"D-A": 100.0, "D-B": 650.0, "D-C": 100.0}
+    r["n3"] = run_tool(model, r, "filter_by_value", {"input": "n2", "operator": ">", "threshold": 610})
+    assert [model.element(i).Name for i in r["n3"]["ids"]] == ["D-B"]
+    lining = run_tool(model, r, "measure_depth", {"input": "n1", "datum": "lining_depth"})
+    assert sorted(lining["values"].values()) == [100.0, 100.0, 650.0]

@@ -68,9 +68,9 @@ agent transcript with token usage.
 | Stage | Tools | Typical figure-derived arguments |
 |---|---|---|
 | 1. Select | `select_by_class` | rare |
-| 2. Filter | `filter_by_attribute`, `filter_by_property`, `filter_by_relation` | applicability conditions |
+| 2. Filter | `filter_by_attribute`, `filter_by_property`, `filter_by_value`, `filter_by_relation` | applicability conditions (e.g. "openings more than 610 mm deep") |
 | 3. Relate | `relate_nearest` | which neighbour (rear / side wall) |
-| 4. Measure | `measure_width`, `measure_distance`, `measure_height`, `measure_area` | **datum**: which faces or lines a dimension runs between |
+| 4. Measure | `measure_width`, `measure_depth`, `measure_distance`, `measure_height`, `measure_area` | **datum**: which faces or lines a dimension runs between |
 | 5. Construct | `construct_free_area`, `construct_turning_space`, `construct_clear_space` | **shape, size and placement** of virtual spaces |
 | 6. Aggregate | `aggregate` | rare |
 | 7. Check | `check_values`, `check_exists`, `check_region_clear` | thresholds shown only in the figure |
