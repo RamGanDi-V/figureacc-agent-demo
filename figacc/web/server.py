@@ -31,6 +31,7 @@ from ..llm import fetch_openrouter_models, make_backend, openrouter_vision_tool_
 from ..inspect_ifc import element_properties, spatial_tree
 from ..model import Model
 from ..report import _importmap, _jsonable
+from ..stats import load_records, tool_stats
 from ..tools import REGISTRY
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,6 +44,8 @@ app = FastAPI(title="FigureACC demo")
 MODELS: dict[str, Model] = {}
 DOCS: dict[str, dict] = {}
 JOBS: dict[str, dict] = {}
+DOC_JOBS: dict[str, dict] = {}
+MESH_PROGRESS: dict[str, tuple] = {}
 
 
 def _model(mid: str) -> Model:
@@ -139,7 +142,21 @@ def load_sample(name: str):
 
 @app.get("/api/models/{mid}/meshes")
 def meshes(mid: str):
-    return _model(mid).mesh_payload()
+    m = _model(mid)
+
+    def report(done, total):
+        MESH_PROGRESS[mid] = (done, total)
+
+    try:
+        return m.mesh_payload(progress=report)
+    finally:
+        MESH_PROGRESS.pop(mid, None)
+
+
+@app.get("/api/models/{mid}/progress")
+def mesh_progress(mid: str):
+    done, total = MESH_PROGRESS.get(mid, (0, 0))
+    return {"done": done, "total": total}
 
 
 _OR_CACHE: dict = {}
@@ -181,12 +198,42 @@ async def upload_doc(file: UploadFile = File(...)):
     pdf = d / "source.pdf"
     with open(pdf, "wb") as fh:
         shutil.copyfileobj(file.file, fh)
-    t0 = time.time()
-    res = extract_figures(pdf, d / "figures")
-    res["name"] = file.filename
-    DOCS[did] = res
-    (d / "index.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-    return {"id": did, "name": file.filename, "pages": len(res["pages"]), "sections": len(res["sections"]), "figures": res["figures"], "seconds": round(time.time() - t0, 1)}
+    job = DOC_JOBS[did] = {"stage": "queued", "done": 0, "total": 0, "figures": 0, "t0": time.time(), "finished": False, "error": None, "result": None}
+
+    def work():
+        def report(stage, done, total, nfig):
+            job.update(stage=stage, done=done, total=total, figures=nfig)
+
+        try:
+            res = extract_figures(pdf, d / "figures", progress=report)
+            res["name"] = file.filename
+            DOCS[did] = res
+            (d / "index.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+            job["result"] = {"id": did, "name": file.filename, "pages": len(res["pages"]), "sections": len(res["sections"]), "figures": res["figures"], "seconds": round(time.time() - job["t0"], 1)}
+        except Exception as e:  # shown on the page
+            job["error"] = f"Could not process the PDF: {e}"
+        finally:
+            job["finished"] = True
+
+    threading.Thread(target=work, daemon=True).start()
+    return {"id": did, "job": True}
+
+
+@app.get("/api/docs/{did}/progress")
+def doc_progress(did: str):
+    job = DOC_JOBS.get(did)
+    if job is None:
+        raise HTTPException(404, "No such document job.")
+    el = time.time() - job["t0"]
+    frac = job["done"] / job["total"] if job["total"] else 0.0
+    if job["stage"] in ("clauses", "links", "done"):
+        frac = 1.0
+    eta = round(el / frac - el) if 0.05 < frac < 1 else None
+    out = {k: job[k] for k in ("stage", "done", "total", "figures", "finished", "error")}
+    out.update(fraction=round(frac, 3), elapsed=round(el, 1), eta=eta)
+    if job["finished"] and job["result"]:
+        out["result"] = job["result"]
+    return out
 
 
 def _doc(did: str) -> dict:
@@ -290,11 +337,44 @@ def _run_job(job: dict, req: RunRequest):
         rule.save(out / f"{req.clause_id}.rule.json")
         (out / "transcript.json").write_text(json.dumps({"transcript": run.transcript, "usage": run.usage}, ensure_ascii=False, default=str), encoding="utf-8")
         tokens = {k: sum((u.get(k) or 0) for u in run.usage) for k in ("input_tokens", "output_tokens")}
+        _record_run(job, req, run.graph.to_json(), [n.id for n in rule.nodes], ok=True, tokens=tokens)
         _event(job, {"type": "done", "graph": run.graph.to_json(), "rule_stats": rule.provenance_stats(), "kept": [n.id for n in rule.nodes], "limitations": run.limitations, "usage": tokens})
     except Exception as e:  # report every failure to the page
+        nodes = [ev["node"] for ev in job["events"] if ev.get("type") in ("node", "planned")]
+        if nodes:
+            _record_run(job, req, {"clause_id": req.clause_id, "nodes": nodes, "outputs": [], "meta": {"mode": req.mode, "inputs": req.inputs}}, [], ok=False, failure=str(e))
         _event(job, {"type": "error", "message": str(e), "trace": traceback.format_exc()[-1500:]})
     finally:
         job["finished"] = True
+
+
+def _record_run(job: dict, req: "RunRequest", graph: dict, kept: list, ok: bool, **extra):
+    """One line of history per agent run, for the tool statistics (no API key, no figures)."""
+    out = DATA / "runs" / job["id"]
+    out.mkdir(parents=True, exist_ok=True)
+    errors = {ev["node"]["id"]: ev["error"] for ev in job["events"] if ev.get("type") == "node" and ev.get("error")}
+    rec = {
+        "source": "agent", "id": job["id"], "time": time.strftime("%Y-%m-%d %H:%M:%S"), "clause": req.clause_id,
+        "model": req.backend, "inputs": req.inputs or ("text+figure" if req.use_figures else "text"), "mode": req.mode,
+        "ok": ok, "graph": graph, "kept": kept, "errors": errors, **extra,
+    }
+    (out / "run.json").write_text(json.dumps(_jsonable(rec), ensure_ascii=False), encoding="utf-8")
+
+
+@app.get("/api/tools/stats")
+def tools_stats(source: str = "agent", model: str = "", inputs: str = ""):
+    recs = load_records(DATA / "runs", ROOT / "rules" / "reference", ROOT / "runs")
+    all_models = sorted({r.get("model") or "?" for r in recs if r["source"] != "reference"})
+    if source != "all":
+        recs = [r for r in recs if r["source"] == source]
+    if model:
+        recs = [r for r in recs if r.get("model") == model]
+    if inputs:
+        recs = [r for r in recs if r.get("inputs") == inputs]
+    out = tool_stats(recs)
+    out["available_models"] = all_models
+    out["recent"] = [{k: r.get(k) for k in ("id", "time", "clause", "model", "inputs", "mode", "ok", "failure")} | {"rule": [n["tool"] for n in r["graph"].get("nodes", []) if n["id"] in set(r.get("kept") or [])]} for r in recs if r["source"] == "agent"][-15:][::-1]
+    return out
 
 
 @app.post("/api/runs")

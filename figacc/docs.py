@@ -69,6 +69,24 @@ def _frames(page) -> list[pymupdf.Rect]:
     return out
 
 
+def _captions(page) -> list[tuple]:
+    """Caption rectangles and texts, found per line: a text block often holds a figure's
+    dimension labels and its caption together ("1800 min / Figure 2 / Minimum ...")."""
+    out = []
+    for b in page.get_text("dict")["blocks"]:
+        lines = [(pymupdf.Rect(l["bbox"]), "".join(sp["text"] for sp in l["spans"]).strip()) for l in b.get("lines", [])]
+        lines = [x for x in lines if x[1]]
+        for i, (r, t) in enumerate(lines):
+            rest = "\n".join(x[1] for x in lines[i:])
+            if CAPTION.match(rest) or TABLE_CAPTION.match(t):
+                rect = pymupdf.Rect(r)
+                for r2, _ in lines[i + 1 :]:
+                    rect |= r2
+                out.append((rect, " ".join(rest.split())))
+                break
+    return out
+
+
 def _clip_to_caption(region: pymupdf.Rect, own: pymupdf.Rect | None, captions) -> pymupdf.Rect:
     """Keep a figure region from spilling into a neighbouring figure's caption."""
     if own is None:
@@ -84,19 +102,19 @@ def _clip_to_caption(region: pymupdf.Rect, own: pymupdf.Rect | None, captions) -
     return region
 
 
-def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5, min_area_frac: float = 0.01) -> dict:
+def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5, min_area_frac: float = 0.01, progress=None) -> dict:
+    """progress(stage, done, total, figures_so_far) is called once per page and per later stage."""
+    report = progress or (lambda *a: None)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     doc = pymupdf.open(pdf_path)
     pages, figures = [], []
+    n = len(doc)
     for pno, page in enumerate(doc, start=1):
+        report("pages", pno - 1, n, len(figures))
         pages.append({"page": pno, "text": page.get_text()})
         parea = page.rect.width * page.rect.height
-        captions = []
-        for b in page.get_text("blocks"):
-            x0, y0, x1, y1, text = b[:5]
-            if CAPTION.match(text) or TABLE_CAPTION.match(text):
-                captions.append((pymupdf.Rect(x0, y0, x1, y1), " ".join(text.split())))
+        captions = _captions(page)
         graphics = []
         try:
             graphics += [pymupdf.Rect(r) for r in page.cluster_drawings(x_tolerance=8, y_tolerance=8)]
@@ -150,9 +168,13 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
             fname = f"{fid}.png"
             page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=region).save(out_dir / fname)
             figures.append(Figure(fid, pno, caption or f"Unlabelled graphic on page {pno}", [round(v, 1) for v in region], fname, _fig_number(caption)))
+    report("pages", n, n, len(figures))
     figs = [asdict(f) for f in figures]
+    report("clauses", 0, 1, len(figs))
     sections = split_sections(pages)
+    report("links", 0, 1, len(figs))
     link_figures(figs, sections)
+    report("done", 1, 1, len(figs))
     return {"name": Path(pdf_path).name, "pages": pages, "sections": sections, "figures": figs}
 
 

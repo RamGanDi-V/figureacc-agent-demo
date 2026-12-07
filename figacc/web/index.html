@@ -50,7 +50,7 @@ code{font-size:12px;background:var(--soft);padding:1px 4px;border-radius:4px}.mo
 .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;color:#fff}
 #log{max-height:260px;overflow:auto}#log .e{padding:4px 0;border-bottom:1px solid var(--soft)}
 .status{font-size:12px;padding:6px 8px;border-radius:6px;background:var(--soft);margin-top:8px}
-#tools{overflow:auto;padding:16px;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:14px;align-content:start}
+#tools{overflow:auto;padding:16px;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:14px;align-content:start}
 #tools .card pre{background:var(--soft2);border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;max-height:320px;font-size:11.5px}
 dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--card);color:var(--ink)}dialog img{max-width:85vw;max-height:80vh;background:#fff}
 #theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:12px}
@@ -67,6 +67,11 @@ dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--
 #mprops details{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:0 10px}#mprops details>summary{cursor:pointer;padding:7px 0;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
 #mprops details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:4px}#mprops td{font-size:12px;word-break:break-word}#mprops td:first-child{color:var(--mute);width:42%}
 #mprops .sub{font-weight:600;font-size:12px;margin:8px 0 2px;color:var(--accent)}a.el{color:var(--accent);cursor:pointer;text-decoration:none}a.el:hover{text-decoration:underline}
+.pbar{position:relative;height:16px;border-radius:8px;background:var(--soft);overflow:hidden;margin-top:6px;display:none}.pbar.on{display:block}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.35;transition:width .3s}.pbar span{position:relative;white-space:nowrap;font-size:11px;padding-left:8px;line-height:16px;color:var(--ink)}
+.pbar.ind i{width:30%!important;animation:ind 1.2s infinite ease-in-out}@keyframes ind{from{left:-30%}to{left:100%}}
+.sbar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-right:6px}.stack{display:inline-flex;height:8px;width:110px;border-radius:4px;overflow:hidden;background:var(--soft);vertical-align:middle}
+#tstats td{font-size:12px}#tstats select{width:auto}
 </style>
 <script type="importmap">__IMPORTMAP__</script>
 </head><body>
@@ -77,11 +82,11 @@ dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--
  <div class="step"><h2><span class="n">1</span>BIM model</h2>
   <div class="row"><select id="sample" class="grow"></select><button class="btn" id="loadSample">Load</button></div>
   <div class="drop" id="ifcDrop" style="margin-top:8px">or drop / click to upload an .ifc file</div><input type="file" id="ifcFile" accept=".ifc" hidden>
-  <div id="modelInfo" class="hint" style="margin-top:6px"></div>
+  <div class="pbar" id="ifcBar"><i></i><span></span></div><div id="modelInfo" class="hint" style="margin-top:6px"></div>
  </div>
  <div class="step"><h2><span class="n">2</span>Regulation document</h2>
   <div class="drop" id="pdfDrop">drop / click to upload a regulation PDF (figures are extracted)</div><input type="file" id="pdfFile" accept=".pdf" hidden>
-  <div id="docInfo" class="hint" style="margin-top:6px"></div>
+  <div class="pbar" id="pdfBar"><i></i><span></span></div><div id="docInfo" class="hint" style="margin-top:6px"></div>
   <label style="margin-top:6px"><input type="checkbox" id="showUnl"> also show unlabelled graphics</label>
   <div class="gallery" id="gallery"></div>
   <div class="row" style="margin-top:8px"><span class="hint">or add a single figure image</span><button class="btn" id="imgBtn">Add image</button><input type="file" id="imgFile" accept="image/*" hidden></div>
@@ -121,7 +126,7 @@ dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--
 
 <section class="page" id="model">
 <aside id="mtree">
- <div class="row"><b class="grow" id="mname">No model loaded</b></div>
+ <div class="row"><b class="grow" id="mname">No model loaded</b></div><div class="pbar" id="mBar"><i></i><span></span></div>
  <div class="row" id="mload"><button class="btn" id="mSample">Load sample</button><button class="btn" id="mUpload">Upload .ifc</button></div>
  <input type="text" id="msearch" placeholder="Search name, class, GUID or #id">
  <div><div class="row"><span class="hint grow">Show classes</span><a class="el" id="mAllCls">all</a><a class="el" id="mNoSpace">hide spaces</a></div><div id="mclasses"></div></div>
@@ -148,7 +153,7 @@ const api=async(url,opt)=>{const r=await fetch(url,opt);if(!r.ok){let m=r.status
 const status=(t,cls='')=>{$('status').innerHTML=`<span class="${cls}">${t}</span>`};
 
 // nav
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='demo')resize();if(b.dataset.p==='model')MV.resize();});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='demo')resize();if(b.dataset.p==='model')MV.resize();if(b.dataset.p==='tools'&&$('tstats'))loadStats();});
 
 // ---------------- 3D viewer
 const host=$('viewer');const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(devicePixelRatio);host.prepend(renderer.domElement);
@@ -184,15 +189,21 @@ const label=id=>{const m=S.meshInfo[id];return m?(m.name||m.class):'#'+id};
 const elLink=id=>`<a class="el" data-el="${id}" title="open in the Model tab">${esc(label(id))}</a>`;
 
 // ---------------- step 1: model
+function bar(ids,frac,text){for(const id of [].concat(ids)){const b=$(id);if(frac===false){b.classList.remove('on');continue}b.classList.add('on');b.classList.toggle('ind',frac==null);b.querySelector('i').style.width=frac==null?'':`${Math.round(frac*100)}%`;b.querySelector('span').textContent=text;}}
+const IFCB=['ifcBar','mBar'];
+function xhrUpload(url,file,onp){return new Promise((res,rej)=>{const x=new XMLHttpRequest();const fd=new FormData();fd.append('file',file);x.open('POST',url);
+ x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}x.status<300?res(j):rej(new Error(j.detail||x.statusText))};x.onerror=()=>rej(new Error('Upload failed'));x.send(fd);});}
+const mb=n=>(n/1048576).toFixed(1)+' MB';
 async function setModel(info){S.model=info;const counts=Object.entries(info.summary).map(([k,v])=>`${k.replace('Ifc','')} ${v.count}`).join(', ');
- $('modelInfo').innerHTML=`<span class="ok">Loaded ${esc(info.name)}</span> (${info.schema})<br>${esc(counts)}`;status('Loading geometry...');
- const ml=await api(`/api/models/${info.id}/meshes`);loadMeshes(ml);status('Model ready.','ok');MV.load(info,ml);}
-$('loadSample').onclick=async()=>{try{status('Loading sample...');await setModel(await api(`/api/models/sample/${encodeURIComponent($('sample').value)}`,{method:'POST'}))}catch(e){status(e.message,'err')}};
+ $('modelInfo').innerHTML=`<span class="ok">Loaded ${esc(info.name)}</span> (${info.schema})<br>${esc(counts)}`;status('Building 3D geometry...');
+ const t0=Date.now();bar(IFCB,null,'Building geometry...');const poll=setInterval(async()=>{try{const p=await api(`/api/models/${info.id}/progress`);if(p.total){const f=p.done/p.total,el=(Date.now()-t0)/1000;bar(IFCB,f,`Geometry ${p.done} / ${p.total} elements${f>0.05?` · about ${Math.max(0,Math.round(el/f-el))} s left`:''}`)}}catch{}},400);
+ try{const ml=await api(`/api/models/${info.id}/meshes`);bar(IFCB,1,'Drawing...');loadMeshes(ml);MV.load(info,ml);status('Model ready.','ok');}finally{clearInterval(poll);setTimeout(()=>bar(IFCB,false),400)}}
+$('loadSample').onclick=async()=>{try{status('Loading sample...');bar(IFCB,null,'Reading IFC...');await setModel(await api(`/api/models/sample/${encodeURIComponent($('sample').value)}`,{method:'POST'}))}catch(e){status(e.message,'err')}};
 function dropZone(zone,input,handler){zone.onclick=()=>input.click();input.onchange=()=>input.files[0]&&handler(input.files[0]);
  zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')};zone.ondragleave=()=>zone.classList.remove('over');
  zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');e.dataTransfer.files[0]&&handler(e.dataTransfer.files[0])};}
 const upload=(url,file)=>{const fd=new FormData();fd.append('file',file);return api(url,{method:'POST',body:fd})};
-dropZone($('ifcDrop'),$('ifcFile'),async f=>{try{status('Uploading IFC...');await setModel(await upload('/api/models',f))}catch(e){status(e.message,'err')}});
+dropZone($('ifcDrop'),$('ifcFile'),async f=>{try{status('Uploading IFC...');const info=await xhrUpload('/api/models',f,fr=>bar(IFCB,fr*0.999,fr<1?`Uploading ${mb(f.size*fr)} / ${mb(f.size)}`:'Reading IFC...'));await setModel(info)}catch(e){bar(IFCB,false);status(e.message,'err')}});
 
 // ---------------- step 2: document + figures
 const figUrl=f=>f.source==='doc'?`/api/figure?source=doc&doc=${encodeURIComponent(f.doc)}&file=${encodeURIComponent(f.file)}`:`/api/figure?source=preset&file=${encodeURIComponent(f.file)}`;
@@ -206,10 +217,18 @@ $('dlg').onclick=()=>$('dlg').close();
 function toggleFig(f){const k=figKey(f);S.selected=S.selected.some(s=>figKey(s)===k)?S.selected.filter(s=>figKey(s)!==k):[...S.selected,f];renderGallery();renderChips();}
 function renderChips(){$('chips').innerHTML=S.selected.length?S.selected.map(f=>`<span class="chip">${esc(f.caption.slice(0,40))}</span>`).join(''):'<span class="hint">none</span>';
  $('figimgs').innerHTML=S.selected.length?S.selected.map(f=>`<figure style="margin:0"><img src="${figUrl(f)}"><figcaption class="hint">${esc(f.caption)}</figcaption></figure>`).join(''):'<span class="hint">No figure selected.</span>';}
-dropZone($('pdfDrop'),$('pdfFile'),async f=>{try{status('Extracting figures from the PDF... (large code books take a minute)');const d=await upload('/api/docs',f);S.doc=d;
+const STAGE_TXT={queued:'Starting',pages:'Reading pages and cutting figures',clauses:'Splitting clauses',links:'Linking figures to clauses',done:'Done'};
+async function processPdf(f){const j=await xhrUpload('/api/docs',f,fr=>bar('pdfBar',fr*0.999,fr<1?`Uploading ${mb(f.size*fr)} / ${mb(f.size)}`:'Starting...'));
+ status('Extracting figures from the PDF...');
+ for(;;){await new Promise(r=>setTimeout(r,500));const p=await api(`/api/docs/${j.id}/progress`);
+  if(p.error){bar('pdfBar',false);throw new Error(p.error)}
+  const txt=p.stage==='pages'?`Page ${p.done} / ${p.total} · ${p.figures} figures${p.eta!=null?` · ~${p.eta} s left`:''}`:`${STAGE_TXT[p.stage]||p.stage}... ${p.figures} figures`;
+  bar('pdfBar',p.stage==='pages'?p.fraction:(p.finished?1:null),txt);
+  if(p.finished){setTimeout(()=>bar('pdfBar',false),800);return p.result}}}
+dropZone($('pdfDrop'),$('pdfFile'),async f=>{try{status('Uploading the PDF...');const d=await processPdf(f);S.doc=d;
  S.figs=[...d.figures.map(x=>({...x,source:'doc',doc:d.id})),...S.figs.filter(x=>x.source!=='doc'||x.doc.startsWith('img-'))];
  const nl=d.figures.filter(f=>f.number).length,nk=d.figures.filter(f=>(f.links||[]).length).length;
- $('docInfo').innerHTML=`<span class="ok">${esc(d.name)}</span>: ${d.pages} pages, ${d.sections} clauses, ${nl} captioned figures (${nk} linked to clauses), ${d.figures.length-nl} unlabelled graphics; ${d.seconds}s.<br>Click a clause tag on a figure to load that clause.`;renderGallery();status('Document ready. Type a clause number and press Find.','ok');}catch(e){status(e.message,'err')}});
+ $('docInfo').innerHTML=`<span class="ok">${esc(d.name)}</span>: ${d.pages} pages, ${d.sections} clauses, ${nl} captioned figures (${nk} linked to clauses), ${d.figures.length-nl} unlabelled graphics; ${d.seconds}s.<br>Click a clause tag on a figure to load that clause.`;renderGallery();status('Document ready. Type a clause number and press Find.','ok');}catch(e){bar('pdfBar',false);status(e.message,'err')}});
 $('showUnl').onchange=renderGallery;
 $('imgBtn').onclick=()=>$('imgFile').click();
 $('imgFile').onchange=async()=>{const f=$('imgFile').files[0];if(!f)return;try{const r=await upload('/api/figures/upload',f);S.figs.unshift(r);toggleFig(r);}catch(e){status(e.message,'err')}};
@@ -410,11 +429,29 @@ $('cmpBtn').onclick=async()=>{if(!ready())return;if(!S.selected.length){status('
   catch(e){S.cmp.runs[k]={id:null,events:[{type:'error',message:e.message}]};renderCmp();}}};
 
 // ---------------- tools page
+S.tst={source:'agent',model:'',inputs:''};
+const pct=x=>x==null?'-':Math.round(x*100)+'%';
+async function loadStats(){const q=new URLSearchParams(S.tst).toString();let st;try{st=await api('/api/tools/stats?'+q)}catch(e){$('tstats').innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+ S.toolStats=Object.fromEntries(st.tools.map(t=>[t.tool,t]));const maxc=Math.max(1,...st.tools.map(t=>t.calls));
+ const sel=(id,opts,val)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+ const prov=pv=>{const tot=Object.values(pv).reduce((a,b)=>a+b,0);if(!tot)return'<span class="hint">-</span>';return`<span class="stack" title="${esc(Object.entries(pv).map(([k,v])=>k+' '+v).join(', '))}">${Object.entries(pv).map(([k,v])=>`<i style="width:${v/tot*100}%;background:${SRC[k]||'#999'}"></i>`).join('')}</span>`};
+ const used=st.tools.filter(t=>t.calls);
+ $('tstats').innerHTML=`<h3>Usage statistics</h3><div class="row">${sel('tsSrc',[['agent','Agent runs (web)'],['ablation','Ablation runs'],['reference','Reference rules (hand-written)'],['all','All']],S.tst.source)}
+  ${sel('tsModel',[['','All models'],...st.available_models.map(m=>[m,m])],S.tst.model)} ${sel('tsInp',[['','All inputs'],['text+figure','Text + figure'],['text','Text only'],['figure','Figure only']],S.tst.inputs)} <button class="btn" id="tsRef">Refresh</button></div>
+  <p>${st.records} rule graph(s)${st.records&&st.ok<st.records?`, ${st.records-st.ok} failed`:''} · mean rule length ${st.mean_rule_length??'-'} tools · ${used.length} of ${st.tools.length} tools used${st.unused.length&&st.records?` · never used: ${st.unused.map(esc).join(', ')}`:''}</p>
+  ${st.records?`<table><tr><th>Tool</th><th>Calls</th><th>In final rule</th><th>Errors</th><th>Runs</th><th>Argument sources</th><th>Common choices</th></tr>${used.map(t=>`<tr><td><span class="badge" style="background:${COLORS[t.stage]||'#999'}">${esc(t.stage)}</span> <b>${esc(t.tool)}</b></td>
+   <td><span class="sbar" style="width:${Math.round(t.calls/maxc*90)+2}px"></span>${t.calls}</td><td>${t.kept} <span class="hint">(${pct(t.kept_rate)})</span></td><td>${t.errors?`<span class="err">${t.errors} (${pct(t.error_rate)})</span>`:'0'}</td><td>${t.runs}</td><td>${prov(t.provenance)}</td>
+   <td class="hint">${Object.entries(t.args).slice(0,3).map(([k,c])=>`<code>${esc(k)}</code> ${Object.entries(c).map(([v,n])=>`${esc(v)}${n>1?' ×'+n:''}`).join(', ')}`).join('<br>')}</td></tr>`).join('')}</table>
+   <p style="margin-top:10px"><b>Most frequent rules (tool chains kept in the final rule)</b></p><table>${st.top_chains.map(c=>`<tr><td class="mono">${esc(c.chain)}</td><td>${c.count}</td></tr>`).join('')}</table>
+   ${st.recent.length?`<p style="margin-top:10px"><b>Recent agent runs</b></p><table><tr><th>Time</th><th>Clause</th><th>Model</th><th>Inputs</th><th>Mode</th><th>Rule</th></tr>${st.recent.map(r=>`<tr><td class="hint">${esc(r.time)}</td><td>${esc(r.clause)}</td><td>${esc(r.model)}</td><td>${esc(r.inputs)}</td><td>${esc(r.mode)}</td><td>${r.ok?`<span class="mono">${esc(r.rule.join(' → '))}</span>`:`<span class="err">failed: ${esc((r.failure||'').slice(0,80))}</span>`}</td></tr>`).join('')}</table>`:''}`
+  :`<p class="hint">No ${S.tst.source==='agent'?'agent runs':'records'} yet${S.tst.source==='agent'?'. Every agent run in the Demo tab is recorded here (tool calls, which ones made it into the final rule, errors, argument sources). Pick "Reference rules" to see the hand-written graphs.':'.'}</p>`}`;
+ $('tsSrc').onchange=()=>{S.tst.source=$('tsSrc').value;loadStats()};$('tsModel').onchange=()=>{S.tst.model=$('tsModel').value;loadStats()};$('tsInp').onchange=()=>{S.tst.inputs=$('tsInp').value;loadStats()};$('tsRef').onclick=loadStats;
+ document.querySelectorAll('[data-tstat]').forEach(el=>{const t=S.toolStats[el.dataset.tstat];el.innerHTML=t&&t.calls?`Used ${t.calls}× in ${t.runs} run(s), ${pct(t.kept_rate)} kept in the final rule${t.errors?`, <span class="err">${t.errors} error(s)</span>`:''}`:'Not used yet in this selection.'});}
 async function loadTools(){const t=await api('/api/tools');$('tools').innerHTML=`<div class="card span2" style="grid-column:1/-1"><h3>Atomic tool library</h3><p>General atomic tools in seven execution stages; none encodes a specific clause. The agent sees each tool's name, description and parameter schema and composes them; each call becomes a node in the rule graph, and every argument it sets carries a provenance tag (figure, text, text+figure, model data, default). Tools are plain Python functions in <code>figacc/tools.py</code>; add one with the <code>@tool</code> decorator and it appears here and in the agent's tool list.</p>
- <p>${STAGES.map((s,i)=>`<span class="badge" style="background:${COLORS[s]}">${i+1}. ${s}</span> ${t.filter(x=>x.stage===s).length}`).join(' &nbsp; ')}</p></div>`+
- t.map(x=>`<div class="card"><p><b>${esc(x.name)}</b> <span class="badge" style="background:${COLORS[x.stage]}">${STAGES.indexOf(x.stage)+1}. ${x.stage}</span> <span class="hint">&rarr; ${esc(x.output)}</span></p><p>${esc(x.description)}</p>
+ <p>${STAGES.map((s,i)=>`<span class="badge" style="background:${COLORS[s]}">${i+1}. ${s}</span> ${t.filter(x=>x.stage===s).length}`).join(' &nbsp; ')}</p></div><div class="card" id="tstats" style="grid-column:1/-1"><span class="hint">Loading statistics...</span></div>`+
+ t.map(x=>`<div class="card"><p><b>${esc(x.name)}</b> <span class="badge" style="background:${COLORS[x.stage]}">${STAGES.indexOf(x.stage)+1}. ${x.stage}</span> <span class="hint">&rarr; ${esc(x.output)}</span></p><p class="hint" data-tstat="${esc(x.name)}"></p><p>${esc(x.description)}</p>
  <table><tr><th>Parameter</th><th>Type</th><th></th></tr>${Object.entries(x.parameters.properties).map(([k,v])=>`<tr><td><code>${k}</code>${x.parameters.required.includes(k)?'':' <span class="hint">optional</span>'}</td><td>${x.node_inputs.includes(k)?'node id':esc(v.type)}</td><td class="hint">${esc(v.enum?v.enum.join(' | '):v.description||'')}</td></tr>`).join('')}</table>
- <details><summary class="hint">Source</summary><pre>${esc(x.source)}</pre></details></div>`).join('');}
+ <details><summary class="hint">Source</summary><pre>${esc(x.source)}</pre></details></div>`).join('');loadStats();}
 
 // ---------------- init
 applyTheme(localStorage.getItem('figacc-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));

@@ -104,10 +104,13 @@ class Model:
             v["predefined_types"] = sorted(v["predefined_types"])
         return out
 
-    def mesh_payload(self) -> list[dict]:
-        """Triangle meshes for the HTML viewer."""
+    def mesh_payload(self, progress=None) -> list[dict]:
+        """Triangle meshes for the HTML viewer. progress(done, total) is called per element."""
         items = []
-        for el in self.ifc.by_type("IfcProduct"):
+        products = self.ifc.by_type("IfcProduct")
+        for k, el in enumerate(products):
+            if progress:
+                progress(k, len(products))
             if el.is_a("IfcOpeningElement"):
                 continue
             geo = self.geometry(el.id())

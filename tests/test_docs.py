@@ -97,3 +97,33 @@ def test_boxed_figures_do_not_bleed_into_each_other(tmp_path):
     assert set(by) == {"2", "3"}
     assert by["3"]["bbox"][1] > 300  # figure 3 starts at its own frame, not inside figure 2
     assert by["2"]["bbox"][3] < 306
+
+
+def _hard_boxed(page, box, drawing, text_block):
+    """Frame drawn as four separate lines; the caption shares one text block with drawing labels."""
+    x0, y0, x1, y1 = box
+    for a, b in [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]:
+        sh = page.new_shape()
+        sh.draw_line(a, b)
+        sh.finish(color=(0, 0, 0))
+        sh.commit()
+    sh = page.new_shape()
+    sh.draw_rect(drawing)
+    sh.draw_line((drawing[0], drawing[3]), (drawing[0], y1 - 2))
+    sh.finish(color=(0, 0, 0), dashes="[3] 0")
+    sh.commit()
+    page.insert_textbox(pymupdf.Rect(x0 + 10, drawing[3] + 4, x1 - 10, y1 - 4), text_block, fontsize=9, align=1)
+
+
+def test_boxed_figures_drawn_with_lines_and_merged_text_blocks(tmp_path):
+    doc = pymupdf.open()
+    p = doc.new_page()
+    _hard_boxed(p, (20, 40, 575, 300), (150, 60, 450, 220), "1800 min\nFigure 2\nMinimum Clear Floor Space for Wheelchair to Turn Freely")
+    _hard_boxed(p, (20, 316, 575, 790), (150, 330, 450, 660), "(c) Clear floor space\n(d) Confined space\nFigure 3\nClear Floor Space to Accommodate a Single Wheelchair")
+    doc.save(tmp_path / "h.pdf")
+    figs = extract_figures(tmp_path / "h.pdf", tmp_path / "figs")["figures"]
+    by = {f["number"]: f for f in figs if f["number"]}
+    assert set(by) == {"2", "3"}, [f["caption"] for f in figs]
+    assert by["3"]["bbox"][1] > 306 and by["3"]["bbox"][3] > 780  # own frame, caption included
+    assert by["2"]["bbox"][3] < 316
+    assert by["3"]["caption"].startswith("Figure 3 Clear Floor")

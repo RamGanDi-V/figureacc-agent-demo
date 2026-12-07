@@ -74,3 +74,46 @@ def test_model_tree_and_element_properties(client):
     assert any("LiningThickness" in v for v in p["type"]["psets"].values())
     assert "Contained in" in p["relations"]
     assert client.get(f"/api/models/{mid}/elements/999999").status_code == 404
+
+
+def test_tool_stats_after_run(client, monkeypatch):
+    script = [
+        ("select_by_class", {"ifc_class": "IfcDoor"}),
+        ("measure_width", {"input": "n1", "datum": "door_face_to_stop", "provenance": [{"arg": "datum", "source": "figure", "evidence": "fig"}]}),
+        ("measure_height", {"input": "n1", "measure": "extent"}),
+        ("check_values", {"input": "n2", "operator": ">=", "threshold": 815, "requirement": "815 mm"}),
+        ("submit_rule", {"outputs": ["n4"], "interpretation": "i", "figure_findings": "f", "limitations": ""}),
+    ]
+    monkeypatch.setattr(server, "make_backend", lambda spec, api_key=None: ScriptedBackend(list(script)))
+    mid = client.post("/api/models/sample/ada_pilot.ifc").json()["id"]
+    jid = client.post("/api/runs", json={"model_id": mid, "clause_id": "c", "text": "x", "backend": "openrouter:a/b", "api_key": "k", "inputs": "text"}).json()["id"]
+    for _ in range(50):
+        if server.JOBS[jid]["finished"]:
+            break
+        time.sleep(0.1)
+    st = client.get("/api/tools/stats").json()
+    assert st["records"] == 1 and st["available_models"] == ["openrouter:a/b"]
+    by = {t["tool"]: t for t in st["tools"]}
+    assert by["measure_width"]["kept"] == 1 and by["measure_width"]["provenance"] == {"figure": 1}
+    assert by["measure_width"]["args"]["datum"] == {"door_face_to_stop": 1}
+    assert by["measure_height"]["calls"] == 1 and by["measure_height"]["kept"] == 0  # explored, not in the rule
+    assert st["top_chains"][0]["chain"] == "select_by_class → measure_width → check_values"
+    assert st["recent"][0]["inputs"] == "text"
+    ref = client.get("/api/tools/stats?source=reference").json()
+    assert ref["records"] == 4 and ref["tools"][0]["calls"] > 0
+
+
+def test_pdf_upload_reports_progress(client, tmp_path):
+    import pymupdf
+
+    doc = pymupdf.open()
+    for _ in range(3):
+        doc.new_page().insert_text((50, 60), "101.1 Scope. Text.", fontsize=9)
+    doc.save(tmp_path / "x.pdf")
+    did = client.post("/api/docs", files={"file": ("x.pdf", (tmp_path / "x.pdf").read_bytes(), "application/pdf")}).json()["id"]
+    for _ in range(50):
+        p = client.get(f"/api/docs/{did}/progress").json()
+        if p["finished"]:
+            break
+        time.sleep(0.1)
+    assert p["error"] is None and p["fraction"] == 1.0 and p["result"]["pages"] == 3
