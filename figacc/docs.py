@@ -18,8 +18,9 @@ import pymupdf
 #   NCC (BCA) 2019 style   D2.13, F2.4, H3.2
 #   NCC (BCA) 2022 style   D3D14, F4D5, S27C2 (specifications)
 CLAUSE_ID = r"(?:[A-J]\d{1,2}[A-Z]\d{1,2}|S\d{1,2}C\d{1,2}|[A-J]\d{1,2}\.\d{1,2}|\d{1,4}(?:\.\d+)+)"
-CAPTION = re.compile(rf"^\s*fig(?:ure)?\.?\s*({CLAUSE_ID}|\d+)(?:\s*\(?[a-z]\)?(?![a-z]))?(?=\s*(?:$|[:.\-–]?\s*[A-Z(]))", re.I)
-TABLE_CAPTION = re.compile(r"^\s*table\s+\S+", re.I)
+# case-insensitive only for the word "figure": the title after the number must start with a capital
+CAPTION = re.compile(rf"^\s*(?i:fig(?:ure)?)\.?\s*({CLAUSE_ID}|\d+)(?:\s*\(?[a-z]\)?(?![a-z]))?(?=\s*(?:$|[:.\-–]?\s*[A-Z(]))")
+TABLE_CAPTION = re.compile(r"^\s*(?:Table|TABLE)\s+[A-Z]?\d[\w.]*")  # not "Table or ledge" (a label)
 # a heading: clause id at the start of a line, then (maybe after a line break) a capitalised word
 HEADING = re.compile(rf"^[ \t]*({CLAUSE_ID})[ \t]*\n?[ \t]*(?=[A-Z][a-z]|[A-Z]-)", re.M)
 SECTION_START = HEADING
@@ -43,9 +44,9 @@ def _merge(rects: list[pymupdf.Rect], gap: float) -> list[pymupdf.Rect]:
         changed = False
         out: list[pymupdf.Rect] = []
         for r in rects:
-            for o in out:
+            for k, o in enumerate(out):
                 if (r + (-gap, -gap, gap, gap)).intersects(o):
-                    o |= r
+                    out[k] = pymupdf.Rect(o) | r  # (in-place |= on a loop variable would be lost)
                     changed = True
                     break
             else:
@@ -90,6 +91,43 @@ def _frames(page) -> list[pymupdf.Rect]:
     return uniq
 
 
+def _split_stacked(box: pymupdf.Rect, caps: list) -> list | None:
+    """A box holding several figures stacked vertically, each closed by its caption:
+    cut it below each caption. None when the captions are not stacked."""
+    caps = sorted(caps, key=lambda c: c[0].y0)
+    if any(b[0].y0 < a[0].y1 for a, b in zip(caps, caps[1:])):
+        return None
+    parts, top = [], box.y0
+    for k, c in enumerate(caps):
+        bottom = box.y1 if k == len(caps) - 1 else c[0].y1 + 8  # margin: crops are padded later
+        parts.append((pymupdf.Rect(box.x0, top, box.x1, bottom), c))
+        top = bottom
+    return parts
+
+
+def _is_text_box(page, region: pymupdf.Rect) -> bool:
+    words = page.get_text("words", clip=region)
+    text = sum(pymupdf.Rect(w[:4]).get_area() for w in words) / max(region.get_area(), 1)
+    paths = sum(len(d["items"]) for d in page.get_drawings() if region.contains(pymupdf.Rect(d["rect"])))
+    return text > 0.3 or (text > 0.15 and paths < 50)
+
+
+def _continued(figures: list, doc) -> None:
+    """A large uncaptioned drawing on a page without captions, followed by a captioned figure on
+    the next page, is the first part of that figure (figures split across pages)."""
+    captioned_pages = {f.page for f in figures if f.number}
+    for f in figures:
+        if f.number or f.page in captioned_pages:
+            continue
+        page = doc[f.page - 1]
+        if pymupdf.Rect(f.bbox).get_area() < 0.2 * page.rect.get_area():
+            continue
+        nxt = [g for g in figures if g.page == f.page + 1 and g.number]
+        if nxt:
+            first = min(nxt, key=lambda g: g.bbox[1])
+            f.caption, f.number = f"{first.caption} (part on page {f.page})", first.number
+
+
 def _captions(page) -> list[tuple]:
     """Caption rectangles and texts, found per line: a text block often holds a figure's
     dimension labels and its caption together ("1800 min / Figure 2 / Minimum ...")."""
@@ -98,6 +136,8 @@ def _captions(page) -> list[tuple]:
         lines = [(pymupdf.Rect(l["bbox"]), "".join(sp["text"] for sp in l["spans"]).strip()) for l in b.get("lines", [])]
         lines = [x for x in lines if x[1]]
         for i, (r, t) in enumerate(lines):
+            if i and not re.search(r"[.:;!?)]\s*$|^\(?[a-z0-9]\)", lines[i - 1][1]) and len(lines[i - 1][1]) > 40:
+                continue  # "... as shown in Figure 43, Figure 44,\nFigure 45 and ...": a sentence, not a caption
             rest = "\n".join(x[1] for x in lines[i:])
             if CAPTION.match(rest) or TABLE_CAPTION.match(t):
                 rect = pymupdf.Rect(r)
@@ -105,6 +145,17 @@ def _captions(page) -> list[tuple]:
                     rect |= r2
                 out.append((rect, " ".join(rest.split())))
                 break
+    # a caption's title is sometimes a separate text block right below "Figure 1008.3.2"
+    all_lines = [(pymupdf.Rect(l["bbox"]), "".join(sp["text"] for sp in l["spans"]).strip()) for b in page.get_text("dict")["blocks"] for l in b.get("lines", [])]
+    for k, (rect, text) in enumerate(out):
+        grew = True
+        while grew:
+            grew = False
+            for r, t in all_lines:
+                if t and 0 <= r.y0 - rect.y1 < 0.6 * max(r.height, 6) and r.x0 < rect.x1 and r.x1 > rect.x0 and not rect.contains(r) and not CAPTION.match(t):
+                    rect, text, grew = rect | r, f"{text} {t}", True
+                    break
+        out[k] = (rect, " ".join(text.split()))
     return out
 
 
@@ -117,9 +168,9 @@ def _clip_to_caption(region: pymupdf.Rect, own: pymupdf.Rect | None, captions) -
             continue
         mid = (cr.y0 + cr.y1) / 2
         if region.y0 < mid < own.y0:  # another figure's caption above ours: start below it
-            region.y0 = max(region.y0, cr.y1 + 2)
+            region.y0 = max(region.y0, cr.y1 + 6)  # glyph descenders reach below the line box
         elif own.y1 < mid < region.y1:
-            region.y1 = min(region.y1, cr.y0 - 2)
+            region.y1 = min(region.y1, cr.y0 - 4)
     return region
 
 
@@ -176,8 +227,12 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
         boxed = []
         for f in sorted(_frames(page), key=lambda r: -r.width * r.height):  # outermost box first
             inside = [(cr, t) for cr, t in captions if f.contains(cr) and CAPTION.match(t)]
-            if len(inside) == 1 and not any(f.contains(b) for b, _ in boxed):
+            if any(f.contains(b) for b, _ in boxed) or not inside:
+                continue
+            if len(inside) == 1:
                 boxed.append((f, inside[0]))
+            elif (parts := _split_stacked(f, inside)) is not None:
+                boxed += parts
         if boxed:
             captions = [c for c in captions if not any(c is cap for _, cap in boxed)]
             graphics = [g for g in graphics if not any((g & f).get_area() > 0.5 * g.get_area() for f, _ in boxed)]
@@ -215,6 +270,10 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
             if len(inside) == 1:  # caption drawn inside the graphic's own frame
                 groups.setdefault(inside[0], []).append(g)
                 continue
+            if len(inside) > 1 and (parts := _split_stacked(g, [(captions[ci][0], ci) for ci in inside])) is not None:
+                for rect, (_, ci) in parts:
+                    groups.setdefault(ci, []).append(rect)
+                continue
             for ci, (cr, _) in enumerate(captions):
                 overlap = min(g.x1, cr.x1) - max(g.x0, cr.x0)
                 if overlap <= 0:
@@ -224,6 +283,10 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
                     best, best_d = ci, d
             groups.setdefault(best if best is not None else -1 - len(groups), []).append(g)
 
+        # framed notes ("Advisory to clause ...") never join a figure
+        for key in [k for k in groups if k < 0]:
+            if _is_text_box(page, groups[key][0]):
+                del groups[key]
         # side-by-side panels: an uncaptioned graphic in the same row as a captioned one joins it
         for key in [k for k in groups if k < 0]:
             g = groups[key][0]
@@ -232,7 +295,9 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
                     continue
                 same_row = lambda r: min(g.y1, r.y1) - max(g.y0, r.y0) > 0.5 * min(g.height, r.height)  # noqa: E731
                 near = lambda r: min(abs(g.x0 - r.x1), abs(r.x0 - g.x1)) < 0.25 * page.rect.width  # noqa: E731
-                if any(same_row(r) and near(r) for r in rects):
+                # or directly above it: the upper part of a tall figure, cut off from the rest
+                above = lambda r: 0 <= r.y0 - g.y1 < 40 and min(g.x1, r.x1) - max(g.x0, r.x0) > 0.5 * min(g.width, r.width)  # noqa: E731
+                if any((same_row(r) and near(r)) or above(r) for r in rects):
                     rects.append(g)
                     del groups[key]
                     break
@@ -242,18 +307,23 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
             for r in rects[1:]:
                 region |= r
             caption, own = "", None
+            if key < 0 and _is_text_box(page, region):
+                continue  # framed notes ("Advisory to clause ...") and ruled tables, not drawings
             if key >= 0:
                 own, caption = captions[key]
                 if TABLE_CAPTION.match(caption):
                     continue  # ruled tables are drawings too; they are not figures
                 region |= own
-            region = _clip_to_caption(region, own, captions)
+                if (own.y0 + own.y1) / 2 > (region.y0 + region.y1) / 2:
+                    region.y1 = min(region.y1, own.y1)  # caption closes the figure: drop what follows it
             region = (region + (-6, -6, 6, 6)) & page.rect
+            region = _clip_to_caption(region, own, captions)
             fid = f"p{pno}_f{len(figures) + 1}"
             fname = f"{fid}.png"
             page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=region).save(out_dir / fname)
             figures.append(Figure(fid, pno, caption or f"Unlabelled graphic on page {pno}", [round(v, 1) for v in region], fname, _fig_number(caption)))
     report("pages", n, n, len(figures))
+    _continued(figures, doc)
     figs = [asdict(f) for f in figures]
     report("clauses", 0, 1, len(figs))
     sections = split_sections(pages)
@@ -329,9 +399,14 @@ def link_figures(figures: list[dict], sections: list[dict]) -> None:
 
 def find_clause(pages: list[dict], number: str, sections: list[dict] | None = None) -> str:
     """Text of a clause by its id (e.g. '404.2.3' or 'D3D14'), up to the next heading."""
-    for s in sections or split_sections(pages):
+    secs = sections or split_sections(pages)
+    for s in secs:
         if s["id"].lower() == number.lower():
-            return s["text"]
+            if len(s["text"]) - len(s["id"]) > 80:
+                return s["text"]
+            # a heading only ("4.4.2 Clear Opening"): the clause is its sub-clauses
+            kids = [c["text"] for c in secs if c["id"].lower().startswith(number.lower() + ".")]
+            return "\n\n".join([s["text"], *kids])[:8000]
     return ""
 
 

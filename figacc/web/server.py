@@ -191,7 +191,7 @@ def model_element(mid: str, eid: int):
 
 
 @app.post("/api/docs")
-async def upload_doc(file: UploadFile = File(...), engine: str = Form("auto"), preset: str = Form("")):
+async def upload_doc(file: UploadFile = File(...), engine: str = Form("pymupdf"), preset: str = Form("")):
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(400, "Upload a PDF.")
     did = uuid.uuid4().hex[:10]

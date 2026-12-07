@@ -157,3 +157,39 @@ def test_docling_engine_mapping(tmp_path, monkeypatch):
     assert by["7"]["bbox"][3] >= 365  # caption included in the crop
     assert by["8"]["bbox"][0] <= 100 and by["8"]["bbox"][2] >= 400  # both panels in one figure
     assert not any(f["caption"].startswith("Table") for f in res["figures"])
+
+
+def test_merge_keeps_every_rect():
+    from figacc.docs import _merge
+
+    out = _merge([pymupdf.Rect(0, 0, 10, 10), pymupdf.Rect(12, 0, 20, 10), pymupdf.Rect(0, 30, 10, 40), pymupdf.Rect(100, 100, 110, 110)], 5)
+    assert sorted(tuple(r) for r in out) == [(0, 0, 20, 10), (0, 30, 10, 40), (100, 100, 110, 110)]
+
+
+import json as _json  # noqa: E402
+import re as _re  # noqa: E402
+from pathlib import Path as _P  # noqa: E402
+
+import pytest  # noqa: E402
+
+SRC = _P(__file__).resolve().parents[1] / "regulations" / "sources"
+
+
+@pytest.mark.parametrize("name,expected", [("bca-coa2025.pdf", 81), ("ADA-Standards.pdf", 134)])
+def test_real_code_books(tmp_path, name, expected):
+    """Every figure caption in the two code books gets a crop, and no crop runs into another caption."""
+    pdf = SRC / name
+    if not pdf.exists():
+        pytest.skip("source PDF not in the repository")
+    res = extract_figures(pdf, tmp_path / "f")
+    numbers = {f["number"] for f in res["figures"] if f["number"]}
+    in_text = set(_re.findall(r"(?m)^\s*Figure\s+(\d+(?:\.\d+)*)\s*$", "\n".join(p["text"] for p in res["pages"])))
+    assert len(numbers) == expected and in_text <= numbers
+    doc = pymupdf.open(pdf)
+    for f in res["figures"]:
+        if not f["number"]:
+            continue
+        clip = pymupdf.Rect(f["bbox"])
+        text = doc[f["page"] - 1].get_text(clip=clip)
+        others = {m for m in _re.findall(r"(?m)^\s*Figure\s+(\d+(?:\.\d+)*)\s*$", text)} - {f["number"]}
+        assert not others, (f["caption"], others)

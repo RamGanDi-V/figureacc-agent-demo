@@ -461,8 +461,8 @@ applyTheme(localStorage.getItem('figacc-theme')||(matchMedia('(prefers-color-sch
  $('keys').innerHTML=`API keys in .env: Anthropic ${c.keys.anthropic?'<span class="ok">set</span>':'<span class="err">not set</span>'} · OpenRouter ${c.keys.openrouter?'<span class="ok">set</span>':'<span class="hint">not set</span>'}`;
  const be=localStorage.getItem('figacc-backend');if(be&&[...$('backend').options].some(o=>o.value===be))$('backend').value=be;$('backend').onchange();
  loadOrModels(c.openrouter_model);
- if(c.layout){const L=c.layout;$('pdfEngine').innerHTML=(L.docling?Object.entries(L.presets).map(([k,v])=>`<option value="docling:${esc(k)}">${esc(v)}</option>`).join(''):'<option value="" disabled>Docling layout models (pip install docling)</option>')+'<option value="pymupdf">Rules on vector drawings (PyMuPDF, fast)</option>';
-  const pe=localStorage.getItem('figacc-pdf-engine');$('pdfEngine').value=pe&&[...$('pdfEngine').options].some(o=>o.value===pe&&!o.disabled)?pe:(L.docling?'docling:'+L.default:'pymupdf');}
+ if(c.layout){const L=c.layout;$('pdfEngine').innerHTML='<option value="pymupdf">Rules on vector drawings (PyMuPDF; checked on ADA 2010 + BCA 2025, fast)</option>'+(L.docling?Object.entries(L.presets).map(([k,v])=>`<option value="docling:${esc(k)}">${esc(v)}</option>`).join(''):'<option value="" disabled>Docling layout models (pip install docling)</option>');
+  const pe=localStorage.getItem('figacc-pdf-engine');$('pdfEngine').value=pe&&[...$('pdfEngine').options].some(o=>o.value===pe&&!o.disabled)?pe:'pymupdf';}
  $('pdfEngine').onchange=()=>localStorage.setItem('figacc-pdf-engine',$('pdfEngine').value);
  $('sample').innerHTML=c.samples.map(s=>`<option>${esc(s)}</option>`).join('');
  $('preset').innerHTML+=c.presets.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} - ${esc(p.title)}</option>`).join('');

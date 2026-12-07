@@ -114,6 +114,10 @@ the reference graphs and writes `results.csv` (agreement, figure share of argume
 | ADA 603.2.1 / 304.3.1 turning circle ≥ 1525 mm | Toilet A fail, Toilet B pass | Construct stage: free area minus fixtures, then place the circle. 304.3 allows knee/toe clearance (`ignore_obstacles_above_mm`). |
 | ADA 404.2.4.1 maneuvering clearance, front approach, pull side | D-A fail (vanity in the space), D-B, D-C pass | Table gives 1525 / 455 mm; Figure 404.2.4.1(a) says where the rectangle sits (swing side, beyond the latch, from the door face). |
 
+## Checked on real code books
+
+`regulations/sources/` holds the ADA 2010 Standards (255 pages) and the Singapore BCA Code on Accessibility 2025 (116 pages). With the rule-based detector every captioned figure is found (ADA 134 figure numbers, BCA 81), each crop includes its full caption and none runs into another figure's caption; `tests/test_docs.py::test_real_code_books` keeps it that way. Known leftovers: ADA advisory boxes printed directly above a figure stay in the crop; figures split over two pages give one crop per page.
+
 ## Reporting a bad figure crop
 
 `python -m figacc.docs debug <file.pdf> <page> [pymupdf|docling]` writes `debug_page<N>.png` next to the PDF: captions in blue, drawing clusters in red, frame boxes in green, final crops in orange, plus a JSON summary. Send that image when a crop looks wrong.
