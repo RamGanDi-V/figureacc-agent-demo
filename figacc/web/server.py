@@ -157,7 +157,7 @@ async def upload_doc(file: UploadFile = File(...)):
     res["name"] = file.filename
     DOCS[did] = res
     (d / "index.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-    return {"id": did, "name": file.filename, "pages": len(res["pages"]), "figures": res["figures"], "seconds": round(time.time() - t0, 1)}
+    return {"id": did, "name": file.filename, "pages": len(res["pages"]), "sections": len(res["sections"]), "figures": res["figures"], "seconds": round(time.time() - t0, 1)}
 
 
 def _doc(did: str) -> dict:
@@ -172,7 +172,14 @@ def _doc(did: str) -> dict:
 @app.get("/api/docs/{did}/clause")
 def clause(did: str, number: str):
     d = _doc(did)
-    return {"text": find_clause(d["pages"], number.strip()), "figures": [f["id"] for f in figures_for_clause(d["figures"], number.strip())]}
+    n = number.strip()
+    sec = next((s for s in d.get("sections", []) if s["id"].lower() == n.lower()), None)
+    return {
+        "id": sec["id"] if sec else n,
+        "title": sec["title"] if sec else "",
+        "text": find_clause(d["pages"], n, d.get("sections")),
+        "figures": [f["id"] for f in figures_for_clause(d["figures"], sec["id"] if sec else n)],
+    }
 
 
 @app.get("/api/figure")

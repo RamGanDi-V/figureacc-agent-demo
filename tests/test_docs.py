@@ -22,3 +22,53 @@ def test_extract_vector_figure_and_clause(tmp_path):
     text = find_clause(res["pages"], "404.2.3")
     assert text.startswith("404.2.3") and "404.2.4" not in text
     assert figures_for_clause(res["figures"], "404.2.3")
+
+
+def _figure(page, rect, caption):
+    sh = page.new_shape()
+    sh.draw_rect(rect)
+    sh.draw_line(rect[:2], ((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2))
+    sh.finish(color=(0, 0, 0))
+    sh.commit()
+    page.insert_text((rect[0], rect[3] + 18), caption, fontsize=9)
+
+
+def test_ncc_2022_style_links_and_tables(tmp_path):
+    doc = pymupdf.open()
+    p1 = doc.new_page()
+    p1.insert_text((50, 50), "D3D14 Goings and risers\n(1) A stairway must have goings and risers as shown in Figure D3D14a.", fontsize=9)
+    _figure(p1, (80, 120, 300, 260), "Figure D3D14a: Measurement of going and riser")
+    p1.insert_text((50, 330), "D3D15 Landings\n(1) Landings must comply with Table D3D15 and the details in Figure D3D14a.", fontsize=9)
+    # a ruled table is also a drawing but must not become a figure
+    sh = p1.new_shape()
+    for y in range(380, 500, 20):
+        sh.draw_line((80, y), (450, y))
+    sh.draw_rect((80, 380, 450, 480))
+    sh.finish(color=(0, 0, 0))
+    sh.commit()
+    p1.insert_text((80, 372), "Table D3D15 Landing dimensions", fontsize=9)
+    p2 = doc.new_page()
+    p2.insert_text((50, 50), "D3D16 Thresholds\nThe threshold must not exceed 20 mm.", fontsize=9)
+    doc.save(tmp_path / "ncc.pdf")
+
+    res = extract_figures(tmp_path / "ncc.pdf", tmp_path / "figs")
+    ids = [s["id"] for s in res["sections"]]
+    assert ids == ["D3D14", "D3D15", "D3D16"], ids
+    assert len(res["figures"]) == 1, [f["caption"] for f in res["figures"]]
+    f = res["figures"][0]
+    assert f["number"] == "D3D14"
+    assert [(l["clause"], l["how"]) for l in f["links"]] == [("D3D14", "caption"), ("D3D15", "reference")]
+    assert "20 mm" in find_clause(res["pages"], "D3D16", res["sections"])
+
+
+def test_ada_style_subfigure_links_to_parent(tmp_path):
+    doc = pymupdf.open()
+    p = doc.new_page()
+    p.insert_text((50, 50), "404.2.4 Maneuvering Clearances. Minimum maneuvering clearances at doors shall comply.", fontsize=9)
+    p.insert_text((50, 70), "404.2.4.1 Swinging Doors and Gates. Swinging doors shall have clearances complying with Table 404.2.4.1.", fontsize=9)
+    _figure(p, (80, 120, 300, 260), "Figure 404.2.4.1 Maneuvering Clearances at Manual Swinging Doors")
+    doc.save(tmp_path / "ada.pdf")
+    res = extract_figures(tmp_path / "ada.pdf", tmp_path / "figs")
+    f = res["figures"][0]
+    assert f["links"][0]["clause"] == "404.2.4.1"
+    assert figures_for_clause(res["figures"], "404.2.4") == [f]

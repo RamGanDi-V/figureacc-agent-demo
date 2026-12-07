@@ -13,8 +13,16 @@ from pathlib import Path
 
 import pymupdf
 
-CAPTION = re.compile(r"^\s*(fig(?:ure)?\.?\s*[\w.\-()]+)", re.I)
-SECTION_START = re.compile(r"^\s*(\d{3}(?:\.\d+)+)\s+[A-Z]", re.M)
+# Clause identifiers we recognise:
+#   ADA / ICC style        404.2.3, 1011.5.2
+#   NCC (BCA) 2019 style   D2.13, F2.4, H3.2
+#   NCC (BCA) 2022 style   D3D14, F4D5, S27C2 (specifications)
+CLAUSE_ID = r"(?:[A-J]\d{1,2}[A-Z]\d{1,2}|S\d{1,2}C\d{1,2}|[A-J]\d{1,2}\.\d{1,2}|\d{1,4}(?:\.\d+)+)"
+CAPTION = re.compile(rf"^\s*fig(?:ure)?\.?\s*({CLAUSE_ID}|\d+)\s*(\(?[a-z]\)?(?![a-z]))?", re.I)
+TABLE_CAPTION = re.compile(r"^\s*table\s+\S+", re.I)
+# a heading: clause id at the start of a line, then (maybe after a line break) a capitalised word
+HEADING = re.compile(rf"^[ \t]*({CLAUSE_ID})[ \t]*\n?[ \t]*(?=[A-Z][a-z])", re.M)
+SECTION_START = HEADING
 
 
 @dataclass
@@ -24,6 +32,8 @@ class Figure:
     caption: str
     bbox: list[float]
     file: str
+    number: str = ""  # figure number from the caption, e.g. 404.2.3 or D3D14
+    links: list = None  # related clauses, filled by link_figures()
 
 
 def _merge(rects: list[pymupdf.Rect], gap: float) -> list[pymupdf.Rect]:
@@ -55,8 +65,7 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
         captions = []
         for b in page.get_text("blocks"):
             x0, y0, x1, y1, text = b[:5]
-            m = CAPTION.match(text)
-            if m:
+            if CAPTION.match(text) or TABLE_CAPTION.match(text):
                 captions.append((pymupdf.Rect(x0, y0, x1, y1), " ".join(text.split())))
         graphics = []
         try:
@@ -88,33 +97,87 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
             caption = ""
             if key >= 0:
                 cr, caption = captions[key]
+                if TABLE_CAPTION.match(caption):
+                    continue  # ruled tables are drawings too; they are not figures
                 region |= cr
             region = (region + (-6, -6, 6, 6)) & page.rect
             fid = f"p{pno}_f{len(figures) + 1}"
             fname = f"{fid}.png"
             page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=region).save(out_dir / fname)
-            figures.append(Figure(fid, pno, caption or f"Unlabelled graphic on page {pno}", [round(v, 1) for v in region], fname))
-    return {"name": Path(pdf_path).name, "pages": pages, "figures": [asdict(f) for f in figures]}
+            figures.append(Figure(fid, pno, caption or f"Unlabelled graphic on page {pno}", [round(v, 1) for v in region], fname, _fig_number(caption)))
+    figs = [asdict(f) for f in figures]
+    sections = split_sections(pages)
+    link_figures(figs, sections)
+    return {"name": Path(pdf_path).name, "pages": pages, "sections": sections, "figures": figs}
 
 
-def find_clause(pages: list[dict], number: str) -> str:
-    """Text from a section number (e.g. '404.2.3') up to the next numbered section."""
-    text = "\n".join(p["text"] for p in pages)
-    m = re.search(rf"^\s*{re.escape(number)}\s+\S", text, re.M)
-    if not m:
-        return ""
-    nxt = SECTION_START.search(text, m.end())
-    chunk = text[m.start() : nxt.start() if nxt else m.start() + 2000]
-    return re.sub(r"[ \t]+\n", "\n", chunk).strip()
+def split_sections(pages: list[dict]) -> list[dict]:
+    """Cut the document text at clause headings. Each section keeps its id, title and page."""
+    offsets, text = [], ""
+    for p in pages:
+        offsets.append((len(text), p["page"]))
+        text += p["text"] + "\n"
+    heads = list(HEADING.finditer(text))
+    out, seen = [], set()
+    for k, m in enumerate(heads):
+        end = heads[k + 1].start() if k + 1 < len(heads) else len(text)
+        body = re.sub(r"[ \t]+\n", "\n", text[m.start() : end]).strip()
+        cid = m.group(1)
+        if cid in seen or len(body) < len(cid) + 3:
+            continue  # running headers and cross-references repeat ids; keep the first real heading
+        seen.add(cid)
+        page = max(pg for off, pg in offsets if off <= m.start())
+        title = body[len(cid) :].strip().split("\n")[0]
+        title = re.split(r"(?<=[a-z])\.\s", title)[0][:90]
+        out.append({"id": cid, "title": title, "page": page, "text": body[:6000]})
+    return out
+
+
+def _fig_number(caption: str) -> str:
+    m = CAPTION.match(caption)
+    return m.group(1) if m else ""
+
+
+def link_figures(figures: list[dict], sections: list[dict]) -> None:
+    """Attach related clauses to each figure.
+
+    caption:   the figure number names the clause (Figure 404.2.3 -> 404.2.3; Figure 404.2.4.1
+               -> 404.2.4.1 or its parent 404.2.4; Figure D3D14a -> D3D14)
+    reference: the clause text cites the figure ("... shown in Figure D3D14").
+    """
+    by_id = {s["id"]: s for s in sections}
+    for f in figures:
+        num = f.get("number") or _fig_number(f["caption"])
+        f["number"] = num
+        links = []
+        if num:
+            cand = num
+            while cand:
+                if cand in by_id:
+                    links.append({"clause": cand, "title": by_id[cand]["title"], "page": by_id[cand]["page"], "how": "caption"})
+                    break
+                cand = cand.rsplit(".", 1)[0] if "." in cand else ""
+            cite = re.compile(rf"fig(?:ure)?s?\.?\s*(?:[\w.]+\s*(?:,|and|&)\s*)*{re.escape(num)}(?![\d.]*\d)", re.I)
+            for s in sections:
+                if s["id"] not in {l["clause"] for l in links} and cite.search(s["text"]):
+                    links.append({"clause": s["id"], "title": s["title"], "page": s["page"], "how": "reference"})
+        f["links"] = links
+
+
+def find_clause(pages: list[dict], number: str, sections: list[dict] | None = None) -> str:
+    """Text of a clause by its id (e.g. '404.2.3' or 'D3D14'), up to the next heading."""
+    for s in sections or split_sections(pages):
+        if s["id"].lower() == number.lower():
+            return s["text"]
+    return ""
 
 
 def figures_for_clause(figures: list[dict], number: str) -> list[dict]:
-    """Figures whose caption names the clause number or one of its parents (404.2.3 -> 404.2)."""
-    parts = number.split(".")
-    keys = {".".join(parts[:i]) for i in range(2, len(parts) + 1)}
-    hits = []
+    """Figures linked to a clause or to one of its sub-clauses."""
+    out = []
     for f in figures:
-        m = re.search(r"(\d{3}(?:\.\d+)*)", f["caption"])
-        if m and (m.group(1) in keys or m.group(1).startswith(number + ".")):
-            hits.append(f)
-    return hits
+        for l in f.get("links") or []:
+            if l["clause"] == number or l["clause"].startswith(number + "."):
+                out.append(f)
+                break
+    return out
