@@ -24,6 +24,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
+from .. import atomic
 from ..agent import run_agent
 from ..docs import extract_figures, figures_for_clause, find_clause
 from ..graph import RuleGraph, Trace, execute_node
@@ -497,6 +498,59 @@ def rule_file(jid: str):
     if not files:
         raise HTTPException(404, "No rule saved for this run.")
     return FileResponse(files[0], filename=files[0].name)
+
+
+class AtomicDraftRequest(BaseModel):
+    doc: str  # document name, e.g. ADA-Standards.pdf
+    clause_id: str
+    title: str = ""
+    text: str
+    figures: list[dict] = []
+    backend: str = "openrouter"
+    api_key: str | None = None
+
+
+@app.get("/api/atomic/meta")
+def atomic_meta():
+    return {"roles": atomic.ROLES, "kinds": atomic.KINDS}
+
+
+@app.get("/api/atomic")
+def atomic_list():
+    return atomic.list_all()
+
+
+@app.get("/api/atomic/rule")
+def atomic_get(doc: str, clause: str):
+    return atomic.load(doc, clause) or {}
+
+
+@app.post("/api/atomic/draft")
+def atomic_draft(req: AtomicDraftRequest):
+    """One model call: split the clause into atomic rules and pair figures. Not saved until confirmed."""
+    figs = [{"id": f.get("id") or f.get("file"), "caption": f.get("caption", ""), "path": _figure_path(f)} for f in req.figures]
+    try:
+        backend = make_backend(req.backend, api_key=req.api_key)
+        data = atomic.draft(backend, {"id": req.clause_id, "title": req.title, "text": req.text}, figs)
+    except Exception as e:  # key missing, network, model errors: shown on the page
+        raise HTTPException(502, f"Draft failed: {e}") from e
+    data["made_by"] = {"backend": req.backend.split(":")[0], "model": getattr(backend, "model", None)}
+    data["status"] = "draft"
+    return data
+
+
+class AtomicSaveRequest(BaseModel):
+    doc: str
+    clause_id: str
+    data: dict
+
+
+@app.post("/api/atomic/save")
+def atomic_save(req: AtomicSaveRequest):
+    text = req.data.get("clause_text", "")
+    data = atomic.check(dict(req.data), text, req.data.get("figures_available", [])) if text else req.data
+    p = atomic.save(req.doc, req.clause_id, data)
+    return {"file": str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p), **atomic.load(req.doc, req.clause_id)}
 
 
 class ReplayRequest(BaseModel):

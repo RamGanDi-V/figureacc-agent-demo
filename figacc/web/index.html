@@ -61,13 +61,18 @@ code{font-size:12px;background:var(--soft);padding:1px 4px;border-radius:4px}.mo
 dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--card);color:var(--ink)}dialog img{max-width:85vw;max-height:80vh;background:#fff}
 #theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:12px}
 #model{grid-template-columns:300px 1fr 400px}
-#docs{grid-template-columns:320px 1fr 460px}#dside,#dclause{overflow:auto;background:var(--card);padding:14px}#dside{border-right:1px solid var(--line)}#dclause{border-left:1px solid var(--line)}
+#docs{grid-template-columns:300px 1fr 560px}#dside,#dclause{overflow:auto;background:var(--card);padding:14px}#dside{border-right:1px solid var(--line)}#dclause{border-left:1px solid var(--line)}
 #dgal{overflow:auto;padding:14px}.dh{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:14px 0 6px;font-weight:600}.dh:first-child{margin-top:0}
 .gallery.big{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));max-height:none;gap:10px}.gallery.big .fig img{height:150px}.gallery.big .fig div{height:auto;max-height:30px;font-size:11px}
 #secList{max-height:none}#secList .sec{padding:3px 6px;border-radius:5px;cursor:pointer;font-size:13px;display:flex;gap:6px}#secList .sec:hover{background:var(--soft)}#secList .sec.on{background:var(--selbg)}
 #secList .sec b{white-space:nowrap}#secList .sec span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}#secList .sec i{font-style:normal;font-size:11px;color:var(--accent)}
 .src{display:flex;gap:6px;align-items:center;margin:4px 0}.src b{flex:1;font-weight:500;font-size:13px}
 #clauseBox .ctext{white-space:pre-wrap;font-family:Georgia,serif;font-size:13px;background:var(--soft2);border:1px solid var(--line);border-radius:6px;padding:8px;max-height:300px;overflow:auto}
+.atom{border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0;background:var(--soft2)}.atom.hov{border-color:var(--accent)}
+.atom .row{gap:6px}.atom input[type=text],.atom select,.atom textarea{font-size:12px;padding:4px 6px}.atom textarea{min-height:44px;font-family:inherit}.atom label{margin:6px 0 2px}
+.atom .ft{display:grid;grid-template-columns:auto 54px 1fr;gap:4px 6px;align-items:center;margin-top:4px}.atom .ft img{width:54px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px}
+.atom .ft .fx{display:grid;grid-template-columns:110px 1fr;gap:4px}.atom .ft .fx input[data-fk=note]{grid-column:1/-1}.atom .ft.off .fx,.atom .ft.off img{opacity:.35}
+mark.q{border-radius:3px;padding:0 1px;color:inherit}.badge.st-draft{background:#d98a1f}.badge.st-confirmed{background:var(--pass)}.badge.st-none{background:var(--na)}
 #clauseBox figure{margin:8px 0}#clauseBox img{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}#clauseBox figure.off img{opacity:.35}
 #mtree{overflow:auto;border-right:1px solid var(--line);background:var(--card);padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
 #mtree .tree{flex:1;overflow:auto;font-size:13px;min-height:0}#mtree details{margin-left:10px}#mtree summary{cursor:pointer;padding:1px 0;white-space:nowrap}
@@ -280,7 +285,7 @@ function renderSecs(){const q=$('secQ').value.trim().toLowerCase(),onlyF=$('secF
  $('secList').querySelectorAll('.sec').forEach(el=>el.onclick=()=>openClause(el.dataset.c));}
 $('secQ').oninput=renderSecs;$('secFig').onchange=renderSecs;
 async function openClause(n){if(!S.doc)return;try{const r=await api(`/api/docs/${S.doc.id}/clause?number=${encodeURIComponent(n)}`);S.clause=r;
-  S.clauseFigs=S.figs.filter(f=>f.source==='doc'&&f.doc===S.doc.id&&r.figures.includes(f.id));S.selected=[...S.clauseFigs];renderGallery();renderChips();renderClause();renderSecs();
+  S.clauseFigs=S.figs.filter(f=>f.source==='doc'&&f.doc===S.doc.id&&r.figures.includes(f.id));S.selected=[...S.clauseFigs];S.atoms=null;try{const a=await api(`/api/atomic/rule?doc=${encodeURIComponent(S.doc.name)}&clause=${encodeURIComponent(r.id)}`);S.atoms=a&&a.atoms?{data:a,dirty:false}:null}catch{}renderGallery();renderChips();renderClause();renderSecs();
   document.querySelector('nav button[data-p="docs"]').click();}catch(e){$('clauseBox').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
 function renderClause(){const r=S.clause;if(!r)return;const sel=f=>S.selected.some(s=>figKey(s)===figKey(f));$('clauseBox').classList.remove('hint');
  $('clauseBox').innerHTML=`<div class="row"><b class="grow" style="font-size:15px">${esc(r.id)} ${esc(r.title)}</b><button class="btn primary" id="useClause">Use in Demo &rarr;</button></div>
@@ -291,6 +296,51 @@ function renderClause(){const r=S.clause;if(!r)return;const sel=f=>S.selected.so
  $('clauseBox').querySelectorAll('[data-cf]').forEach(im=>im.onclick=()=>{toggleFig(S.clauseFigs[im.dataset.cf]);renderClause()});
  $('clauseBox').querySelectorAll('[data-pg]').forEach(a=>a.onclick=()=>showOnPage(S.clauseFigs[a.dataset.pg]));
  if(typeof renderAtoms==='function')renderAtoms();}
+// ---------------- atomic rules: one checkable requirement each, paired with supporting figures
+const AT={roles:{},kinds:[]};api('/api/atomic/meta').then(m=>Object.assign(AT,m));
+const QCOL=['#fde68a','#bfdbfe','#fbcfe8','#bbf7d0','#ddd6fe','#fed7aa','#a5f3fc','#e9d5ff'];
+function backendSpec(){return $('backend').value==='openrouter'?'openrouter:'+$('orModel').value.trim():$('backend').value}
+function quoteRe(q){const w=q.trim().split(/\s+/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return w.length?new RegExp(w.join('\\s+'),'i'):null}
+function markText(){const box=document.querySelector('#clauseBox .ctext');if(!box||!S.clause)return;let h=esc(S.clause.text);
+ (S.atoms?.data.atoms||[]).forEach((a,i)=>{const re=a.quote&&quoteRe(esc(a.quote));if(!re)return;h=h.replace(re,m=>`<mark class="q" data-qa="${i}" style="background:${QCOL[i%QCOL.length]}" title="${esc(a.id)}">${m}</mark>`)});box.innerHTML=h}
+function atomFigs(a){return S.clauseFigs.map(f=>({f,p:(a.figures||[]).find(x=>x.figure===f.id)}))}
+function renderAtoms(){const box=$('atomBox');if(!box)return;const A=S.atoms,st=A?(A.data.status||'draft'):'none',atoms=A?A.data.atoms:[];
+ box.innerHTML=`<h3 class="dh">Atomic rules <span class="badge st-${st}">${st}${A&&A.dirty?', unsaved':''}</span></h3>
+ <p class="hint" style="margin:0 0 6px">One checkable requirement each, paired with the figures that support it and the role they play. Draft with the model chosen in the Demo tab, fix it here, then Confirm: confirmed files in <code>rules/atomic/</code> are the ground truth for experiments.</p>
+ <div class="row"><button class="btn" id="atDraft">Draft with LLM</button><button class="btn" id="atAdd">Add by hand</button><button class="btn" id="atSave" ${A?'':'disabled'}>Save draft</button><button class="btn primary" id="atConfirm" ${A&&atoms.length?'':'disabled'}>Confirm</button></div><div class="hint" id="atMsg" style="margin-top:4px"></div>
+ ${atoms.map((a,i)=>`<div class="atom" data-i="${i}"><div class="row"><span style="width:10px;height:10px;border-radius:3px;background:${QCOL[i%QCOL.length]}"></span><input type="text" data-k="id" value="${esc(a.id)}" style="width:52px"><select data-k="kind" style="width:auto">${AT.kinds.map(k=>`<option ${a.kind===k?'selected':''}>${k}</option>`).join('')}</select>
+   <label style="margin:0"><input type="checkbox" data-k="checkable" ${a.checkable?'checked':''}> checkable</label><span class="grow"></span><a class="el" data-run="${i}" title="Load this atomic rule into the Demo tab">Run in Demo &rarr;</a><a class="el" data-del="${i}" style="color:var(--fail)">delete</a></div>
+  <label>Quote (verbatim from the clause)${a.quote&&a.quote_found===false?' <span class="err">not found verbatim in the clause text</span>':''}</label><textarea data-k="quote">${esc(a.quote||'')}</textarea>
+  <label>Rule on its own</label><textarea data-k="statement">${esc(a.statement||'')}</textarea>
+  <div class="row"><div class="grow"><label>Applies to</label><input type="text" data-k="applies_to" value="${esc(a.applies_to||'')}"></div>${a.kind==='exception'||a.kind==='measurement_method'||a.kind==='condition'?`<div style="width:110px"><label>Governs (ids)</label><input type="text" data-k="governs" value="${esc((a.governs||[]).join(', '))}"></div>`:''}</div>
+  <label>Supporting figures</label>${S.clauseFigs.length?atomFigs(a).map(({f,p})=>`<div class="ft ${p?'':'off'}"><input type="checkbox" data-fig="${esc(f.id)}" data-fk="on" ${p?'checked':''}><img src="${figUrl(f)}" title="${esc(f.caption)}">
+   <div class="fx"><select data-fig="${esc(f.id)}" data-fk="role" ${p?'':'disabled'}>${Object.entries(AT.roles).map(([k,v])=>`<option value="${k}" ${p&&p.role===k?'selected':''} title="${esc(v)}">${k} ${esc(v.split(':')[0])}</option>`).join('')}</select><input type="text" data-fig="${esc(f.id)}" data-fk="panel" placeholder="panel, e.g. (a)" value="${esc(p?.panel||'')}" ${p?'':'disabled'}>
+   <input type="text" data-fig="${esc(f.id)}" data-fk="note" placeholder="what the figure adds for this rule" value="${esc(p?.note||'')}" ${p?'':'disabled'}></div></div>`).join(''):'<p class="hint">No figure linked to this clause.</p>'}</div>`).join('')}
+ ${A?`<label>Requirements only in the figures (one per line)</label><textarea id="atFigOnly" style="min-height:40px;font-family:inherit;font-size:12px">${esc((A.data.figure_only||[]).join('\n'))}</textarea>`:''}
+ ${A&&A.data.made_by?`<p class="hint">Drafted by ${esc(A.data.made_by.model||A.data.made_by.backend)}${A.data.edited?', edited by hand':''}.</p>`:''}`;
+ markText();bindAtoms();}
+function atomsChanged(msg){S.atoms.dirty=true;S.atoms.data.edited=true;if(S.atoms.data.status==='confirmed')S.atoms.data.status='draft';renderAtoms();if(msg)$('atMsg').textContent=msg}
+function bindAtoms(){const box=$('atomBox'),A=S.atoms;
+ $('atDraft').onclick=async()=>{if(A&&A.data.atoms.length&&!confirm('Replace the current atomic rules with a new draft?'))return;$('atMsg').textContent=`Drafting with ${backendSpec()}...`;
+  try{const d=await api('/api/atomic/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc:S.doc.name,clause_id:S.clause.id,title:S.clause.title,text:S.clause.text,figures:S.clauseFigs.map(f=>({id:f.id,caption:f.caption,source:f.source,doc:f.doc,file:f.file})),backend:backendSpec(),api_key:$('apikey').value||null})});
+   S.atoms={data:d,dirty:true};renderAtoms();$('atMsg').textContent=`${d.atoms.length} atomic rules drafted. Check quotes, figures and roles, then Confirm.`}catch(e){$('atMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+ $('atAdd').onclick=()=>{if(!S.atoms)S.atoms={data:{atoms:[],figure_only:[],status:'draft',made_by:{backend:'hand'}},dirty:true};const n=S.atoms.data.atoms.length+1;S.atoms.data.atoms.push({id:'a'+n,kind:'requirement',quote:'',statement:'',applies_to:'',checkable:true,figures:[]});atomsChanged()};
+ const save=async status=>{const d={...S.atoms.data,status,clause_text:S.clause.text,clause_title:S.clause.title,figures_available:S.clauseFigs.map(f=>f.id)};
+  try{const r=await api('/api/atomic/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc:S.doc.name,clause_id:S.clause.id,data:d})});S.atoms={data:r,dirty:false};renderAtoms();$('atMsg').innerHTML=`<span class="ok">Saved to ${esc(r.file)}${status==='confirmed'?' as confirmed ground truth':''}.</span>`}catch(e){$('atMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+ if(A){$('atSave').onclick=()=>save('draft');$('atConfirm').onclick=()=>save('confirmed');const fo=$('atFigOnly');if(fo)fo.onchange=()=>{A.data.figure_only=fo.value.split('\n').map(x=>x.trim()).filter(Boolean);atomsChanged()}}
+ box.querySelectorAll('.atom').forEach(el=>{const a=A.data.atoms[el.dataset.i];
+  el.onmouseenter=()=>{el.classList.add('hov');document.querySelectorAll(`mark.q[data-qa="${el.dataset.i}"]`).forEach(m=>m.style.outline='2px solid var(--accent)')};
+  el.onmouseleave=()=>{el.classList.remove('hov');document.querySelectorAll('mark.q').forEach(m=>m.style.outline='')};
+  el.querySelectorAll('[data-k]').forEach(f=>f.onchange=()=>{const k=f.dataset.k;a[k]=f.type==='checkbox'?f.checked:k==='governs'?f.value.split(/[,\s]+/).filter(Boolean):f.value;if(k==='quote')a.quote_found=undefined;atomsChanged()});
+  el.querySelectorAll('[data-fig]').forEach(f=>f.onchange=()=>{const id=f.dataset.fig,k=f.dataset.fk;a.figures=a.figures||[];let p=a.figures.find(x=>x.figure===id);
+   if(k==='on'){if(f.checked&&!p)a.figures.push({figure:id,role:'F2',panel:'',note:''});if(!f.checked)a.figures=a.figures.filter(x=>x.figure!==id)}else if(p)p[k]=f.value;atomsChanged()});});
+ box.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{A.data.atoms.splice(+x.dataset.del,1);atomsChanged()});
+ box.querySelectorAll('[data-run]').forEach(x=>x.onclick=()=>runAtom(A.data.atoms[+x.dataset.run]));}
+function runAtom(a){const all=S.atoms.data.atoms,rel=all.filter(o=>o!==a&&(o.governs||[]).includes(a.id));
+ $('cid').value=`${S.clause.id}#${a.id}`;$('ctitle').value=`${S.clause.title}: ${a.applies_to||a.statement.slice(0,40)}`;
+ $('ctext').value=[a.quote||a.statement,...rel.map(o=>`${o.kind==='exception'?'EXCEPTION: ':''}${o.quote||o.statement}`)].join('\n');$('preset').value='';
+ const ids=(a.figures||[]).filter(p=>p.role!=='F0').map(p=>p.figure);S.selected=S.clauseFigs.filter(f=>ids.includes(f.id));renderGallery();renderChips();
+ document.querySelector('nav button[data-p="demo"]').click();status(`Atomic rule ${a.id} of ${S.clause.id} loaded with ${S.selected.length} figure(s)${rel.length?` and ${rel.length} related exception / measurement rule(s)`:''}.`,'ok')}
 function showOnPage(f){$('dlgImg').src=`/api/docs/${encodeURIComponent(f.doc)}/page/${f.page}?hl=${encodeURIComponent(f.id)}`;$('dlgCap').textContent=`${f.caption} (page ${f.page}; blue = this crop, orange = other detected figures)`;$('dlg').showModal()}
 function useClause(){const r=S.clause;$('cid').value=r.id;$('ctext').value=r.text;$('ctitle').value=r.title;$('preset').value='';
  renderGallery();renderChips();document.querySelector('nav button[data-p="demo"]').click();status(`Loaded ${r.id} with ${S.selected.length} figure(s). Check and run.`,'ok')}

@@ -79,6 +79,20 @@ No tool encodes a clause. Every argument the agent sets carries a **provenance**
 (`figure`, `text`, `text+figure`, `model_data`, `default`) with a short evidence quote; the
 rule graph stores it and reports the share of figure-derived arguments per rule.
 
+## Documents tab and atomic rules
+
+The Documents tab opens the code books in `regulations/sources/` (or an uploaded PDF), lists
+clauses, shows all figure crops (with "show on page"), and sends a clause to the Demo tab.
+
+A clause is split into **atomic rules**: one checkable requirement each (kinds: requirement,
+exception, condition, measurement_method, definition), with a verbatim quote (checked against the
+clause text and highlighted in it) and the supporting figures, each with a panel, a note and a
+role: F1 redundant, F2 test to geometry, F3 relation, F4 datum, F5 region, F0 not needed.
+"Draft with LLM" makes one model call (`figacc/atomic.py`); the draft is edited by hand and
+**Confirm** saves it to `rules/atomic/<doc>__<clause>.json` as ground truth. "Run in Demo" loads
+one atomic rule (with the exceptions and measurement methods that govern it) and its figures.
+`rules/atomic/ADA-Standards__404.2.3.json` is a draft written in this session for review.
+
 ## Graph editor
 
 The Demo tab shows the rule graph as a data-flow diagram: each node has named input ports on the

@@ -1,0 +1,92 @@
+{
+  "format": "figureacc.atomicrules/v1",
+  "doc": "ADA-Standards.pdf",
+  "clause_id": "404.2.3",
+  "atoms": [
+    {
+      "id": "a1",
+      "kind": "requirement",
+      "quote": "Door openings shall provide a clear width of 32 inches (815 mm) minimum.",
+      "statement": "Each door opening has a clear width of at least 815 mm.",
+      "applies_to": "door openings",
+      "checkable": true,
+      "figures": [
+        {
+          "figure": "p119_f25",
+          "panel": "(a) hinged door",
+          "role": "F4",
+          "note": "Dimension runs from the face of the door opened 90 degrees to the opposite stop.",
+          "known": true
+        }
+      ],
+      "quote_found": true
+    },
+    {
+      "id": "a2",
+      "kind": "measurement_method",
+      "quote": "Clear openings of doorways with swinging doors shall be measured between the face of the door and the stop, with the door open 90 degrees.",
+      "statement": "For swinging doors, clear width is measured from the door face (door open 90 degrees) to the stop.",
+      "applies_to": "doorways with swinging doors",
+      "governs": [
+        "a1",
+        "a3"
+      ],
+      "checkable": true,
+      "figures": [
+        {
+          "figure": "p119_f25",
+          "panel": "(a) hinged door",
+          "role": "F4",
+          "note": "Shows both datums of the measurement.",
+          "known": true
+        }
+      ],
+      "quote_found": true
+    },
+    {
+      "id": "a3",
+      "kind": "requirement",
+      "quote": "Openings more than 24 inches (610 mm) deep shall provide a clear opening of 36 inches (915 mm) minimum.",
+      "statement": "Door openings deeper than 610 mm have a clear width of at least 915 mm.",
+      "applies_to": "door openings deeper than 610 mm",
+      "checkable": true,
+      "figures": [],
+      "quote_found": true
+    },
+    {
+      "id": "a4",
+      "kind": "requirement",
+      "quote": "There shall be no projections into the required clear opening width lower than 34 inches (865 mm) above the finish floor or ground.",
+      "statement": "Nothing projects into the clear width below 865 mm above the floor.",
+      "applies_to": "door openings",
+      "checkable": false,
+      "figures": [],
+      "quote_found": true
+    },
+    {
+      "id": "e1",
+      "kind": "exception",
+      "quote": "In alterations, a projection of 5/8 inch (16 mm) maximum into the required clear width shall be permitted for the latch side stop.",
+      "statement": "In alterations the latch side stop may project up to 16 mm.",
+      "applies_to": "latch side stop in alterations",
+      "governs": [
+        "a1"
+      ],
+      "checkable": false,
+      "figures": [],
+      "quote_found": true
+    }
+  ],
+  "figure_only": [],
+  "made_by": {
+    "backend": "hand",
+    "model": "Claude Code session draft (needs your review)"
+  },
+  "status": "draft",
+  "clause_text": "404.2.3 Clear Width.  Door openings shall provide a clear width of 32 inches (815 mm) minimum.\nClear openings of doorways with swinging doors shall be measured between the face of the door\nand the stop, with the door open 90 degrees.  Openings more than 24 inches (610 mm) deep shall\nprovide a clear opening of 36 inches (915 mm) minimum. There shall be no projections into the\nrequired clear opening width lower than 34 inches (865 mm) above the finish floor or ground.\nProjections into the clear opening width between 34 inches (865 mm) and 80 inches (2030 mm)\nabove the finish floor or ground shall not exceed 4 inches (100 mm).\nEXCEPTIONS:  1.  In alterations, a projection of 5/8 inch (16 mm) maximum into the required\nclear width shall be permitted for the latch side stop.\n2.  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above\nthe finish floor or ground.",
+  "clause_title": "Clear Width",
+  "figures_available": [
+    "p119_f25"
+  ],
+  "edited": false
+}

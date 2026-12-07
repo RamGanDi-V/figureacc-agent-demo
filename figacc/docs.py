@@ -436,16 +436,47 @@ def link_figures(figures: list[dict], sections: list[dict]) -> None:
         f["links"] = links
 
 
+def _boilerplate(pages: list[dict]) -> set[str]:
+    """Running headers and footers: lines (digits masked) found on at least 8% of pages."""
+    if len(pages) < 8:
+        return set()
+    seen: dict[str, int] = {}
+    for p in pages:
+        for line in {re.sub(r"\d+", "#", l.strip()) for l in p["text"].splitlines() if l.strip()}:
+            seen[line] = seen.get(line, 0) + 1
+    return {k for k, n in seen.items() if n >= 0.08 * len(pages) and len(k) < 80}
+
+
+def clean_clause_text(text: str, pages: list[dict]) -> str:
+    """Drop running headers/footers, bare page numbers and figure captions from a clause's text."""
+    bp = _boilerplate(pages)
+    out, lines = [], text.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        masked = re.sub(r"\d+", "#", line)
+        if re.fullmatch(rf"(?i:fig(?:ure)?)\.?\s*{CLAUSE_ID}", line) or re.fullmatch(r"(?i:figure)\s+\d+", line):
+            i += 2 if i + 1 < len(lines) and lines[i + 1].strip() and not re.match(r"^\s*[\d(]", lines[i + 1]) else 1
+            continue  # a caption ("Figure 404.2.3" + title line): the figure is attached separately
+        if masked in bp or re.fullmatch(r"\d{1,4}", line):
+            i += 1
+            continue
+        out.append(lines[i])
+        i += 1
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+
+
 def find_clause(pages: list[dict], number: str, sections: list[dict] | None = None) -> str:
-    """Text of a clause by its id (e.g. '404.2.3' or 'D3D14'), up to the next heading."""
+    """Text of a clause by its id (e.g. '404.2.3' or 'D3D14'), up to the next heading,
+    without running headers, page numbers and figure captions."""
     secs = sections or split_sections(pages)
     for s in secs:
         if s["id"].lower() == number.lower():
             if len(s["text"]) - len(s["id"]) > 80:
-                return s["text"]
+                return clean_clause_text(s["text"], pages)
             # a heading only ("4.4.2 Clear Opening"): the clause is its sub-clauses
             kids = [c["text"] for c in secs if c["id"].lower().startswith(number.lower() + ".")]
-            return "\n\n".join([s["text"], *kids])[:8000]
+            return clean_clause_text("\n\n".join([s["text"], *kids])[:8000], pages)
     return ""
 
 
