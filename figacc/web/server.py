@@ -90,6 +90,7 @@ def config():
             )
     return {
         "keys": {"anthropic": bool(os.environ.get("ANTHROPIC_API_KEY")), "openrouter": bool(os.environ.get("OPENROUTER_API_KEY"))},
+        "openrouter_model": os.environ.get("OPENROUTER_MODEL", ""),
         "samples": [p.name for p in sorted(SAMPLES.glob("*.ifc"))],
         "presets": presets,
     }
@@ -139,6 +140,53 @@ def load_sample(name: str):
 @app.get("/api/models/{mid}/meshes")
 def meshes(mid: str):
     return _model(mid).mesh_payload()
+
+
+_OR_CACHE: dict = {}
+# newest model of each family is suggested first: (label, id prefix, required word, excluded words)
+_OR_PICKS = [
+    ("Claude Sonnet", "anthropic/claude", "sonnet", ()),
+    ("Claude Opus", "anthropic/claude", "opus", ()),
+    ("Gemini Pro", "google/gemini", "pro", ("image", "preview-tts")),
+    ("GPT", "openai/gpt-", "", ("mini", "nano", "oss", "audio", "image", "chat", "codex", "search")),
+    ("Gemini Flash", "google/gemini", "flash", ("lite", "image")),
+    ("Qwen VL (open weights)", "qwen/", "vl", ()),
+]
+
+
+def openrouter_vision_tool_models(data: list[dict]) -> list[dict]:
+    """Models that accept images and tool calls, newest of the main families first."""
+    rows = []
+    for m in data:
+        arch = m.get("architecture") or {}
+        if "image" not in (arch.get("input_modalities") or []) or "tools" not in (m.get("supported_parameters") or []):
+            continue
+        pr = m.get("pricing") or {}
+        price = lambda k: round(float(pr.get(k) or 0) * 1e6, 2)  # noqa: E731
+        rows.append({"id": m["id"], "name": m.get("name", m["id"]), "created": m.get("created", 0), "context": m.get("context_length"), "in_per_m": price("prompt"), "out_per_m": price("completion")})
+    rows.sort(key=lambda r: -r["created"])
+    picks = []
+    for label, prefix, word, bad in _OR_PICKS:
+        for r in rows:
+            i = r["id"].lower()
+            if i.startswith(prefix) and word in i and not any(b in i for b in bad) and ":free" not in i and r not in picks:
+                picks.append({**r, "recommended": label})
+                break
+    return picks + [r for r in rows if r["id"] not in {p["id"] for p in picks}]
+
+
+@app.get("/api/openrouter/models")
+def openrouter_models():
+    if time.time() - _OR_CACHE.get("t", 0) > 3600:
+        import httpx
+
+        try:
+            r = httpx.get("https://openrouter.ai/api/v1/models", timeout=20)
+            r.raise_for_status()
+            _OR_CACHE.update(t=time.time(), models=openrouter_vision_tool_models(r.json()["data"]))
+        except Exception as e:
+            raise HTTPException(502, f"Could not fetch the OpenRouter model list: {e}")
+    return _OR_CACHE["models"]
 
 
 @app.get("/api/models/{mid}/tree")

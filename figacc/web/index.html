@@ -96,8 +96,9 @@ dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--
  </div>
  <div class="step"><h2><span class="n">4</span>Run</h2>
   <label>Model</label>
-  <select id="backend"><option value="anthropic:claude-opus-5-5">Claude Opus 5.5 (Anthropic API)</option><option value="anthropic:claude-sonnet-5-5">Claude Sonnet 5.5 (Anthropic API)</option><option value="openrouter">OpenRouter model...</option></select>
-  <input type="text" id="orModel" placeholder="OpenRouter model id, e.g. google/gemini-2.5-pro" style="display:none;margin-top:6px">
+  <select id="backend"><option value="openrouter">OpenRouter (pick a model below)</option><option value="anthropic:claude-opus-5-5">Claude Opus 5.5 (Anthropic API)</option><option value="anthropic:claude-sonnet-5-5">Claude Sonnet 5.5 (Anthropic API)</option></select>
+  <div id="orBox" style="margin-top:6px"><input type="text" id="orModel" list="orList" placeholder="OpenRouter model id (type to search)"><datalist id="orList"></datalist>
+   <div class="hint" id="orInfo" style="margin-top:3px">Only models that take images and tool calls are listed.</div></div>
   <label>Composition</label><select id="mode"><option value="interactive">Interactive: tools run as called, agent sees results</option><option value="oneshot">One-shot (ablation): plan the whole chain blind, run after</option></select>
   <label>What the agent gets from the clause</label><select id="inputs"><option value="text+figure">Text + figure</option><option value="text">Text only (figure withheld)</option><option value="figure">Figure only (text withheld; id and title kept)</option></select>
   <label>API key (optional; overrides .env for this run, never saved)</label><input type="password" id="apikey" placeholder="leave empty to use .env">
@@ -223,7 +224,15 @@ $('preset').onchange=()=>{const p=S.presets.find(x=>x.id===$('preset').value);if
  const pf=p.figures.filter(f=>f.available);S.figs=[...pf,...S.figs.filter(f=>f.source!=='preset')];S.selected=pf;renderGallery();renderChips();
  status(pf.length<p.figures.length?`Pilot clause loaded. ${p.figures.length-pf.length} figure file(s) missing in regulations/ada2010/figures; upload the PDF or add the image.`:'Pilot clause loaded.',pf.length<p.figures.length?'err':'ok');
  $('refBtn').disabled=!p.reference;};
-$('backend').onchange=()=>{$('orModel').style.display=$('backend').value==='openrouter'?'block':'none'};
+$('backend').onchange=()=>{$('orBox').style.display=$('backend').value==='openrouter'?'block':'none';localStorage.setItem('figacc-backend',$('backend').value)};
+S.orModels=[];
+function orInfo(){const id=$('orModel').value.trim();localStorage.setItem('figacc-or-model',id);const m=S.orModels.find(x=>x.id===id);
+ $('orInfo').innerHTML=m?`${m.recommended?`<b>${esc(m.recommended)}</b> · `:''}$${m.in_per_m} in / $${m.out_per_m} out per 1M tokens · ${Math.round((m.context||0)/1000)}k context`:(S.orModels.length&&id?'<span class="err">Not in the list of models with image + tool support.</span>':'Only models that take images and tool calls are listed.');}
+$('orModel').oninput=orInfo;
+async function loadOrModels(def){try{S.orModels=await api('/api/openrouter/models');
+ $('orList').innerHTML=S.orModels.map(m=>`<option value="${esc(m.id)}">${m.recommended?'★ '+esc(m.recommended)+' · ':''}$${m.in_per_m}/$${m.out_per_m} per 1M</option>`).join('');
+ if(!$('orModel').value)$('orModel').value=def||(S.orModels[0]&&S.orModels[0].id)||'';orInfo();}
+ catch(e){$('orInfo').innerHTML=`<span class="err">${esc(e.message)}</span> Type a model id by hand.`;if(!$('orModel').value&&def)$('orModel').value=def;}}
 
 // ---------------- graph + results
 function argText(n){return Object.entries(n.args).filter(([k])=>!['input','sources','targets','spaces','obstacles','containers','requirement','target','pairs','regions','anchors','group_by'].includes(k)).map(([k,v])=>`${k}: ${v}`).join(', ')}
@@ -407,6 +416,8 @@ async function loadTools(){const t=await api('/api/tools');$('tools').innerHTML=
 applyTheme(localStorage.getItem('figacc-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 (async()=>{const c=await api('/api/config');S.presets=c.presets;
  $('keys').innerHTML=`API keys in .env: Anthropic ${c.keys.anthropic?'<span class="ok">set</span>':'<span class="err">not set</span>'} · OpenRouter ${c.keys.openrouter?'<span class="ok">set</span>':'<span class="hint">not set</span>'}`;
+ const be=localStorage.getItem('figacc-backend');if(be&&[...$('backend').options].some(o=>o.value===be))$('backend').value=be;$('backend').onchange();
+ $('orModel').value=localStorage.getItem('figacc-or-model')||c.openrouter_model||'';loadOrModels(c.openrouter_model);
  $('sample').innerHTML=c.samples.map(s=>`<option>${esc(s)}</option>`).join('');
  $('preset').innerHTML+=c.presets.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} - ${esc(p.title)}</option>`).join('');
  renderChips();loadTools();})();

@@ -104,8 +104,10 @@ class AnthropicBackend(Backend):
 class OpenRouterBackend(Backend):
     name = "openrouter"
 
-    def __init__(self, model: str, api_key: str | None = None):
+    def __init__(self, model: str, api_key: str | None = None, max_tokens: int = 8192):
         from openai import OpenAI
+
+        self.max_tokens = max_tokens
 
         key = api_key or os.environ.get("OPENROUTER_API_KEY")
         if not key:
@@ -125,8 +127,26 @@ class OpenRouterBackend(Backend):
         self.messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
 
     def step(self) -> Turn:
-        resp = self.client.chat.completions.create(model=self.model, messages=self.messages, tools=self.tools, tool_choice="auto")
+        import openai
+
+        try:
+            resp = self.client.chat.completions.create(
+                model=self.model,
+                messages=self.messages,
+                tools=self.tools,
+                tool_choice="auto",
+                max_tokens=self.max_tokens,
+                # route only to providers that support every parameter sent (tools, images)
+                extra_body={"provider": {"require_parameters": True}},
+            )
+        except openai.APIStatusError as e:
+            raise RuntimeError(f"OpenRouter {e.status_code}: {_or_message(e)}") from None
+        if getattr(resp, "error", None):  # OpenRouter can return 200 with an error body
+            raise RuntimeError(f"OpenRouter: {resp.error}")
+        if not resp.choices:
+            raise RuntimeError("OpenRouter returned no choices.")
         msg = resp.choices[0].message
+        # keep every field (Gemini's reasoning_details must go back for tool calling to work)
         self.messages.append(msg.model_dump(exclude_none=True))
         calls = []
         for tc in msg.tool_calls or []:
@@ -143,13 +163,29 @@ class OpenRouterBackend(Backend):
             self.messages.append({"role": "tool", "tool_call_id": i, "content": ("ERROR: " if e else "") + c})
 
 
+def _or_message(e) -> str:
+    try:
+        err = e.body.get("error", e.body) if isinstance(e.body, dict) else e.body
+        msg = err.get("message", str(err)) if isinstance(err, dict) else str(err)
+    except Exception:
+        msg = str(e)
+    if e.status_code == 401:
+        msg += " (check OPENROUTER_API_KEY)"
+    elif e.status_code == 402:
+        msg += " (add credits at openrouter.ai/settings/credits)"
+    elif e.status_code == 404 and "endpoint" in msg.lower():
+        msg += " (this model has no provider that accepts both images and tools; pick another model)"
+    return msg
+
+
 def make_backend(spec: str, api_key: str | None = None) -> Backend:
     """spec: 'anthropic' | 'anthropic:<model>' | 'openrouter:<model>'"""
     provider, _, model = spec.partition(":")
     if provider == "anthropic":
         return AnthropicBackend(model or "claude-opus-5-5", api_key=api_key)
     if provider == "openrouter":
+        model = model or os.environ.get("OPENROUTER_MODEL", "")
         if not model:
-            raise ValueError("Give an OpenRouter model, e.g. openrouter:google/gemini-2.5-pro")
+            raise ValueError("Give an OpenRouter model, e.g. openrouter:google/gemini-2.5-pro, or set OPENROUTER_MODEL in .env")
         return OpenRouterBackend(model, api_key=api_key)
     raise ValueError(f"Unknown backend '{spec}'")
