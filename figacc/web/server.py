@@ -191,6 +191,98 @@ def model_element(mid: str, eid: int):
 # ----------------------------------------------------------------------------- regulation documents
 
 
+SOURCES = PRESETS / "sources"  # code books kept in the repository
+
+
+@app.get("/api/sources")
+def sources():
+    """Regulation PDFs in regulations/sources, ready to process without an upload."""
+    return [{"name": p.name, "mb": round(p.stat().st_size / 1e6, 1), "processed": (DATA / "docs" / _source_id(p.name, "pymupdf") / "index.json").exists()} for p in sorted(SOURCES.glob("*.pdf"))]
+
+
+def _source_id(name: str, engine: str, preset: str = "") -> str:
+    return "src-" + "".join(c if c.isalnum() else "-" for c in Path(name).stem.lower()) + f"-{engine}{'-' + preset if preset else ''}"
+
+
+def _start_doc_job(did: str, pdf: Path, name: str, engine: str, preset: str) -> dict:
+    d = DATA / "docs" / did
+    job = DOC_JOBS[did] = {"stage": "queued", "done": 0, "total": 0, "figures": 0, "t0": time.time(), "finished": False, "error": None, "result": None}
+
+    def summary(res):
+        return {"id": did, "name": name, "pages": len(res["pages"]), "sections": len(res["sections"]), "figures": res["figures"], "seconds": round(time.time() - job["t0"], 1), "engine": res.get("engine"), "warning": res.get("warning")}
+
+    idx = d / "index.json"
+    if did.startswith("src-") and idx.exists() and idx.stat().st_mtime > pdf.stat().st_mtime:  # cached
+        res = DOCS[did] = json.loads(idx.read_text(encoding="utf-8"))
+        job.update(stage="done", finished=True, result=summary(res))
+        return job
+
+    def work():
+        def report(stage, done, total, nfig):
+            if stage == "layout":
+                job["layout"] = True
+            job.update(stage=stage, done=done, total=total, figures=nfig)
+
+        try:
+            res = extract_figures(pdf, d / "figures", progress=report, engine=engine, layout_preset=preset or None)
+            res["name"] = name
+            DOCS[did] = res
+            idx.write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+            job["result"] = summary(res)
+        except Exception as e:  # shown on the page
+            job["error"] = f"Could not process the PDF: {e}"
+        finally:
+            job["finished"] = True
+
+    threading.Thread(target=work, daemon=True).start()
+    return job
+
+
+@app.post("/api/docs/source/{name}")
+def process_source(name: str, engine: str = "pymupdf", preset: str = ""):
+    pdf = SOURCES / Path(name).name
+    if not pdf.exists() or pdf.suffix.lower() != ".pdf":
+        raise HTTPException(404, "No such PDF in regulations/sources.")
+    did = _source_id(pdf.name, engine, preset)
+    (DATA / "docs" / did).mkdir(parents=True, exist_ok=True)
+    _start_doc_job(did, pdf, pdf.name, engine, preset)
+    return {"id": did, "job": True}
+
+
+@app.get("/api/docs/{did}/sections")
+def doc_sections(did: str):
+    d = _doc(did)
+    counts: dict[str, int] = {}
+    for f in d["figures"]:
+        for link in f.get("links", []):
+            counts[link["clause"]] = counts.get(link["clause"], 0) + 1
+    return [{"id": s["id"], "title": s["title"], "page": s["page"], "figures": counts.get(s["id"], 0)} for s in d["sections"]]
+
+
+@app.get("/api/docs/{did}/page/{pno}")
+def doc_page(did: str, pno: int, hl: str = ""):
+    """A page as PNG with the detected figure boxes drawn on it (the highlighted one in blue)."""
+    import pymupdf
+
+    d = _doc(did)
+    src = DATA / "docs" / Path(did).name / "source.pdf"
+    if not src.exists() and did.startswith("src-"):
+        src = next((p for p in SOURCES.glob("*.pdf") if did.startswith(_source_id(p.name, ""))), src)
+    if not src.exists():
+        raise HTTPException(404, "Source PDF not found.")
+    doc = pymupdf.open(src)
+    if not 1 <= pno <= len(doc):
+        raise HTTPException(404, "No such page.")
+    page = doc[pno - 1]
+    for f in d["figures"]:
+        if f["page"] == pno:
+            on = f["id"] == hl
+            page.draw_rect(pymupdf.Rect(f["bbox"]), color=(0.11, 0.3, 0.85) if on else (0.85, 0.55, 0.1), width=2.5 if on else 1)
+    from fastapi.responses import Response
+
+    return Response(page.get_pixmap(matrix=pymupdf.Matrix(1.6, 1.6)).tobytes("png"), media_type="image/png")
+
+
 @app.post("/api/docs")
 async def upload_doc(file: UploadFile = File(...), engine: str = Form("pymupdf"), preset: str = Form("")):
     if not file.filename.lower().endswith(".pdf"):
@@ -201,26 +293,7 @@ async def upload_doc(file: UploadFile = File(...), engine: str = Form("pymupdf")
     pdf = d / "source.pdf"
     with open(pdf, "wb") as fh:
         shutil.copyfileobj(file.file, fh)
-    job = DOC_JOBS[did] = {"stage": "queued", "done": 0, "total": 0, "figures": 0, "t0": time.time(), "finished": False, "error": None, "result": None}
-
-    def work():
-        def report(stage, done, total, nfig):
-            if stage == "layout":
-                job["layout"] = True
-            job.update(stage=stage, done=done, total=total, figures=nfig)
-
-        try:
-            res = extract_figures(pdf, d / "figures", progress=report, engine=engine, layout_preset=preset or None)
-            res["name"] = file.filename
-            DOCS[did] = res
-            (d / "index.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-            job["result"] = {"id": did, "name": file.filename, "pages": len(res["pages"]), "sections": len(res["sections"]), "figures": res["figures"], "seconds": round(time.time() - job["t0"], 1), "engine": res.get("engine"), "warning": res.get("warning")}
-        except Exception as e:  # shown on the page
-            job["error"] = f"Could not process the PDF: {e}"
-        finally:
-            job["finished"] = True
-
-    threading.Thread(target=work, daemon=True).start()
+    _start_doc_job(did, pdf, file.filename, engine, preset)
     return {"id": did, "job": True}
 
 

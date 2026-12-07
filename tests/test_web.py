@@ -146,3 +146,23 @@ def test_edited_graph_replay(client):
 def test_tool_ports(client):
     t = {x["name"]: x for x in client.get("/api/tools").json()}
     assert t["check_values"]["accepts"] == {"input": ["values"]} and t["construct_clear_space"]["out_kind"] == "regions"
+
+
+def test_bundled_source_documents(client):
+    import time
+
+    names = [s["name"] for s in client.get("/api/sources").json()]
+    if "bca-coa2025.pdf" not in names:
+        pytest.skip("source PDF not in the repository")
+    j = client.post("/api/docs/source/bca-coa2025.pdf").json()
+    for _ in range(600):
+        p = client.get(f"/api/docs/{j['id']}/progress").json()
+        if p["finished"]:
+            break
+        time.sleep(0.2)
+    assert p["error"] is None and len(p["result"]["figures"]) > 80
+    secs = client.get(f"/api/docs/{j['id']}/sections").json()
+    assert any(s["figures"] for s in secs)
+    fig = p["result"]["figures"][0]
+    r = client.get(f"/api/docs/{j['id']}/page/{fig['page']}?hl={fig['id']}")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png"
