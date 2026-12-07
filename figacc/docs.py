@@ -282,6 +282,8 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
             region = _clip_to_caption(rect | crect, crect, captions)
             region = (region + (-6, -6, 6, 6)) & page.rect
             region = _cut_notes(region, notes, crect)
+            if region.is_empty or region.width < 8 or region.height < 8:
+                continue
             fid = f"p{pno}_f{len(figures) + 1}"
             page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=region).save(out_dir / f"{fid}.png")
             figures.append(Figure(fid, pno, caption, [round(v, 1) for v in region], f"{fid}.png", _fig_number(caption)))
@@ -353,6 +355,8 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
             region = (region + (-6, -6, 6, 6)) & page.rect
             region = _clip_to_caption(region, own, captions)
             region = _cut_notes(region, notes, own)
+            if region.is_empty or region.width < 8 or region.height < 8:
+                continue  # clipped away to nothing
             fid = f"p{pno}_f{len(figures) + 1}"
             fname = f"{fid}.png"
             page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=region).save(out_dir / fname)
