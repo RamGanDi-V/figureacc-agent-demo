@@ -242,3 +242,24 @@ def test_viewer_assets_and_fragments_cache(client):
     # loading the same sample again keeps the IFC untouched, so the cache stays valid
     client.post("/api/models/sample/ada_pilot.ifc")
     assert client.get(f"/api/models/{mid}/frag").status_code == 200
+
+
+def test_adcc_tagging(client):
+    """Sentence step + one ADCC code per rule; checkable follows the code; per-document counts."""
+    from figacc import atomic
+
+    meta = client.get("/api/atomic/meta").json()
+    assert "CG-D-D" in meta["rule_codes"] and "N-S-P" in meta["rule_codes"] and "N-A" in meta["sentence_tags"]
+    assert "N-C-S" not in meta["rule_codes"]  # headings never become rules
+    d = atomic.check({"rules": [{"id": "r1", "obligation_quote": "a", "adcc": "CG-D-D"}, {"id": "r2", "obligation_quote": "b", "adcc": {"code": "N-S-P", "reason": "test"}},
+                                 {"id": "r3", "obligation_quote": "c", "exceptions": [{"id": "e1", "quote": "a", "adcc": "N-S-D"}]}]}, "a b c", [])
+    assert [r["checkable"] for r in d["rules"][:2]] == [True, False] and d["rules"][2]["exceptions"][0]["checkable"] is False
+    assert d["summary"]["checkable"] == 1 and d["summary"]["not_checkable"] == 1 and d["summary"]["untagged"] == 1
+    assert client.post("/api/atomic/split", json={"text": "302.2 Carpet. Pile height shall be max. EXCEPTIONS: 1. In alterations, x."}).json() == \
+        ["302.2 Carpet.", "Pile height shall be max.", "EXCEPTIONS: 1. In alterations, x."]
+    s = client.get("/api/atomic/summary", params={"doc": "ADA-Standards.pdf"}).json()
+    ids = {c["clause_id"] for c in s["clause_list"]}
+    assert {"302.2", "302.3", "404.2.3"} <= ids and s["checkable"] + s["not_checkable"] + s["untagged"] == s["rules"]
+    for c in ("302.2", "302.3", "404.2.3"):  # seeded drafts: every quote verbatim, every rule coded
+        x = atomic.load("ADA-Standards.pdf", c)
+        assert all(not r["quotes_missing"] and r["adcc"]["known"] for r in x["rules"]) and all(t["found"] for t in x["sentences"])

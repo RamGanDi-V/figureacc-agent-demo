@@ -1,0 +1,344 @@
+{
+  "format": "figureacc.atomicrules/v3",
+  "doc": "ADA-Standards.pdf",
+  "clause_id": "302.2",
+  "clause_title": "Carpet",
+  "clause_text": "302.2 Carpet.  Carpet or carpet tile shall be securely attached and shall have a firm cushion, pad, or\nbacking or no cushion or pad.  Carpet or carpet tile shall have a level loop, textured loop, level cut pile, or\nlevel cut/uncut pile texture.  Pile height shall be ½ inch (13 mm) maximum.  Exposed edges of carpet\nshall be fastened to floor surfaces and shall have trim on the entire length of the exposed edge.  Carpet\nedge trim shall comply with 303.\nAdvisory 302.2 Carpet.  Carpets and permanently affixed mats can significantly increase\nthe amount of force (roll resistance) needed to propel a wheelchair over a surface. The\nfirmer the carpeting and backing, the lower the roll resistance.  A pile thickness up to ½ inch\n(13 mm) (measured to the backing, cushion, or pad) is allowed, although a lower pile\nprovides easier wheelchair maneuvering.  If a backing, cushion or pad is used, it must be\nfirm.  Preferably, carpet pad should not be used because the soft padding increases roll\nresistance.\n\nCHAPTER 3: BUILDING BLOCKS",
+  "figures_available": [
+    "p103_f5"
+  ],
+  "status": "draft",
+  "made_by": {
+    "backend": "hand",
+    "model": "Claude (session draft from ada-ground-truth.xlsx, for review)"
+  },
+  "sentences": [
+    {
+      "quote": "302.2 Carpet.",
+      "tag": "N-C-S",
+      "rules": [],
+      "note": "Heading.",
+      "found": true
+    },
+    {
+      "quote": "Carpet or carpet tile shall be securely attached and shall have a firm cushion, pad, or backing or no cushion or pad.",
+      "tag": "N-A",
+      "rules": [
+        "r1",
+        "r2"
+      ],
+      "note": "Two AND-joined duties: split.",
+      "found": true
+    },
+    {
+      "quote": "Carpet or carpet tile shall have a level loop, textured loop, level cut pile, or level cut/uncut pile texture.",
+      "tag": "rule",
+      "rules": [
+        "r3"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "Pile height shall be ½ inch (13 mm) maximum.",
+      "tag": "rule",
+      "rules": [
+        "r4"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "Exposed edges of carpet shall be fastened to floor surfaces and shall have trim on the entire length of the exposed edge.",
+      "tag": "N-A",
+      "rules": [
+        "r5",
+        "r6"
+      ],
+      "note": "Two AND-joined duties: split.",
+      "found": true
+    },
+    {
+      "quote": "Carpet edge trim shall comply with 303.",
+      "tag": "N-C-R",
+      "rules": [
+        "r7"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "Advisory 302.2 Carpet.",
+      "tag": "N-C-S",
+      "rules": [],
+      "note": "Advisory heading (informational, not binding: ADA 104.3).",
+      "found": true
+    },
+    {
+      "quote": "A pile thickness up to ½ inch (13 mm) (measured to the backing, cushion, or pad) is allowed, although a lower pile provides easier wheelchair maneuvering.",
+      "tag": "N-C-N",
+      "rules": [
+        "r4"
+      ],
+      "note": "Advisory: gives the measuring datum of r4, not binding.",
+      "found": true
+    },
+    {
+      "quote": "CHAPTER 3: BUILDING BLOCKS",
+      "tag": "N-C-S",
+      "rules": [],
+      "note": "Running page header picked up by text extraction.",
+      "found": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "title": "Carpet securely attached",
+      "obligation_quote": "Carpet or carpet tile shall be securely attached",
+      "target": "carpet / carpet tile",
+      "property": "attachment",
+      "comparison": {
+        "operator": "exists",
+        "threshold": null,
+        "unit": ""
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [],
+      "adcc": {
+        "code": "N-S-P",
+        "reason": "Attachment is a construction state, confirmed by inspection, not in the model.",
+        "known": true
+      },
+      "notes": "",
+      "checkable": false,
+      "quotes_missing": []
+    },
+    {
+      "id": "r2",
+      "title": "Firm cushion, pad or backing, or none",
+      "obligation_quote": "shall have a firm cushion, pad, or backing or no cushion or pad",
+      "target": "carpet underlayer",
+      "property": "firmness",
+      "comparison": {
+        "operator": "exists",
+        "threshold": null,
+        "unit": ""
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [],
+      "adcc": {
+        "code": "N-S-P",
+        "reason": "Firmness is decided by a test; the model can at most show whether a pad layer exists.",
+        "known": true
+      },
+      "notes": "'or no cushion or pad' is an alternative way to comply: kept inside this rule as a condition.",
+      "checkable": false,
+      "quotes_missing": []
+    },
+    {
+      "id": "r3",
+      "title": "Pile texture",
+      "obligation_quote": "Carpet or carpet tile shall have a level loop, textured loop, level cut pile, or level cut/uncut pile texture.",
+      "target": "carpet / carpet tile",
+      "property": "pile texture",
+      "comparison": {
+        "operator": "==",
+        "threshold": null,
+        "unit": ""
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [],
+      "adcc": {
+        "code": "CD-A-T",
+        "reason": "A stored text attribute (texture) must be one of four values.",
+        "known": true
+      },
+      "notes": "Target list 'carpet or carpet tile' stays one rule.",
+      "checkable": true,
+      "quotes_missing": []
+    },
+    {
+      "id": "r4",
+      "title": "Pile height",
+      "obligation_quote": "Pile height shall be ½ inch (13 mm) maximum.",
+      "target": "carpet / carpet tile",
+      "property": "pile height",
+      "comparison": {
+        "operator": "<=",
+        "threshold": 13,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [
+        {
+          "figure": "p103_f5",
+          "panel": "section",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Dimension line from the top of the pile to the top of the backing: the datum is only in the figure and the Advisory.",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CD-A-N",
+        "reason": "Pile height read from the layer thickness attribute (CG-D-D if the layers are modelled as geometry).",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    },
+    {
+      "id": "r5",
+      "title": "Exposed edges fastened",
+      "obligation_quote": "Exposed edges of carpet shall be fastened to floor surfaces",
+      "target": "exposed carpet edges",
+      "property": "fastening",
+      "comparison": {
+        "operator": "exists",
+        "threshold": null,
+        "unit": ""
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [],
+      "adcc": {
+        "code": "N-S-P",
+        "reason": "Fastening is a construction state.",
+        "known": true
+      },
+      "notes": "",
+      "checkable": false,
+      "quotes_missing": []
+    },
+    {
+      "id": "r6",
+      "title": "Trim on the entire exposed edge",
+      "obligation_quote": "shall have trim on the entire length of the exposed edge.",
+      "target": "exposed carpet edges",
+      "property": "trim coverage",
+      "comparison": {
+        "operator": ">=",
+        "threshold": null,
+        "unit": ""
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [],
+      "adcc": {
+        "code": "CT-P-E",
+        "reason": "Trim must be physically joined along the whole exposed edge (candidate: needs trim modelled as its own object).",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    },
+    {
+      "id": "r7",
+      "title": "Trim complies with 303",
+      "obligation_quote": "Carpet edge trim shall comply with 303.",
+      "target": "carpet edge trim",
+      "property": "",
+      "comparison": {
+        "operator": "none",
+        "threshold": null,
+        "unit": ""
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [],
+      "adcc": {
+        "code": "N-C-R",
+        "reason": "Content is in 303 (changes in level); becomes CG-D-D / CG-D-I once 303 is inlined.",
+        "known": true
+      },
+      "notes": "",
+      "checkable": false,
+      "quotes_missing": []
+    }
+  ],
+  "non_rules": [],
+  "summary": {
+    "rules": 7,
+    "checkable": 3,
+    "not_checkable": 4,
+    "untagged": 0,
+    "by_family": {
+      "N-S": 3,
+      "CD": 2,
+      "CT": 1,
+      "N-C": 1
+    },
+    "by_code": {
+      "CD-A-N": 1,
+      "CD-A-T": 1,
+      "CT-P-E": 1,
+      "N-C-R": 1,
+      "N-S-P": 3
+    },
+    "sentences": 9,
+    "sentences_dropped": 3
+  }
+}

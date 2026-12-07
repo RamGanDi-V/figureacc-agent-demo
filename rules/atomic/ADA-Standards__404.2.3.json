@@ -1,5 +1,5 @@
 {
-  "format": "figureacc.atomicrules/v2",
+  "format": "figureacc.atomicrules/v3",
   "doc": "ADA-Standards.pdf",
   "clause_id": "404.2.3",
   "clause_title": "Clear Width",
@@ -70,7 +70,11 @@
         }
       ],
       "checkable": true,
-      "adcc": "",
+      "adcc": {
+        "code": "CG-D-D",
+        "reason": "Distance between the door face (open 90 degrees) and the stop, computed from geometry.",
+        "known": true
+      },
       "notes": "",
       "quotes_missing": []
     },
@@ -131,7 +135,11 @@
         }
       ],
       "checkable": true,
-      "adcc": "",
+      "adcc": {
+        "code": "CG-D-D",
+        "reason": "Same distance; the applicability condition (depth > 610 mm) is also a computed distance.",
+        "known": true
+      },
       "notes": "Separate rule, not a conditional threshold of r1: own applicability, own threshold, scored on its own. Shares r1's measurement slot.",
       "quotes_missing": []
     },
@@ -157,7 +165,11 @@
       "exceptions": [],
       "figures": [],
       "checkable": true,
-      "adcc": "",
+      "adcc": {
+        "code": "CT-O-E",
+        "reason": "The clear-opening region must not be intersected by any element below 865 mm.",
+        "known": true
+      },
       "notes": "",
       "quotes_missing": []
     },
@@ -187,13 +199,17 @@
           "quote": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
           "effect": "Door closers and door stops whose underside is at 1980 mm or higher are exempt from the projection limit.",
           "checkable": true,
-          "adcc": "",
+          "adcc": "CG-D-D",
           "note": ""
         }
       ],
       "figures": [],
       "checkable": true,
-      "adcc": "",
+      "adcc": {
+        "code": "CT-O-E",
+        "reason": "Intersection of elements with the clear-opening region between 865 and 2030 mm, depth at most 100 mm.",
+        "known": true
+      },
       "notes": "",
       "quotes_missing": []
     }
@@ -203,5 +219,95 @@
       "quote": "Clear openings of doorways with swinging doors shall be measured between the face of the door and the stop, with the door open 90 degrees.",
       "why": "Measurement convention, no duty of its own (ADCC N-C-N alone); it is the measurement slot of r1 and r2."
     }
-  ]
+  ],
+  "sentences": [
+    {
+      "quote": "404.2.3 Clear Width.",
+      "tag": "N-C-S",
+      "rules": [],
+      "note": "Heading.",
+      "found": true
+    },
+    {
+      "quote": "Door openings shall provide a clear width of 32 inches (815 mm) minimum.",
+      "tag": "rule",
+      "rules": [
+        "r1"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "Clear openings of doorways with swinging doors shall be measured between the face of the door and the stop, with the door open 90 degrees.",
+      "tag": "N-C-N",
+      "rules": [
+        "r1",
+        "r2"
+      ],
+      "note": "How to measure: the measurement slot of r1 and r2.",
+      "found": true
+    },
+    {
+      "quote": "Openings more than 24 inches (610 mm) deep shall provide a clear opening of 36 inches (915 mm) minimum.",
+      "tag": "rule",
+      "rules": [
+        "r2"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "There shall be no projections into the required clear opening width lower than 34 inches (865 mm) above the finish floor or ground.",
+      "tag": "rule",
+      "rules": [
+        "r3"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "Projections into the clear opening width between 34 inches (865 mm) and 80 inches (2030 mm) above the finish floor or ground shall not exceed 4 inches (100 mm).",
+      "tag": "rule",
+      "rules": [
+        "r4"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "In alterations, a projection of 5/8 inch (16 mm) maximum into the required clear width shall be permitted for the latch side stop.",
+      "tag": "exception",
+      "rules": [
+        "r1",
+        "r2"
+      ],
+      "note": "e1, not checkable (N-S-D: alteration status is not in the model).",
+      "found": true
+    },
+    {
+      "quote": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
+      "tag": "exception",
+      "rules": [
+        "r4"
+      ],
+      "note": "e2, checkable.",
+      "found": true
+    }
+  ],
+  "summary": {
+    "rules": 4,
+    "checkable": 4,
+    "not_checkable": 0,
+    "untagged": 0,
+    "by_family": {
+      "CG": 2,
+      "CT": 2
+    },
+    "by_code": {
+      "CG-D-D": 2,
+      "CT-O-E": 2
+    },
+    "sentences": 8,
+    "sentences_dropped": 1
+  }
 }

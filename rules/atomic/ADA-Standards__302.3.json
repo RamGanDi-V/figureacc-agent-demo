@@ -1,0 +1,156 @@
+{
+  "format": "figureacc.atomicrules/v3",
+  "doc": "ADA-Standards.pdf",
+  "clause_id": "302.3",
+  "clause_title": "Openings",
+  "clause_text": "302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\n303 Changes in Level",
+  "figures_available": [
+    "p104_f6"
+  ],
+  "status": "draft",
+  "made_by": {
+    "backend": "hand",
+    "model": "Claude (session draft from ada-ground-truth.xlsx, for review)"
+  },
+  "sentences": [
+    {
+      "quote": "302.3 Openings.",
+      "tag": "N-C-S",
+      "rules": [],
+      "note": "Heading.",
+      "found": true
+    },
+    {
+      "quote": "Openings in floor or ground surfaces shall not allow passage of a sphere more than ½ inch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.",
+      "tag": "rule",
+      "rules": [
+        "r1"
+      ],
+      "note": "The 'except as allowed in ...' part is exception e1 (N-C-R).",
+      "found": true
+    },
+    {
+      "quote": "Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.",
+      "tag": "rule",
+      "rules": [
+        "r2"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "303 Changes in Level",
+      "tag": "N-C-S",
+      "rules": [],
+      "note": "Next section heading picked up by text extraction.",
+      "found": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "title": "Opening size",
+      "obligation_quote": "Openings in floor or ground surfaces shall not allow passage of a sphere more than ½ inch (13 mm) diameter",
+      "target": "openings in floor or ground surfaces",
+      "property": "clear width of the opening",
+      "comparison": {
+        "operator": "<=",
+        "threshold": 13,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [
+        {
+          "id": "e1",
+          "quote": "except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10",
+          "effect": "Elevator, platform lift and rail gaps follow their own clauses.",
+          "checkable": false,
+          "adcc": "N-C-R"
+        }
+      ],
+      "figures": [
+        {
+          "figure": "p104_f6",
+          "panel": "plan",
+          "slot": "comparison",
+          "role": "F2",
+          "note": "Turns the 3D sphere test into a 13 mm maximum slot width; text alone reads as a shape test (CG-D-S).",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CG-D-D",
+        "reason": "With the figure the sphere test becomes the short side of the slot: a distance.",
+        "text_only": "CG-D-S",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    },
+    {
+      "id": "r2",
+      "title": "Orientation of elongated openings",
+      "obligation_quote": "Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.",
+      "target": "elongated openings",
+      "property": "angle between long axis and direction of travel",
+      "comparison": {
+        "operator": "==",
+        "threshold": 90,
+        "unit": "deg"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "",
+        "applies_to": ""
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [
+        {
+          "figure": "p104_f6",
+          "panel": "plan",
+          "slot": "target",
+          "role": "F3",
+          "note": "Arrow shows the dominant direction of travel against the slots.",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CG-R-V",
+        "reason": "Long axis of the opening perpendicular to the travel direction (derived from the route or space axis).",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    }
+  ],
+  "non_rules": [],
+  "summary": {
+    "rules": 2,
+    "checkable": 2,
+    "not_checkable": 0,
+    "untagged": 0,
+    "by_family": {
+      "CG": 2
+    },
+    "by_code": {
+      "CG-D-D": 1,
+      "CG-R-V": 1
+    },
+    "sentences": 4,
+    "sentences_dropped": 2
+  }
+}

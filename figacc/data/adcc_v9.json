@@ -1,0 +1,421 @@
+{
+ "source": "ADCC Taxonomy v9 (Ghang Lee's group), sheet ADCCTaxonomy_v9",
+ "nodes": [
+  {
+   "code": "N",
+   "label": "Not BIM-Checkable",
+   "level": 1,
+   "definition": "The provision cannot be automatically verified against a BIM model as written. Failure falls on one of three property axes: Completeness, Self-sufficiency, or Atomicity.",
+   "example": "",
+   "ada_example": ""
+  },
+  {
+   "code": "N-C",
+   "label": "Completeness",
+   "level": 2,
+   "definition": "The sentence is not a complete, self-standing enforceable rule. Corresponds to the former Non-Regulatory (NN) branch.",
+   "example": "The sentence is not a self-standing enforceable rule — a heading, a purpose or scope statement, or a clause whose substance sits in a cross-referenced provision.",
+   "ada_example": ""
+  },
+  {
+   "code": "N-C-S",
+   "label": "Sentential Completeness",
+   "level": 3,
+   "definition": "Not a grammatically whole sentence: chapter/section headings, titles, table-of-contents lines, captions, or truncated/garbled fragments. There is no subject+predicate rule to check.",
+   "example": "\"Chapter V — Structures and Materials of Buildings\" — a heading with no subject and predicate; there is no obligation to check.",
+   "ada_example": "\"CHAPTER 3: BUILDING BLOCKS\"; \"302 Floor or Ground Surfaces\" — chapter and section titles with no enforceable predicate."
+  },
+  {
+   "code": "N-C-N",
+   "label": "Normative Completeness",
+   "level": 3,
+   "definition": "A readable sentence but with no enforceable deontic action, target, or threshold: purpose/scope statements, definitions/terminology, revision notes, administrative/procedural provisions, and penalty/enforcement clauses.",
+   "example": "\"The purpose of this Act is to promote public welfare and the safety of buildings.\" — a readable sentence with no deontic action, target, or threshold to verify.",
+   "ada_example": "\"301.1 Scope. The provisions of Chapter 3 shall apply where required by Chapter 2 or where referenced by a requirement in this document.\" (ADA 301.1 — a scope statement with no measurable requirement)"
+  },
+  {
+   "code": "N-C-R",
+   "label": "Referential Completeness",
+   "level": 3,
+   "definition": "The substantive content resides outside the sentence in a cross-referenced clause, table, figure, or external standard/guide (delegation or citation). Resolvable by INLINING the referenced content, after which the enriched provision is re-evaluated against all axes. Sub-tag: internal (same document, freely inlinable/redistributable) vs external (separate standard; inlinable but may be copyrighted and may resolve into a Self-sufficiency obstacle).",
+   "example": "\"The building-to-land ratio shall conform to the standards prescribed elsewhere.\" — the threshold is not in the sentence; inline the referenced clause, table, figure, or standard, then re-evaluate all axes.",
+   "ada_example": "\"Floor or ground surfaces of a turning space shall comply with 302.\" (ADA 304.2); \"Carpet edge trim shall comply with 303.\" (ADA 302.2) — the substance lives in the referenced section and must be inlined before evaluation."
+  },
+  {
+   "code": "N-S",
+   "label": "Self-Sufficiency",
+   "level": 2,
+   "definition": "A genuine regulatory requirement that cannot be verified from the model alone because it needs an external human, process, or data input. Corresponds to the former Regulatory-Not-Checkable (NR) branch. Recorded as one property with a sub-tag.",
+   "example": "A genuine requirement whose verification needs an input from outside the model — a human judgment, a physical process, or external data.",
+   "ada_example": ""
+  },
+  {
+   "code": "N-S-H",
+   "label": "Human-Dependent",
+   "level": 3,
+   "definition": "Compliance relies on human judgment: subjective or unquantified criteria (\"adequate\", \"suitable\", \"harmonious\", \"to the maximum extent feasible\") with no measurable threshold a machine can decide.",
+   "example": "\"Lighting shall be adequate for the tasks performed in the space.\" — \"adequate\" carries no measurable threshold a machine can decide.",
+   "ada_example": "\"In alterations, where compliance with applicable requirements is technically infeasible, the alteration shall comply with the requirements to the maximum extent feasible.\" (ADA 202.3 Exception 2 — \"technically infeasible\" and \"maximum extent feasible\" are human determinations with no measurable threshold)"
+  },
+  {
+   "code": "N-S-P",
+   "label": "Process-Dependent",
+   "level": 3,
+   "definition": "Compliance depends on an external process not representable in a static model: physical testing, inspection, certification, performance simulation, or field measurement (fire test, energy calculation, measured dB / lux / air-change rate).",
+   "example": "\"Walls shall achieve a 2-hour fire-resistance rating as demonstrated by test.\" — compliance is established by a test, inspection, certification, or simulation, not by the model.",
+   "ada_example": "\"Floor and ground surfaces shall be stable, firm, and slip resistant and shall comply with 302.\" (ADA 302.1 — stability, firmness, and slip resistance are established by physical testing or field measurement; the Standards prescribe no coefficient of friction)"
+  },
+  {
+   "code": "N-S-D",
+   "label": "Data-Dependent",
+   "level": 3,
+   "definition": "Application depends on external data not held in the model: construction/permit dates, cost, zoning/use-district, site or flood conditions, legal or historical records.",
+   "example": "\"This provision applies only to buildings permitted before 1 January 2020.\" — application turns on dates, cost, zoning, or legal records not held in the model.",
+   "ada_example": "\"... an alteration that affects or could affect the usability of or access to an area containing a primary function shall be made so as to ensure that, to the maximum extent feasible, the path of travel to the altered area ... are readily accessible ..., unless such alterations are disproportionate to the overall alterations in terms of cost and scope as determined under criteria established by the Attorney General.\" (ADA 202.4 — application depends on external cost data)"
+  },
+  {
+   "code": "N-A",
+   "label": "Atomicity",
+   "level": 2,
+   "definition": "The provision bundles two or more independent obligations joined by AND, so it is not a single checkable unit. Each obligation must be separated into an atomic rule before checking. (In v7 this was handled implicitly by the Classification-by-Regulatory-Intent principle; v8 makes it an explicit axis.)",
+   "example": "\"Corridors shall be at least 1.5 meters wide and shall be finished with non-combustible materials.\" — two independent obligations joined by AND (a CG-D-D width check and a CD-A-T material check); split into atomic rules before checking.",
+   "ada_example": "\"Carpet or carpet tile shall be securely attached and shall have a firm cushion, pad, or backing or no cushion or pad.\" (ADA 302.2 — an attachment obligation and a backing obligation joined by AND; each must be separated into an atomic rule)"
+  },
+  {
+   "code": "C",
+   "label": "BIM-Checkable",
+   "level": 1,
+   "definition": "Regulatory requirements that can be verified against a BIM model through data queries, geometric computation, or topological analysis.",
+   "example": "",
+   "ada_example": ""
+  },
+  {
+   "code": "CD",
+   "label": "Data Rule",
+   "level": 2,
+   "definition": "Rules verifiable by interrogating explicitly stored entity attributes, values, and data relationships within the model. No geometric computation or cross-entity spatial analysis required.",
+   "example": "A building's stored attribute (name, type, value) must satisfy a prescribed condition.",
+   "ada_example": ""
+  },
+  {
+   "code": "CD-E",
+   "label": "Existential Rule",
+   "level": 3,
+   "definition": "Evaluates whether a specified space, object, or attribute is present in the model.",
+   "example": "A required entity must exist in the model.",
+   "ada_example": ""
+  },
+  {
+   "code": "CD-E-S",
+   "label": "Space Existence",
+   "level": 4,
+   "definition": "A required spatial entity (room, zone, area) must be present in the model.",
+   "example": "\"Every hospital shall have a pharmacy.\" — The model must contain a space named or typed as 'Pharmacy'.",
+   "ada_example": "\"At least one accessible route shall be provided within the site.\" (ADA 206.2) — A required accessible route space must exist."
+  },
+  {
+   "code": "CD-E-O",
+   "label": "Object Existence",
+   "level": 4,
+   "definition": "A required object instance must be present in the model.",
+   "example": "\"Every residential building shall have a stairway.\" — The model must contain at least one stair object. \"Buildings shall be separated by fire compartments.\" — Fire-resistant walls, floors, and doors must exist at compartment boundaries.",
+   "ada_example": "\"Drinking fountains shall be provided.\" (ADA 211.1) — A drinking fountain object must be present."
+  },
+  {
+   "code": "CD-A",
+   "label": "Attribute Rule",
+   "level": 3,
+   "definition": "Evaluates whether a stored attribute value satisfies a prescribed condition. No runtime geometric computation required.",
+   "example": "A stored attribute value must meet a prescribed condition.",
+   "ada_example": ""
+  },
+  {
+   "code": "CD-A-T",
+   "label": "Textual Attribute Constraint",
+   "level": 4,
+   "definition": "A pre-stored text attribute of a single element (e.g., material type, fire-rating label, occupancy classification) must match a prescribed string or pattern. The value is read directly from the element's properties — no computation or derivation is required.",
+   "example": "\"A building used for assembly shall be classified as Assembly occupancy.\" — The OccupancyType attribute must equal 'Assembly'.",
+   "ada_example": ""
+  },
+  {
+   "code": "CD-A-N",
+   "label": "Numeric Attribute Constraint",
+   "level": 4,
+   "definition": "A pre-stored numeric attribute of a single element (e.g., nominal door width, rated fire-resistance duration, pipe diameter) is compared against a prescribed bound or range. The value is read directly from the element's properties — no geometric computation or spatial derivation is required. If the numeric value must be derived at check-time from geometry, spatial relationships, or aggregation, use the appropriate CG code (e.g., CG-D-D for derived distances, CG-D-A for derived areas, CG-D-I for derived angles).",
+   "example": "\"A high-rise building is any building taller than 75 meters.\" — The stored Height value must be compared against 75 m.",
+   "ada_example": "\"The clear width of walking surfaces shall be 36 inches minimum.\" (ADA 403.5.1)"
+  },
+  {
+   "code": "CD-A-L",
+   "label": "Logical Attribute Constraint",
+   "level": 4,
+   "definition": "A pre-stored boolean (true/false) attribute of a single element (e.g., fire_rated, accessible, smoke_controlled) is checked for a required state. The value is read directly from the element's properties — no computation or derivation is required.",
+   "example": "\"All doors on the evacuation route shall be self-closing.\" — The 'IsSelfClosing' boolean must be TRUE.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG",
+   "label": "Geometric Rule",
+   "level": 2,
+   "definition": "Rules verifiable by computing spatial properties from model geometry at check-time.",
+   "example": "A computed geometric property must satisfy a prescribed threshold.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-D",
+   "label": "Derived Geometry",
+   "level": 3,
+   "definition": "Evaluates whether a value or geometric result derived through runtime computation or aggregation satisfies a prescribed condition.",
+   "example": "A computed or simulated value must meet a prescribed condition.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-D-D",
+   "label": "Derived Distance",
+   "level": 4,
+   "definition": "The geometric distance between two or more entities is measured and compared against a prescribed threshold (e.g., headroom, spacing, clearance, setback). Includes adjacency rules, and offset or staggering requirements where a numeric displacement is prescribed. When a regulation specifies a maximum travel distance with a numeric threshold, classify as CG-D-D; when it requires path existence without a distance threshold, classify as CT-F-S.",
+   "example": "\"A minimum clearance of 3 feet between the bed and any wall.\" — A straight-line gap is measured. \"The nurse station shall be adjacent to the patient corridor.\" — Adjacency is a binary distance threshold (proximate or not).",
+   "ada_example": "\"Clear floor space at wheelchair spaces shall be 36 inches wide minimum and 48 inches deep minimum.\" (ADA 802.1)"
+  },
+  {
+   "code": "CG-D-I",
+   "label": "Derived Angle",
+   "level": 4,
+   "definition": "An angular or gradient value derived at check-time from entity geometry — slope, pitch, inclination, tilt, or bearing — compared against a prescribed bound or range. Distinguished from CG-R-H / CG-R-V, which test exact parallel or perpendicular relationships as boolean constraints rather than measuring an angle. Distinguished from CG-D-R: use CG-D-I when the quantity expresses an inclination of geometry (even when written as a rise:run ratio such as 1:12); use CG-D-R for non-angular ratios between two magnitudes (area, count, height fractions).",
+   "example": "\"The running slope of a ramp run shall not be steeper than 1:12.\" — The inclination is derived from the rise and run of the ramp geometry. \"The pitch of a stair shall not exceed 35 degrees.\" — The angle between the stair's nosing line and the horizontal plane is measured and compared against a bound.",
+   "ada_example": "\"Ramp runs shall have a running slope not steeper than 1:12.\" (ADA 405.2); \"Cross slope of ramp runs shall not be steeper than 1:48.\" (ADA 405.3)"
+  },
+  {
+   "code": "CG-D-A",
+   "label": "Derived Area",
+   "level": 4,
+   "definition": "An area derived at check-time from the geometry of one or more entities (e.g., gross floor area, clearance area), as opposed to a pre-stored area attribute.",
+   "example": "\"The building-to-land ratio shall not exceed 60%.\" — The total floor area is derived by summing across storeys. \"Seclusion rooms shall have a minimum clear floor area of 60 sq ft.\" — The clear area is derived from room geometry minus obstructions.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-D-V",
+   "label": "Derived Volume",
+   "level": 4,
+   "definition": "A volume derived at check-time from enclosing geometry (e.g., net room volume), as opposed to a pre-stored volume attribute.",
+   "example": "\"The mechanical room shall have a minimum net volume of 200 cubic meters.\" — The volume is derived from the room's geometric boundaries.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-D-R",
+   "label": "Ratio",
+   "level": 4,
+   "definition": "A composite ratio of two or more derived or stored values (e.g., building-to-land ratio, window-to-floor area ratio).",
+   "example": "\"The building-to-land ratio shall not exceed 60%.\" — Total floor area ÷ site area. \"The average height from floor to ground level shall be at least 1/2 of the storey height.\" — Height ratio defines basement classification.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-D-C",
+   "label": "Count",
+   "level": 4,
+   "definition": "Entity enumeration with filtering criteria to count instances satisfying a condition (e.g., number of exits per floor).",
+   "example": "\"There shall be at least one seclusion room for each 24 beds.\" — Count seclusion rooms relative to bed count. \"Each building shall have at least two exits.\" — Count exits.",
+   "ada_example": "\"Where more than one drinking fountain is provided, 50 percent shall comply with 602.1 through 602.6.\" (ADA 211.2)"
+  },
+  {
+   "code": "CG-D-L",
+   "label": "Line-of-Sight",
+   "level": 4,
+   "definition": "Evaluates whether a direct, unobstructed line of sight must (or must not) exist between observer and target. Required visibility and required concealment are the same check with opposite expected outcomes.",
+   "example": "\"The nurse station shall have a direct line of sight to the entrance of every patient room.\" — An unobstructed sightline must exist.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-D-S",
+   "label": "Shape",
+   "level": 4,
+   "definition": "Evaluates whether the geometry of a space or element conforms to a prescribed form — most often whether a prescribed figure of stated dimensions (a circle, square, rectangle, or T-shape) can be inscribed within the entity's boundary. The check is on form and fit rather than on a single measured quantity: an entity can satisfy the corresponding area and width requirements yet fail the shape test, as an L-shaped room of ample floor area may still not accommodate a 60-inch turning circle. Distinguished from CG-D-A and CG-D-D, which compare one derived magnitude against a threshold.",
+   "example": "\"A circle of 1500 mm diameter shall fit within the space.\" — A prescribed figure must be inscribable in the entity. \"A clear floor space of 760 mm by 1220 mm shall be provided.\" — A prescribed rectangle must fit within the available space.",
+   "ada_example": "\"304.3.1 Circular Space. The turning space shall be a space of 60 inches (1525 mm) diameter minimum. The space shall be permitted to include knee and toe clearance complying with 306.\"; \"304.3.2 T-Shaped Space. The turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum.\" (ADA 304.3.1, 304.3.2)"
+  },
+  {
+   "code": "CG-R",
+   "label": "Geometric Relationship",
+   "level": 3,
+   "definition": "Evaluates whether a prescribed spatial constraint holds between two or more entities — angular, directional, positional, or dimensional consistency. Unlike Derived Geometry (which derives a numeric value and compares it against a prescribed threshold), Geometric Relationship checks a relation among entities for which no single absolute value is prescribed.",
+   "example": "Two or more elements must satisfy a prescribed relational constraint (e.g., collinear, coplanar, parallel, perpendicular, uniform).",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-R-L",
+   "label": "Collinear",
+   "level": 4,
+   "definition": "Two or more entities must lie on the same line or axis. Required alignment and required non-alignment (offset, staggered, misaligned) are the same check with opposite expected outcomes.",
+   "example": "\"The entrance door and the exit door shall be aligned on the same line.\" — Two doors must be co-linear. \"Openings in successive storeys shall not align.\" — Two elements must not share an axis.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-R-P",
+   "label": "Coplanar",
+   "level": 4,
+   "definition": "Two or more entities must lie in the same plane — flush, level with, or continuous across one another — optionally within a stated tolerance. Distinguished from CG-R-H / CG-R-V, which fix an entity's orientation against an absolute horizontal or vertical reference; coplanarity is a relation between entities and fixes no absolute orientation. Where a regulation instead bounds the permitted offset with a numeric threshold (a change in level, a step height), classify as CG-D-D.",
+   "example": "\"Adjacent floor surfaces shall be flush.\" — Two surfaces must lie in a single plane. \"The fire compartment wall shall be aligned in the same plane as the wall of the storey above.\" — Two elements on different levels must share a plane.",
+   "ada_example": "\"Where changes in level are permitted in floor or ground surfaces, they shall comply with 303.\"; \"Changes in level of 1/4 inch (6.4 mm) high maximum shall be permitted to be vertical.\" (ADA 303.1, 303.2) — adjacent walking surfaces must be coplanar apart from a bounded deviation."
+  },
+  {
+   "code": "CG-R-C",
+   "label": "Concentric",
+   "level": 4,
+   "definition": "Two or more circular or curved entities must share the same center point.",
+   "example": "\"The inner and outer guardrails of the spiral stair shall be concentric.\" — Two curved elements must share a center.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-R-H",
+   "label": "Parallel/Horizontal",
+   "level": 4,
+   "definition": "Two or more entities must maintain the same orientation or direction. Or an entity must be horizontal to the reference surface or object.",
+   "example": "\"The corridor walls shall be parallel.\" — Two wall elements must have the same orientation.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-R-V",
+   "label": "Perpendicular/Vertical",
+   "level": 4,
+   "definition": "Two entities must form a 90-degree angle. Or an entity must be vertical to the reference surface or object.",
+   "example": "\"The access ramp shall be perpendicular to the building entrance.\" — Two elements must be at right angles.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-R-T",
+   "label": "Tangent",
+   "level": 4,
+   "definition": "An entity must touch a curve or surface at exactly one point, without crossing it.",
+   "example": "\"The curved ramp shall be tangent to the straight corridor.\" — Two elements must meet smoothly at a single point.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-R-S",
+   "label": "Symmetric",
+   "level": 4,
+   "definition": "Two or more entities must be symmetrically positioned about a specified line or axis.",
+   "example": "\"The emergency exits shall be symmetrically placed about the building's central axis.\" — Elements must mirror each other across an axis.",
+   "ada_example": ""
+  },
+  {
+   "code": "CG-R-U",
+   "label": "Uniform",
+   "level": 4,
+   "definition": "Repeated or series entities must hold consistent dimensions, spacing, or proportions relative to one another, within a prescribed tolerance. The constraint is relational rather than absolute: no single prescribed value is given, and compliance depends on the spread across the set. Where the regulation instead states an absolute bound on each member, classify by the quantity measured (e.g., CG-D-D for spacing, CG-D-I for pitch).",
+   "example": "\"All stair risers within a single flight shall be uniform in height within a 5 mm tolerance.\" — Repeated measurements must be consistent.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT",
+   "label": "Topological Rule",
+   "level": 2,
+   "definition": "Rules verifiable by analyzing containment, connectivity, and graph relationships between model entities.",
+   "example": "A containment or connectivity relationship must hold between building entities.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT-I",
+   "label": "Inclusion",
+   "level": 3,
+   "definition": "Evaluates whether a required containment relationship must (or must not) exist between entities.",
+   "example": "An entity must be contained within (or excluded from) another entity.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT-I-E",
+   "label": "Element-in-Space",
+   "level": 4,
+   "definition": "A space must contain (or must not contain) a specific building element within its enclosed volume. Distinguished from CT-I-B: use CT-I-E when the element is inside the space; use CT-I-B when the requirement targets elements on the space's bounding surfaces.",
+   "example": "\"Every patient room shall contain a handwashing station.\" — A fixture must be inside the room's 3D volume. \"A fire extinguisher shall be provided in each corridor.\" — The extinguisher is an object within the corridor's enclosed space.",
+   "ada_example": "\"Toilet rooms shall contain a lavatory.\" (ADA 213.3.4)"
+  },
+  {
+   "code": "CT-I-S",
+   "label": "Space-in-Space",
+   "level": 4,
+   "definition": "A space or zone must contain (or must not contain) a required sub-space.",
+   "example": "\"The intensive care unit shall include a family waiting area.\" — A sub-space must be inside a parent zone.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT-I-C",
+   "label": "Element-in-Element",
+   "level": 4,
+   "definition": "An element must contain (or must not contain) a required sub-component.",
+   "example": "\"Each shower stall shall be equipped with a grab bar.\" — A sub-component must be inside a parent element.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT-I-B",
+   "label": "Space-Boundary Element",
+   "level": 4,
+   "definition": "An element forming or penetrating a space's bounding surfaces (walls, floors, ceilings, doors, windows) must satisfy a prescribed requirement — property constraint, existence, or orientation. Distinguished from CT-I-E: CT-I-B targets boundary elements, not interior elements.",
+   "example": "(Property) \"All walls enclosing a radiology room shall be lead-insulated.\" — Bounding walls must have a required material property. \"Fire compartment boundaries shall consist of 2-hour fire-rated walls and floors.\" — All boundary elements must satisfy a fire-resistance rating. (Existence) \"Each patient room shall have a window.\" — A window must exist on the room's bounding surface. \"Each dwelling unit shall have an entrance door.\" — A door must penetrate the space's boundary. (Constraint) \"A kitchen shall avoid a west-facing window.\" — A window on the space's surface must not have a specific orientation. \"Doors to airborne infection isolation rooms shall swing in the direction of negative airflow.\" — A bounding door must satisfy a directional constraint.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT-O",
+   "label": "Overlap",
+   "level": 3,
+   "definition": "Evaluates whether the spatial extents of two or more entities must (or must not) intersect. Unlike Inclusion (CT-I), which requires full containment of one entity within another, Overlap concerns partial intersection of extents — typically required clearances, buffers, or reserved zones that may share space with some elements but must remain clear of others.",
+   "example": "The spatial extents of two entities must (or must not) intersect.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT-O-S",
+   "label": "Space-Intersecting-Space",
+   "level": 4,
+   "definition": "The extent of one space, zone, or required clearance must (or must not) intersect that of another space or zone. Permitted overlap and prohibited overlap are the same check with opposite expected outcomes. Distinguished from CT-I-S, which asks whether one space is fully contained in another; here the two extents only partially intersect.",
+   "example": "\"An accessible route may overlap a play-area use zone provided the surface is fall-attenuating.\" — Two spatial zones are permitted to intersect subject to a condition. \"The required clearance at a water closet shall not overlap the door's required clearance.\" — Two reserved zones must not intersect.",
+   "ada_example": "\"The play areas requirements in this document reference the ASTM F 1487 standard when defining accessible routes that overlap use zones requiring fall attenuating surfaces.\" (ADA 2010 Standards, play areas — §240 / §1008)"
+  },
+  {
+   "code": "CT-O-E",
+   "label": "Space-Intersecting-Element",
+   "level": 4,
+   "definition": "A required clearance, buffer, or reserved zone must (or must not) be intersected by the physical extent of a building element. Permitted overlap and prohibited overlap are the same check with opposite expected outcomes. Distinguished from CT-I-E, which asks whether an element is fully contained in a space; here the element only partially intrudes into a reserved zone.",
+   "example": "\"Objects shall not protrude more than 4 inches into the circulation path.\" — A physical element must not intrude beyond a limit into a reserved circulation volume. \"The required clearance at a water closet may overlap the grab bars.\" — A reserved zone is permitted to intersect specified elements.",
+   "ada_example": "\"Objects with leading edges more than 27 inches (685 mm) and not more than 80 inches (2030 mm) above the finish floor shall protrude 4 inches (100 mm) maximum horizontally into the circulation path.\" (ADA 307.2, applied via 204.1); \"The required clearance around the water closet shall be permitted to overlap the water closet, associated grab bars, sanitary napkin disposal units, coat hooks, shelves, and accessible routes, and the water closet cannot overlap the required clearance for the door inside the room.\" (ADA 604.3)"
+  },
+  {
+   "code": "CT-F",
+   "label": "Flow Connectivity",
+   "level": 3,
+   "definition": "Evaluates whether something must (or must not) travel between entities across a network — people or vehicles over the spatial circulation graph, or a medium (air, water, power, signal) over an MEP distribution network. Concerns routes through a network, not the direct physical joining of elements (see CT-P).",
+   "example": "A traversable or transmitting path must (or must not) exist between entities across a circulation or distribution network.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT-F-S",
+   "label": "Spatial Flow Connectivity",
+   "level": 4,
+   "definition": "A traversable path must (or must not) exist between spaces on the building's circulation network. Includes path existence, separation of routes, access restriction, and directional egress constraints. (Two adjacent rooms may not be directly connected, but can be accessed through other spaces.)",
+   "example": "\"Every occupied room shall have a connected path to at least two exits, and staff circulation shall not overlap with public circulation.\" — A traversable route on the building's spatial network must exist or be separated by role.",
+   "ada_example": "\"Accessible routes shall connect accessible building entrances with all accessible spaces and elements.\" (ADA 206.2.4)"
+  },
+  {
+   "code": "CT-F-M",
+   "label": "MEP Flow Connectivity",
+   "level": 4,
+   "definition": "A system flow path via MEP networks must (or must not) exist between components. Includes flow continuity, system isolation, and directional flow constraints.",
+   "example": "\"The emergency generator shall be electrically connected to the life-safety panel, and the smoke exhaust duct shall be isolated from the general HVAC system.\" — A flow path on the MEP network must exist or be isolated.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT-P",
+   "label": "Physical Connectivity",
+   "level": 3,
+   "definition": "Evaluates whether building elements must (or must not) be physically joined — attached, supported, or structurally continuous. Independent of whether any traversable route exists between the spaces they bound (see CT-F).",
+   "example": "Two or more elements must (or must not) be physically joined or continuous.",
+   "ada_example": ""
+  },
+  {
+   "code": "CT-P-E",
+   "label": "Element Connectivity",
+   "level": 4,
+   "definition": "A physical connection or attachment must (or must not) exist between building elements, optionally in a specified direction.",
+   "example": "\"The stair shall be connected to the upper storey.\" — A physical connection must exist. \"A continuous load path shall exist from the roof through columns to the foundation.\" — Structural members must be topologically connected in sequence.",
+   "ada_example": ""
+  }
+ ]
+}

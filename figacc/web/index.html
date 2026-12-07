@@ -76,7 +76,18 @@ dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--
 .atom .row{gap:6px}.atom input[type=text],.atom select,.atom textarea{font-size:12px;padding:4px 6px}.atom textarea{min-height:44px;font-family:inherit}.atom label{margin:6px 0 2px}
 .atom .ft{display:grid;grid-template-columns:auto 54px 1fr;gap:4px 6px;align-items:center;margin-top:4px}.atom .ft img{width:54px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px}
 .atom .ft .fx{display:grid;grid-template-columns:110px 1fr;gap:4px}.atom .ft .fx input[data-fk=note]{grid-column:1/-1}.atom .ft.off .fx,.atom .ft.off img{opacity:.35}
-mark.q{border-radius:3px;padding:0 1px;color:inherit}.badge.st-draft{background:#d98a1f}.badge.st-confirmed{background:var(--pass)}.badge.st-none{background:var(--na)}
+mark.q{border-radius:3px;padding:0 1px;color:inherit}.badge.st-draft{background:#d98a1f}
+.adcc{display:inline-block;font:600 11px/1.6 ui-monospace,Menlo,monospace;padding:0 7px;border-radius:6px;border:1px solid;cursor:help;white-space:nowrap}
+.adcc.c{color:#0f6b3a;background:#e3f5ea;border-color:#9fd8b6}.adcc.n{color:#6b6b70;background:#efefec;border-color:#d4d4d0}.adcc.u{color:#b45309;background:#fff4e0;border-color:#f2c27a}
+[data-theme=dark] .adcc.c{color:#8fe0b0;background:#173a27;border-color:#2c6b47}[data-theme=dark] .adcc.n{color:#b0b0b8;background:#2a2a2e;border-color:#444}
+.fam{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;margin:0 3px 3px 0;background:var(--soft2);border:1px solid var(--line)}
+.fam b{font-weight:600}.fam.CD{border-color:#93c5fd}.fam.CG{border-color:#fcd34d}.fam.CT{border-color:#c4b5fd}.fam.NS,.fam.NC{border-color:#d4d4d0;color:var(--mute)}
+.ncbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0;background:var(--line)}.ncbar i{display:block}
+.steps{display:flex;gap:6px;align-items:center;margin:10px 0 4px;font-size:12px;color:var(--mute)}.steps b{color:var(--ink)}.steps span.n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11px}
+table.sents{width:100%;border-collapse:collapse;font-size:12px}table.sents td{border-top:1px solid var(--line);padding:4px;vertical-align:top}table.sents select{font-size:11px;padding:2px}
+table.sents tr.drop td.q{color:var(--mute);text-decoration:line-through;text-decoration-color:#bbb}
+.atom>summary{list-style:none;cursor:pointer}.atom>summary::-webkit-details-marker{display:none}.atom .ahead{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.atom .why{font-size:12px;color:var(--mute);margin:3px 0 0}
+.grp{font-size:12px;font-weight:600;margin:12px 0 2px;display:flex;gap:6px;align-items:center}.badge.st-confirmed{background:var(--pass)}.badge.st-none{background:var(--na)}
 #clauseBox figure{margin:8px 0}#clauseBox img{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}#clauseBox figure.off img{opacity:.35}
 #mtree{overflow:auto;border-right:1px solid var(--line);background:var(--card);padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
 #mtree .tree{flex:1;overflow:auto;font-size:13px;min-height:0}#mtree details{margin-left:10px}#mtree summary{cursor:pointer;padding:1px 0;white-space:nowrap}
@@ -111,9 +122,10 @@ mark.q{border-radius:3px;padding:0 1px;color:inherit}.badge.st-draft{background:
   
   <div class="row" style="margin-top:8px"><span class="hint">or add a single figure image</span><button class="btn" id="imgBtn">Add image</button><input type="file" id="imgFile" accept="image/*" hidden></div>
  
+ <div id="docAdcc"></div>
  <h3 class="dh">Clauses <span class="hint" id="secCount"></span></h3>
  <input type="text" id="secQ" placeholder="Filter: number or words, e.g. 404.2 or door">
- <label style="margin:4px 0"><input type="checkbox" id="secFig"> only clauses with figures</label>
+ <label style="margin:4px 0"><input type="checkbox" id="secFig"> only clauses with figures</label><label style="margin:0 0 4px"><input type="checkbox" id="secTag"> only clauses split into atomic rules</label>
  <div id="secList" class="hint">Process a document first.</div>
 </aside>
 <div id="dgal"><div class="row"><b class="grow">Figures</b><label style="margin:0"><input type="checkbox" id="showUnl"> also show unlabelled graphics</label></div>
@@ -342,12 +354,12 @@ async function setDoc(d){S.doc=d;
  const nl=d.figures.filter(f=>f.number).length,nk=d.figures.filter(f=>(f.links||[]).length).length;
  $('docInfo').innerHTML=`<span class="ok">${esc(d.name)}</span>: ${d.pages} pages, ${d.sections} clauses, ${nl} captioned figures (${nk} linked to clauses), ${d.figures.length-nl} unlabelled graphics; ${d.seconds<0.5?'from cache':d.seconds+' s'}, ${esc(d.engine||'')}.${d.warning?` <span class="err">${esc(d.warning)}</span>`:''}`;
  $('docMini').innerHTML=`<span class="ok">${esc(d.name)}</span>, ${nl} figures. <a class="el" data-go="docs">Browse clauses and figures</a>`;
- renderGallery();S.secs=await api(`/api/docs/${d.id}/sections`);renderSecs();status('Document ready. Pick a clause in the Documents tab, or type a number below and press Find.','ok');}
-function renderSecs(){const q=$('secQ').value.trim().toLowerCase(),onlyF=$('secFig').checked;const l=(S.secs||[]).filter(x=>(!onlyF||x.figures)&&(!q||x.id.toLowerCase().startsWith(q)||x.title.toLowerCase().includes(q)));
+ renderGallery();S.secs=await api(`/api/docs/${d.id}/sections`);await loadDocAdcc();renderSecs();status('Document ready. Pick a clause in the Documents tab, or type a number below and press Find.','ok');}
+function renderSecs(){const q=$('secQ').value.trim().toLowerCase(),onlyF=$('secFig').checked;const onlyT=$('secTag').checked;const l=(S.secs||[]).filter(x=>(!onlyF||x.figures)&&(!onlyT||S.adccDoc?.[x.id])&&(!q||x.id.toLowerCase().startsWith(q)||x.title.toLowerCase().includes(q)));
  $('secCount').textContent=S.secs?`${l.length} of ${S.secs.length}`:'';$('secList').classList.remove('hint');
- $('secList').innerHTML=l.slice(0,400).map(x=>`<div class="sec ${S.clause&&S.clause.id===x.id?'on':''}" data-c="${esc(x.id)}"><b>${esc(x.id)}</b><span>${esc(x.title)}</span>${x.figures?`<i>${x.figures} fig</i>`:''}</div>`).join('')+(l.length>400?`<p class="hint">${l.length-400} more; narrow the filter.</p>`:'');
+ $('secList').innerHTML=l.slice(0,400).map(x=>`<div class="sec ${S.clause&&S.clause.id===x.id?'on':''}" data-c="${esc(x.id)}"><b>${esc(x.id)}</b><span>${esc(x.title)}</span>${x.figures?`<i>${x.figures} fig</i>`:''}${S.adccDoc?.[x.id]?`<i title="atomic rules: BIM-checkable / not">${S.adccDoc[x.id].checkable}C·${S.adccDoc[x.id].not_checkable}N</i>`:''}</div>`).join('')+(l.length>400?`<p class="hint">${l.length-400} more; narrow the filter.</p>`:'');
  $('secList').querySelectorAll('.sec').forEach(el=>el.onclick=()=>openClause(el.dataset.c));}
-$('secQ').oninput=renderSecs;$('secFig').onchange=renderSecs;
+$('secQ').oninput=renderSecs;$('secFig').onchange=renderSecs;$('secTag').onchange=renderSecs;
 async function openClause(n){if(!S.doc)return;try{const r=await api(`/api/docs/${S.doc.id}/clause?number=${encodeURIComponent(n)}`);S.clause=r;
   S.clauseFigs=S.figs.filter(f=>f.source==='doc'&&f.doc===S.doc.id&&r.figures.includes(f.id));S.selected=[...S.clauseFigs];S.atoms=null;try{const a=await api(`/api/atomic/rule?doc=${encodeURIComponent(S.doc.name)}&clause=${encodeURIComponent(r.id)}`);S.atoms=a&&a.rules?{data:a,dirty:false}:null}catch{}renderGallery();renderChips();renderClause();renderSecs();
   document.querySelector('nav button[data-p="docs"]').click();}catch(e){$('clauseBox').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
@@ -370,28 +382,43 @@ function markText(){const box=document.querySelector('#clauseBox .ctext');if(!bo
  (S.atoms?.data.rules||[]).forEach((r,i)=>ruleQuotes(r).forEach(([k,q])=>{if(done.has(q))return;done.add(q);const re=quoteRe(esc(q));if(!re)return;
   const st=k==='obligation'?`background:${QCOL[i%QCOL.length]}`:`background:transparent;border-bottom:2px ${k.startsWith('exception')?'dotted':'dashed'} ${QCOL[i%QCOL.length].replace('#','#')};box-shadow:inset 0 -6px 0 ${QCOL[i%QCOL.length]}88`;
   h=h.replace(re,m=>`<mark class="q" data-qa="${i}" style="${st}" title="${esc(r.id)} · ${esc(k)}">${m}</mark>`)}));box.innerHTML=h}
-function renderAtoms(){const box=$('atomBox');if(!box)return;const A=S.atoms,st=A?(A.data.status||'draft'):'none',rules=A?(A.data.rules||[]):[];
+// ADCC v9 (Ghang Lee's group): sentence-level filter first, then one code per atomic rule.
+const adccNode=c=>(AT.adcc||[]).find(n=>n.code===c);
+const adccCls=c=>!c?'u':c.startsWith('C')?'c':'n';
+const famOf=c=>!c?'untagged':c.startsWith('C')?c.slice(0,2):c.slice(0,3);
+const FAMN={CD:'Data',CG:'Geometric',CT:'Topological','N-S':'Not self-sufficient','N-C':'Incomplete (reference)',untagged:'untagged'};
+function adccBadge(c,extra=''){const n=adccNode(c);return`<span class="adcc ${adccCls(c)}" title="${esc(n?`${n.code} ${n.label}: ${n.definition}${n.ada_example?`\n\nADA example: ${n.ada_example}`:''}`:'No ADCC code yet')}">${esc(c||'untagged')}</span>${n?` <span class="hint">${esc(n.label)}</span>`:''}${extra}`}
+function adccSelect(path,cur){const codes=AT.rule_codes||[];const grp=(name,f)=>`<optgroup label="${name}">${codes.filter(f).map(c=>`<option value="${c}" ${c===cur?'selected':''}>${c} ${esc(adccNode(c)?.label||'')}</option>`).join('')}</optgroup>`;
+ return`<select data-p="${path}" style="width:auto;max-width:100%"><option value="" ${cur?'':'selected'}>choose an ADCC code...</option>${grp('BIM-checkable: CD data',c=>c.startsWith('CD'))}${grp('BIM-checkable: CG geometric',c=>c.startsWith('CG'))}${grp('BIM-checkable: CT topological',c=>c.startsWith('CT'))}${grp('Not BIM-checkable',c=>c.startsWith('N'))}</select>`}
+function famChips(by){return Object.entries(by||{}).sort().map(([k,v])=>`<span class="fam ${k.replace('-','')}" title="${esc(FAMN[k]||k)}"><b>${esc(k)}</b> ${v}</span>`).join('')}
+function ncBar(c,n,u=0){const t=c+n+u||1;return`<div class="ncbar" title="${c} BIM-checkable, ${n} not${u?`, ${u} untagged`:''}"><i style="width:${c/t*100}%;background:var(--pass)"></i><i style="width:${n/t*100}%;background:#a8a8ae"></i><i style="width:${u/t*100}%;background:#f2c27a"></i></div>`}
+function ruleSummary(rules){const sm={rules:rules.length,checkable:0,not_checkable:0,untagged:0,by_family:{}};for(const r of rules){const c=r.adcc?.code||'';if(!c)sm.untagged++;else if(c.startsWith('C'))sm.checkable++;else sm.not_checkable++;const f=famOf(c);sm.by_family[f]=(sm.by_family[f]||0)+1}return sm}
+async function loadDocAdcc(){if(!S.doc)return;try{const d=await api(`/api/atomic/summary?doc=${encodeURIComponent(S.doc.name)}`);S.adccDoc=Object.fromEntries(d.clause_list.map(c=>[c.clause_id,c]));
+ $('docAdcc').innerHTML=d.clauses?`<h3 class="dh">BIM-checkability of this document</h3><div style="font-size:12px">${d.clauses} clause${d.clauses>1?'s':''} split (${d.confirmed} confirmed), <b>${d.rules}</b> atomic rules: <b style="color:var(--pass)">${d.checkable} BIM-checkable</b>, ${d.not_checkable} not${d.untagged?`, ${d.untagged} untagged`:''}</div>${ncBar(d.checkable,d.not_checkable,d.untagged)}<div>${famChips(d.by_family)}</div>
+  <details style="font-size:12px"><summary class="hint">by code</summary>${Object.entries(d.by_code).sort().map(([c,v])=>`<div>${adccBadge(c)} ${v}</div>`).join('')}</details>`:'';}catch{$('docAdcc').innerHTML=''}}
+function renderAtoms(){const box=$('atomBox');if(!box)return;const A=S.atoms,st=A?(A.data.status||'draft'):'none',rules=A?(A.data.rules||[]):[],sents=A?(A.data.sentences||[]):[];
  const inp=(path,v,ph='',w='')=>`<input type="text" data-p="${path}" value="${esc(v??'')}" placeholder="${esc(ph)}" ${w?`style="width:${w}"`:''}>`;
  const qta=(path,v,ph)=>`<textarea data-p="${path}" placeholder="${esc(ph)}">${esc(v||'')}</textarea>`;
  const miss=(r,k)=>(r.quotes_missing||[]).includes(k)?' <span class="err">not found verbatim</span>':'';
- box.innerHTML=`<h3 class="dh">Atomic rules <span class="badge st-${st}">${st}${A&&A.dirty?', unsaved':''}</span></h3>
- <p class="hint" style="margin:0 0 6px">One obligation = one rule. A sentence that only says how to measure, or only relaxes a rule, is a slot of the rule it governs, not a rule. Highlight = the obligation sentence; underline = measurement, applicability and exception sentences of the same rule. The agent gets the whole clause and is scored per rule.</p>
- <div class="row"><button class="btn" id="atDraft">Draft with LLM</button><button class="btn" id="atAdd">Add rule</button><button class="btn" id="atSave" ${A?'':'disabled'}>Save draft</button><button class="btn primary" id="atConfirm" ${A&&rules.length?'':'disabled'}>Confirm</button></div><div class="hint" id="atMsg" style="margin-top:4px"></div>
- ${rules.map((r,i)=>{const c=r.comparison||{},m=r.measurement||{},ap=r.applicability||{};return`<div class="atom" data-i="${i}">
-  <div class="row"><span style="width:10px;height:10px;border-radius:3px;background:${QCOL[i%QCOL.length]}"></span>${inp('id',r.id,'id','44px')}<input type="text" data-p="title" value="${esc(r.title||'')}" class="grow" placeholder="short title">
-   <label style="margin:0"><input type="checkbox" data-p="checkable" ${r.checkable?'checked':''}> checkable</label></div>
-  <div class="row" style="margin-top:2px"><span class="grow"></span><a class="el" data-run="${i}" title="Load the whole clause into the Demo tab with this rule as the task">Run in Demo &rarr;</a><a class="el" data-del="${i}" style="color:var(--fail)">delete</a></div>
+ const sm=ruleSummary(rules),idx=new Map(rules.map((r,i)=>[r,i]));
+ const cmp=c=>c?(c.operator==='none'?'none allowed':c.operator==='between'?`${c.threshold??'?'}–${c.threshold_max??'?'} ${c.unit||''}`:c.threshold!=null?`${c.operator} ${c.threshold} ${c.unit||''}`:c.operator==='exists'?'present':''):'';
+ const card=(r)=>{const i=idx.get(r),c=r.comparison||{},m=r.measurement||{},ap=r.applicability||{},a=r.adcc||{};
+  return`<details class="atom" data-i="${i}"><summary><div class="ahead"><span style="width:10px;height:10px;border-radius:3px;background:${QCOL[i%QCOL.length]};align-self:center"></span><b>${esc(r.id)}</b> ${adccBadge(a.code)}${a.text_only&&a.text_only!==a.code?` <span class="hint" title="code if the figure is ignored">(text only: ${esc(a.text_only)})</span>`:''}</div>
+   <div style="margin-top:2px"><b>${esc(r.title||'(untitled)')}</b> <span class="hint">${esc([r.target,r.property,cmp(c)].filter(Boolean).join(' · '))}</span>${(r.figures||[]).length?` <span class="hint">· ${r.figures.length} fig</span>`:''}${(r.exceptions||[]).length?` <span class="hint">· ${r.exceptions.length} exc</span>`:''}</div>
+   ${a.reason?`<p class="why">${esc(a.reason)}</p>`:''}</summary>
+  <div class="row" style="margin-top:6px"><div class="grow"><label>ADCC code</label>${adccSelect('adcc.code',a.code)}</div><div style="width:110px"><label title="Code if the figure is ignored">Text only</label>${inp('adcc.text_only',a.text_only,'same')}</div></div>
+  <label>Why this code (one line)</label>${inp('adcc.reason',a.reason)}
+  <div class="row" style="margin-top:6px">${inp('id',r.id,'id','44px')}<input type="text" data-p="title" value="${esc(r.title||'')}" class="grow" placeholder="short title"><a class="el" data-run="${i}" title="Load the whole clause into the Demo tab with this rule as the task">Run in Demo &rarr;</a><a class="el" data-del="${i}" style="color:var(--fail)">delete</a></div>
   <label>Obligation (verbatim)${miss(r,'obligation')}</label>${qta('obligation_quote',r.obligation_quote,'the sentence that states the duty')}
   <div class="row"><div class="grow"><label>Target</label>${inp('target',r.target)}</div><div class="grow"><label>Property</label>${inp('property',r.property)}</div></div>
   <div class="row"><div><label>Comparison</label><select data-p="comparison.operator" style="width:auto">${(AT.operators||[]).map(o=>`<option ${c.operator===o?'selected':''}>${o}</option>`).join('')}</select></div>
-   <div><label>Threshold</label>${inp('comparison.threshold',c.threshold,'','70px')}</div><div><label>max</label>${inp('comparison.threshold_max',c.threshold_max,'','60px')}</div><div><label>Unit</label>${inp('comparison.unit',c.unit,'mm','50px')}</div>
-   <div class="grow"><label>ADCC code</label>${inp('adcc',r.adcc,'e.g. C-G-...')}</div></div>
+   <div><label>Threshold</label>${inp('comparison.threshold',c.threshold,'','70px')}</div><div><label>max</label>${inp('comparison.threshold_max',c.threshold_max,'','60px')}</div><div><label>Unit</label>${inp('comparison.unit',c.unit,'mm','50px')}</div></div>
   <label>Measurement: sentence (verbatim, optional)${miss(r,'measurement')}</label>${qta('measurement.quote',m.quote,'how the property is measured, if the text says it')}
   <div class="row"><div class="grow"><label>Convention in one line</label>${inp('measurement.convention',m.convention)}</div><div style="width:150px"><label>Applies to</label>${inp('measurement.applies_to',m.applies_to,'e.g. swinging doors')}</div></div>
   <div class="row"><div class="grow"><label>Applicability: sentence${miss(r,'applicability')}</label>${inp('applicability.quote',ap.quote,'e.g. Openings more than 24 inches (610 mm) deep')}</div><div style="width:150px"><label>Condition</label>${inp('applicability.condition',ap.condition,'depth > 610 mm')}</div></div>
   <label>Exceptions <a class="el" data-addex="${i}">+ add</a></label>${(r.exceptions||[]).map((e,j)=>`<div class="ft" style="grid-template-columns:44px 1fr auto"><input type="text" data-p="exceptions.${j}.id" value="${esc(e.id)}"><div class="fx" style="grid-template-columns:1fr 1fr">
    <textarea data-p="exceptions.${j}.quote" style="grid-column:1/-1;min-height:34px" placeholder="verbatim">${esc(e.quote||'')}</textarea>${miss(r,'exception '+e.id)?'<span class="err" style="grid-column:1/-1">quote not found verbatim</span>':''}
-   <input type="text" data-p="exceptions.${j}.effect" value="${esc(e.effect||'')}" placeholder="effect on the rule" style="grid-column:1/-1"><input type="text" data-p="exceptions.${j}.adcc" value="${esc(e.adcc||'')}" placeholder="ADCC"><label style="margin:0"><input type="checkbox" data-p="exceptions.${j}.checkable" ${e.checkable?'checked':''}> checkable</label></div>
+   <input type="text" data-p="exceptions.${j}.effect" value="${esc(e.effect||'')}" placeholder="effect on the rule" style="grid-column:1/-1"><div style="grid-column:1/-1">${adccSelect(`exceptions.${j}.adcc`,e.adcc)}</div></div>
    <a class="el" data-delex="${i}.${j}" style="color:var(--fail)">✕</a></div>`).join('')||'<span class="hint">none</span>'}
   <label>Figures (each pairing: panel, which slot it informs, role) <a class="el" data-addfig="${i}">+ add pairing</a></label>
   ${(r.figures||[]).map((p,j)=>{const f=S.clauseFigs.find(x=>x.id===p.figure);return`<div class="ft"><a class="el" data-delfig="${i}.${j}" style="color:var(--fail)">✕</a>${f?`<img src="${figUrl(f)}" title="${esc(f.caption)}">`:`<span class="err">${esc(p.figure)}</span>`}
@@ -399,28 +426,46 @@ function renderAtoms(){const box=$('atomBox');if(!box)return;const A=S.atoms,st=
    <select data-p="figures.${j}.slot">${(AT.slots||[]).map(x=>`<option ${p.slot===x?'selected':''}>${x}</option>`).join('')}</select>
    <select data-p="figures.${j}.role" style="grid-column:1/-1">${Object.entries(AT.roles).map(([k,v])=>`<option value="${k}" ${p.role===k?'selected':''}>${k} ${esc(v)}</option>`).join('')}</select>
    <input type="text" data-p="figures.${j}.note" value="${esc(p.note||'')}" placeholder="what the figure adds" style="grid-column:1/-1"></div></div>`}).join('')||'<span class="hint">none</span>'}
-  <label>Notes</label>${inp('notes',r.notes)}</div>`}).join('')}
- ${A&&(A.data.non_rules||[]).length?`<h3 class="dh">Sentences that are not rules</h3>${A.data.non_rules.map(n=>`<p class="hint" style="margin:2px 0">"${esc(n.quote.slice(0,90))}…" ${esc(n.why)}</p>`).join('')}`:''}
- ${A&&A.data.made_by?`<p class="hint">Drafted by ${esc(A.data.made_by.model||A.data.made_by.backend)}${A.data.edited?', edited by hand':''}.</p>`:''}`;
+  <label>Notes</label>${inp('notes',r.notes)}</details>`};
+ const TAGS=AT.sentence_tags||{};const dropped=t=>t==='N-C-S'||t==='N-C-N';
+ const sentRows=sents.map((x,k)=>`<tr class="${dropped(x.tag)&&!(x.rules||[]).length?'drop':''}"><td style="width:92px"><select data-s="${k}.tag" title="${esc(TAGS[x.tag]||'')}">${Object.keys(TAGS).map(t=>`<option ${t===x.tag?'selected':''} title="${esc(TAGS[t])}">${t}</option>`).join('')}</select></td>
+  <td class="q">${esc(x.quote)}${x.found===false?' <span class="err">not found verbatim</span>':''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}</td>
+  <td style="width:86px"><input type="text" data-s="${k}.rules" value="${esc((x.rules||[]).join(', '))}" placeholder="${dropped(x.tag)?'no rule':'r1, r2'}" style="width:80px;font-size:11px;padding:2px 4px" title="${x.tag==='rule'||x.tag==='N-A'||x.tag==='N-C-R'?'rules it yields':'rules it serves as a slot'}"></td></tr>`).join('');
+ const C=rules.filter(r=>(r.adcc?.code||'').startsWith('C')),N=rules.filter(r=>(r.adcc?.code||'').startsWith('N')),U=rules.filter(r=>!r.adcc?.code);
+ box.innerHTML=`<h3 class="dh">Atomic rules and BIM-checkability <span class="badge st-${st}">${st}${A&&A.dirty?', unsaved':''}</span></h3>
+ ${rules.length?`<div style="font-size:12px"><b>${sm.rules}</b> atomic rules: <b style="color:var(--pass)">${sm.checkable} BIM-checkable</b>, ${sm.not_checkable} not${sm.untagged?`, <span style="color:#b45309">${sm.untagged} untagged</span>`:''}</div>${ncBar(sm.checkable,sm.not_checkable,sm.untagged)}<div>${famChips(sm.by_family)}</div>`:''}
+ <div class="row" style="margin-top:6px"><button class="btn" id="atDraft" title="One model call: tags the sentences, splits the rules, proposes an ADCC code with a reason">Draft with LLM</button><button class="btn" id="atSplit" title="Split the clause into sentences to tag by hand">Split sentences</button><button class="btn" id="atAdd">Add rule</button><button class="btn" id="atSave" ${A?'':'disabled'}>Save draft</button><button class="btn primary" id="atConfirm" ${A&&rules.length?'':'disabled'}>Confirm</button></div><div class="hint" id="atMsg" style="margin-top:4px"></div>
+ <div class="steps"><span class="n">1</span><b>Sentences</b> headings (N-C-S) and sentences with no duty (N-C-N) give no rule; N-A is split; hover a tag for its meaning.</div>
+ ${sents.length?`<table class="sents">${sentRows}</table>`:'<p class="hint" style="margin:2px 0">No sentence tags yet: Draft with LLM, or Split sentences and tag them by hand.</p>'}
+ <div class="steps"><span class="n">2</span><b>Atomic rules</b> one obligation each, with one ADCC code. Click a rule to edit its slots and figures.</div>
+ ${C.length?`<div class="grp"><span class="adcc c">C</span> BIM-checkable (${C.length})</div>${C.map(card).join('')}`:''}
+ ${N.length?`<div class="grp"><span class="adcc n">N</span> Not BIM-checkable (${N.length})</div>${N.map(card).join('')}`:''}
+ ${U.length?`<div class="grp"><span class="adcc u">?</span> No ADCC code yet (${U.length})</div>${U.map(card).join('')}`:''}
+ ${A&&(A.data.non_rules||[]).length?`<h3 class="dh">Other notes</h3>${A.data.non_rules.map(n=>`<p class="hint" style="margin:2px 0">"${esc(n.quote.slice(0,90))}…" ${esc(n.why)}</p>`).join('')}`:''}
+ ${A&&A.data.made_by?`<p class="hint">Drafted by ${esc(A.data.made_by.model||A.data.made_by.backend)}${A.data.edited?', edited by hand':''}. ADCC: Automated Design Compliance Checking taxonomy v9.</p>`:''}`;
  markText();bindAtoms();}
 function atomsChanged(msg){S.atoms.dirty=true;S.atoms.data.edited=true;if(S.atoms.data.status==='confirmed')S.atoms.data.status='draft';renderAtoms();if(msg)$('atMsg').textContent=msg}
 function setPath(o,path,v){const ks=path.split('.');let x=o;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(x[k]==null)x[k]=/^\d+$/.test(ks[i+1])?[]:{};x=x[k]}x[ks.at(-1)]=v}
 function bindAtoms(){const box=$('atomBox'),A=S.atoms;
+ $('atSplit').onclick=async()=>{if(A&&(A.data.sentences||[]).length&&!confirm('Replace the sentence tags?'))return;const l=await api('/api/atomic/split',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:S.clause.text})});
+  if(!S.atoms)S.atoms={data:{rules:[],status:'draft',made_by:{backend:'hand'}},dirty:true};S.atoms.data.sentences=l.map((q,k)=>({quote:q,tag:k===0&&/^\S+\s+[A-Z][^.]{0,60}\.$/.test(q)?'N-C-S':'rule',rules:[]}));atomsChanged('Sentences split: set a tag for each, then add the rules.')};
+ box.querySelectorAll('[data-s]').forEach(f=>f.onchange=()=>{const [k,key]=f.dataset.s.split('.');const x=A.data.sentences[+k];x[key]=key==='rules'?f.value.split(/[ ,]+/).filter(Boolean):f.value;atomsChanged()});
  $('atDraft').onclick=async()=>{if(A&&A.data.rules?.length&&!confirm('Replace the current atomic rules with a new draft?'))return;$('atMsg').textContent=`Drafting with ${backendSpec()}...`;
   try{const d=await api('/api/atomic/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc:S.doc.name,clause_id:S.clause.id,title:S.clause.title,text:S.clause.text,figures:S.clauseFigs.map(f=>({id:f.id,caption:f.caption,source:f.source,doc:f.doc,file:f.file})),backend:backendSpec(),api_key:$('apikey').value||null})});
-   S.atoms={data:d,dirty:true};renderAtoms();$('atMsg').textContent=`${d.rules.length} atomic rules drafted. Check every slot, then Confirm.`}catch(e){$('atMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+   S.atoms={data:d,dirty:true};renderAtoms();$('atMsg').textContent=`${d.rules.length} atomic rules drafted from ${(d.sentences||[]).length} sentences, each with a proposed ADCC code. Check the tags and codes, then Confirm.`}catch(e){$('atMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
  $('atAdd').onclick=()=>{if(!S.atoms)S.atoms={data:{rules:[],status:'draft',made_by:{backend:'hand'}},dirty:true};const n=S.atoms.data.rules.length+1;
-  S.atoms.data.rules.push({id:'r'+n,title:'',obligation_quote:'',target:'',property:'',comparison:{operator:'>=',unit:'mm'},measurement:{quote:'',convention:'',applies_to:''},applicability:{quote:'',condition:''},exceptions:[],figures:[],checkable:true,adcc:'',notes:''});atomsChanged()};
+  S.atoms.data.rules.push({id:'r'+n,title:'',obligation_quote:'',target:'',property:'',comparison:{operator:'>=',unit:'mm'},measurement:{quote:'',convention:'',applies_to:''},applicability:{quote:'',condition:''},exceptions:[],figures:[],adcc:{code:'',reason:''},notes:''});S.openRule=S.atoms.data.rules.length-1;atomsChanged()};
  const save=async status=>{const d={...S.atoms.data,status,clause_text:S.clause.text,clause_title:S.clause.title,figures_available:S.clauseFigs.map(f=>f.id)};
-  try{const r=await api('/api/atomic/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc:S.doc.name,clause_id:S.clause.id,data:d})});S.atoms={data:r,dirty:false};renderAtoms();$('atMsg').innerHTML=`<span class="ok">Saved to ${esc(r.file)}${status==='confirmed'?' as confirmed ground truth':''}.</span>`}catch(e){$('atMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+  try{const r=await api('/api/atomic/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc:S.doc.name,clause_id:S.clause.id,data:d})});S.atoms={data:r,dirty:false};renderAtoms();loadDocAdcc().then(renderSecs);$('atMsg').innerHTML=`<span class="ok">Saved to ${esc(r.file)}${status==='confirmed'?' as confirmed ground truth':''}.</span>`}catch(e){$('atMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
  if(!A)return;$('atSave').onclick=()=>save('draft');$('atConfirm').onclick=()=>save('confirmed');
  box.querySelectorAll('.atom').forEach(el=>{const r=A.data.rules[el.dataset.i];
   el.onmouseenter=()=>{el.classList.add('hov');document.querySelectorAll(`mark.q[data-qa="${el.dataset.i}"]`).forEach(m=>m.style.outline='2px solid var(--accent)')};
   el.onmouseleave=()=>{el.classList.remove('hov');document.querySelectorAll('mark.q').forEach(m=>m.style.outline='')};
   el.querySelectorAll('[data-p]').forEach(f=>f.onchange=()=>{const path=f.dataset.p;let v=f.type==='checkbox'?f.checked:f.value;
-   if(/threshold/.test(path))v=v===''?null:Number(v);setPath(r,path,v);r.quotes_missing=undefined;atomsChanged()});});
+   if(/threshold/.test(path))v=v===''?null:Number(v);setPath(r,path,v);if(path==='adcc.code')r.checkable=!!v&&v.startsWith('C');r.quotes_missing=undefined;S.openRule=el.dataset.i;atomsChanged()});});
+ if(S.openRule!=null){const o=box.querySelector(`.atom[data-i="${S.openRule}"]`);if(o)o.open=true;S.openRule=null}
  box.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{A.data.rules.splice(+x.dataset.del,1);atomsChanged()});
- box.querySelectorAll('[data-addex]').forEach(x=>x.onclick=()=>{const r=A.data.rules[+x.dataset.addex];(r.exceptions=r.exceptions||[]).push({id:'e'+(r.exceptions.length+1),quote:'',effect:'',checkable:false,adcc:''});atomsChanged()});
+ box.querySelectorAll('[data-addex]').forEach(x=>x.onclick=()=>{const r=A.data.rules[+x.dataset.addex];(r.exceptions=r.exceptions||[]).push({id:'e'+(r.exceptions.length+1),quote:'',effect:'',checkable:false,adcc:''});S.openRule=+x.dataset.addex;atomsChanged()});
  box.querySelectorAll('[data-delex]').forEach(x=>x.onclick=()=>{const [i,j]=x.dataset.delex.split('.').map(Number);A.data.rules[i].exceptions.splice(j,1);atomsChanged()});
  box.querySelectorAll('[data-addfig]').forEach(x=>x.onclick=()=>{const r=A.data.rules[+x.dataset.addfig];if(!S.clauseFigs.length)return;(r.figures=r.figures||[]).push({figure:S.clauseFigs[0].id,panel:'',slot:'measurement',role:'F4',note:''});atomsChanged()});
  box.querySelectorAll('[data-delfig]').forEach(x=>x.onclick=()=>{const [i,j]=x.dataset.delfig.split('.').map(Number);A.data.rules[i].figures.splice(j,1);atomsChanged()});

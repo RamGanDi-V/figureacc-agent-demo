@@ -584,7 +584,19 @@ class AtomicDraftRequest(BaseModel):
 
 @app.get("/api/atomic/meta")
 def atomic_meta():
-    return {"roles": atomic.ROLES, "slots": atomic.SLOTS, "operators": atomic.OPERATORS}
+    return {"roles": atomic.ROLES, "slots": atomic.SLOTS, "operators": atomic.OPERATORS,
+            "adcc": atomic.ADCC, "rule_codes": atomic.RULE_CODES, "sentence_tags": atomic.SENTENCE_TAGS}
+
+
+@app.get("/api/atomic/summary")
+def atomic_summary(doc: str):
+    """ADCC counts over all clauses of one document that have atomic rules."""
+    return atomic.doc_summary(doc)
+
+
+@app.post("/api/atomic/split")
+def atomic_split(body: dict):
+    return atomic.split_sentences(str(body.get("text", "")))
 
 
 @app.get("/api/atomic")

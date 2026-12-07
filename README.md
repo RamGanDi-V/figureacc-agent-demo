@@ -106,6 +106,20 @@ governs. Each rule has:
 - `figures`: pairings of a figure panel to a slot (usually `measurement`) with a role:
   F1 redundant, F2 test to geometry, F3 relation, F4 datum, F5 region, F0 not needed.
 
+**BIM-checkability (ADCC v9).** The panel works in two steps. (1) Every sentence of the clause gets a
+sentence-level tag: `N-C-S` heading and `N-C-N` no duty give no rule (a measuring sentence is N-C-N and
+becomes a slot), `N-A` bundles AND-joined duties and is split, `N-C-R` only points elsewhere, `exception`
+relaxes rules, `rule` gives one rule. (2) Each atomic rule carries one ADCC code with a one-line reason:
+a checkable leaf (CD data, CG geometric, CT topological) or a not-checkable reason (`N-S-H` human judgement,
+`N-S-P` external process or test, `N-S-D` external data, `N-C-R` content in another clause), and optionally
+the code it would get from the text alone (`text_only`, e.g. ADA 302.3: CG-D-S from the text, CG-D-D with
+the figure). `checkable` follows the code. Rules are grouped into BIM-checkable / not, codes show their
+ADCC definition on hover, and the clause and the whole document get counts by N/C and family
+(`GET /api/atomic/summary?doc=`). Conventions: AND-joined duties split; a target list joined by "or"
+(carpet or carpet tile) stays one rule; an "or" between ways of complying stays inside one rule as a
+condition. The taxonomy table is `figacc/data/adcc_v9.json` (from ADCC Taxonomy v9, Ghang Lee's group).
+Seeded drafts for review: ADA 302.2, 302.3 and 404.2.3.
+
 Sentences that are not rules are listed under `non_rules` with the reason. All quotes are checked
 against the clause text. "Draft with LLM" makes one model call (`figacc/atomic.py`); the draft is
 edited by hand and **Confirm** saves it to `rules/atomic/<doc>__<clause>.json` as ground truth.
