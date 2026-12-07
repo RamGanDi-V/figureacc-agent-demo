@@ -55,9 +55,10 @@ def _merge(rects: list[pymupdf.Rect], gap: float) -> list[pymupdf.Rect]:
     return rects
 
 
-def _frames(page) -> list[pymupdf.Rect]:
+def _frames(page, bars: bool = False) -> list[pymupdf.Rect]:
     """Large stroked rectangles: many code books (e.g. Singapore BCA) draw a box around each
-    figure and its caption. Boxes come as 're'/'qu' items or as four lines (one path or four)."""
+    figure and its caption. Boxes come as 're'/'qu' items or as four lines (one path or four).
+    bars=True also builds boxes from thin filled bars (note boxes such as ADA "Note to Reader")."""
     pw = page.rect.width
     big = lambda r: r.width >= 0.3 * pw and r.height >= 40  # noqa: E731
     out, hs, vs = [], [], []
@@ -66,6 +67,12 @@ def _frames(page) -> list[pymupdf.Rect]:
         for it in items:
             if it[0] == "re" and big(pymupdf.Rect(it[1])):
                 out.append(pymupdf.Rect(it[1]))
+            elif it[0] == "re" and bars:  # border drawn as thin filled bars
+                r = pymupdf.Rect(it[1])
+                if r.height < 5 and r.width >= 0.3 * pw:
+                    hs.append((r.x0, r.x1, (r.y0 + r.y1) / 2))
+                elif r.width < 5 and r.height >= 40:
+                    vs.append((r.y0, r.y1, (r.x0 + r.x1) / 2))
             elif it[0] == "qu" and big(it[1].rect):
                 out.append(pymupdf.Rect(it[1].rect))
             elif it[0] == "l":
@@ -75,7 +82,7 @@ def _frames(page) -> list[pymupdf.Rect]:
                 elif abs(a.x - b.x) < 1 and abs(a.y - b.y) >= 40:
                     vs.append((min(a.y, b.y), max(a.y, b.y), a.x))
     # boxes made of separate lines: two long horizontals joined by verticals at both ends
-    tol = 3
+    tol = 5
     for i, (x0, x1, ya) in enumerate(hs):
         for xb0, xb1, yb in hs[i + 1 :]:
             if abs(x0 - xb0) > tol or abs(x1 - xb1) > tol or abs(ya - yb) < 40:
@@ -126,6 +133,31 @@ def _continued(figures: list, doc) -> None:
         if nxt:
             first = min(nxt, key=lambda g: g.bbox[1])
             f.caption, f.number = f"{first.caption} (part on page {f.page})", first.number
+
+
+def _note_boxes(page) -> list[pymupdf.Rect]:
+    """Shaded or framed text boxes (ADA "Advisory ...", BCA "Advisory to clause ...") that a
+    figure's drawing cluster can touch: they are cut out of figure crops."""
+    pw, out = page.rect.width, []
+    cands = [pymupdf.Rect(it[1]) for d in page.get_drawings() for it in d.get("items", []) if it[0] == "re"] + _frames(page, bars=True)
+    for r in cands:
+        if r.width < 0.3 * pw or r.height < 15 or any(abs(r.y0 - o.y0) < 1 and abs(r.y1 - o.y1) < 1 for o in out):
+            continue
+        text = page.get_text(clip=r).strip()
+        if text and not any(CAPTION.match(line) for line in text.splitlines()) and _is_text_box(page, r):
+            out.append(r)
+    return out
+
+
+def _cut_notes(region: pymupdf.Rect, notes: list, own: pymupdf.Rect | None) -> pymupdf.Rect:
+    for n in notes:
+        if not region.intersects(n) or (own is not None and n.intersects(own)):
+            continue
+        if (n.y0 + n.y1) / 2 < (region.y0 + region.y1) / 2:
+            region.y0 = max(region.y0, n.y1 + 3)
+        else:
+            region.y1 = min(region.y1, n.y0 - 3)
+    return region
 
 
 def _captions(page) -> list[tuple]:
@@ -208,6 +240,7 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
         pages.append({"page": pno, "text": page.get_text()})
         parea = page.rect.width * page.rect.height
         captions = _captions(page)
+        notes = _note_boxes(page)
         graphics, learned = [], []
         if layout_pics is not None:
             # learned layout: pictures with a linked caption are figures as they are; the others go
@@ -248,6 +281,7 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
             captions = [c for c in captions if not any(c is m for m in mine)]
             region = _clip_to_caption(rect | crect, crect, captions)
             region = (region + (-6, -6, 6, 6)) & page.rect
+            region = _cut_notes(region, notes, crect)
             fid = f"p{pno}_f{len(figures) + 1}"
             page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=region).save(out_dir / f"{fid}.png")
             figures.append(Figure(fid, pno, caption, [round(v, 1) for v in region], f"{fid}.png", _fig_number(caption)))
@@ -318,6 +352,7 @@ def extract_figures(pdf_path: str | Path, out_dir: str | Path, zoom: float = 2.5
                     region.y1 = min(region.y1, own.y1)  # caption closes the figure: drop what follows it
             region = (region + (-6, -6, 6, 6)) & page.rect
             region = _clip_to_caption(region, own, captions)
+            region = _cut_notes(region, notes, own)
             fid = f"p{pno}_f{len(figures) + 1}"
             fname = f"{fid}.png"
             page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=region).save(out_dir / fname)

@@ -177,7 +177,8 @@ SRC = _P(__file__).resolve().parents[1] / "regulations" / "sources"
 
 @pytest.mark.parametrize("name,expected", [("bca-coa2025.pdf", 81), ("ADA-Standards.pdf", 134)])
 def test_real_code_books(tmp_path, name, expected):
-    """Every figure caption in the two code books gets a crop, and no crop runs into another caption."""
+    """Every figure caption in the two code books gets a crop, and no crop runs into another caption
+    or into an advisory / note box."""
     pdf = SRC / name
     if not pdf.exists():
         pytest.skip("source PDF not in the repository")
@@ -193,3 +194,4 @@ def test_real_code_books(tmp_path, name, expected):
         text = doc[f["page"] - 1].get_text(clip=clip)
         others = {m for m in _re.findall(r"(?m)^\s*Figure\s+(\d+(?:\.\d+)*)\s*$", text)} - {f["number"]}
         assert not others, (f["caption"], others)
+        assert "Advisory" not in text and "Note to Reader" not in text, f["caption"]  # note boxes cut away
