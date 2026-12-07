@@ -79,6 +79,21 @@ No tool encodes a clause. Every argument the agent sets carries a **provenance**
 (`figure`, `text`, `text+figure`, `model_data`, `default`) with a short evidence quote; the
 rule graph stores it and reports the share of figure-derived arguments per rule.
 
+## Graph editor
+
+The Demo tab shows the rule graph as a data-flow diagram: each node has named input ports on the
+left and one output port on the right, and each wire carries a result (elements, pairs, values,
+regions or checks, colour-coded) into a named input of the next tool, labelled with what passed
+along it (e.g. "3 values, 710–860 mm"). Click a wire to see that data. Dots before each argument
+show where its value came from (figure, text, model data, default, or by hand).
+
+Press **Edit graph** to drag a wire from an output to an input (ports are type-checked, loops
+refused), pull a wire off an input to unplug it, change arguments, add or delete tools, mark the
+verdict outputs, and **Run graph** to execute the edited graph without any language model
+(`POST /api/replay` with `rule`). Values set by hand get the provenance source `manual`.
+**New blank** composes a rule from scratch (a human baseline). Ctrl+Z undoes, Delete removes the
+selected node.
+
 ## Composition modes and ablations
 
 * `--mode interactive` (default): each tool runs when called; the agent sees counts and values and can fix its chain.

@@ -27,6 +27,7 @@ from pydantic import BaseModel
 from ..agent import run_agent
 from ..docs import extract_figures, figures_for_clause, find_clause
 from ..graph import RuleGraph, Trace, execute_node
+from ..tools import ToolError
 from ..llm import fetch_openrouter_models, make_backend, openrouter_vision_tool_models  # noqa: F401
 from ..inspect_ifc import element_properties, spatial_tree
 from ..model import Model
@@ -109,7 +110,7 @@ def tools():
             src = inspect.getsource(t.fn)
         except OSError:
             src = ""
-        out.append({"name": t.name, "stage": t.stage, "output": t.output, "description": t.description, "parameters": t.parameters, "node_inputs": t.node_inputs, "source": src})
+        out.append({"name": t.name, "stage": t.stage, "output": t.output, "description": t.description, "parameters": t.parameters, "node_inputs": t.node_inputs, "accepts": t.accepts, "out_kind": t.out_kind, "source": src})
     return out
 
 
@@ -438,10 +439,10 @@ def replay(req: ReplayRequest):
     if req.reference:
         g = RuleGraph.load(REFERENCE / f"{Path(req.reference).name}.rule.json")
     elif req.rule:
-        tmp = DATA / "tmp_rule.json"
-        tmp.parent.mkdir(parents=True, exist_ok=True)
-        tmp.write_text(json.dumps(req.rule), encoding="utf-8")
-        g = RuleGraph.load(tmp)
+        try:
+            g = RuleGraph.from_dict(req.rule)
+        except (ToolError, KeyError, TypeError) as e:
+            raise HTTPException(400, f"Bad rule graph: {e}") from e
     else:
         raise HTTPException(400, "Give rule or reference.")
     trace = Trace()
@@ -449,5 +450,5 @@ def replay(req: ReplayRequest):
     for n in g.nodes:
         out = execute_node(model, n, trace)
         evs.append({"type": "node", "node": asdict(n), "summary": out, "result": trace.results.get(n.id), "error": trace.errors.get(n.id)})
-    evs.append({"type": "done", "graph": g.to_json(), "rule_stats": g.provenance_stats(), "kept": [n.id for n in g.nodes], "limitations": "", "usage": {}})
+    evs.append({"type": "done", "graph": g.to_json(), "rule_stats": g.provenance_stats(), "kept": [n.id for n in g.prune().nodes] if g.outputs else [n.id for n in g.nodes], "limitations": "", "usage": {}})
     return _jsonable({"events": evs})

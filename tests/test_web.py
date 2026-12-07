@@ -117,3 +117,32 @@ def test_pdf_upload_reports_progress(client, tmp_path):
             break
         time.sleep(0.1)
     assert p["error"] is None and p["fraction"] == 1.0 and p["result"]["pages"] == 3
+
+
+def test_edited_graph_replay(client):
+    """A graph rewired by hand in the editor: nodes out of order, a changed threshold, an extra branch."""
+    mid = client.post("/api/models/sample/ada_pilot.ifc").json()["id"]
+    rule = {
+        "clause_id": "ADA-404.2.3",
+        "nodes": [
+            {"id": "n3", "tool": "check_values", "args": {"input": "n2", "operator": ">=", "threshold": 900, "requirement": "900 mm"}, "provenance": [{"arg": "threshold", "source": "manual", "evidence": "set by hand"}]},
+            {"id": "n1", "tool": "select_by_class", "args": {"ifc_class": "IfcDoor"}},
+            {"id": "n2", "tool": "measure_width", "args": {"input": "n1", "datum": "door_face_to_stop"}},
+            {"id": "n4", "tool": "aggregate", "args": {"input": "n2", "op": "min"}},
+        ],
+        "outputs": [],
+    }
+    evs = client.post("/api/replay", json={"model_id": mid, "rule": rule}).json()["events"]
+    assert [e["node"]["id"] for e in evs if e["type"] == "node"] == ["n1", "n2", "n3", "n4"]
+    done = evs[-1]
+    assert done["graph"]["outputs"] == ["n3"] and done["kept"] == ["n1", "n2", "n3"]
+    assert all(v["pass"] is False for v in evs[2]["result"]["results"].values())
+    rule["nodes"][1]["args"]["ifc_class"] = "IfcDoor"
+    rule["nodes"][2]["args"]["input"] = "n3"
+    rule["nodes"][0]["args"]["input"] = "n2"
+    assert client.post("/api/replay", json={"model_id": mid, "rule": rule}).status_code == 400  # n2 <-> n3 loop
+
+
+def test_tool_ports(client):
+    t = {x["name"]: x for x in client.get("/api/tools").json()}
+    assert t["check_values"]["accepts"] == {"input": ["values"]} and t["construct_clear_space"]["out_kind"] == "regions"

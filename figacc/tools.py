@@ -52,6 +52,16 @@ class Tool:
     node_inputs: tuple[str, ...] = ()
     output: str = ""
 
+    @property
+    def out_kind(self) -> str:
+        """Result kind this tool returns: elements, pairs, values, regions or checks."""
+        return self.output.split()[0].rstrip(",") if self.output else ""
+
+    @property
+    def accepts(self) -> dict[str, list[str]]:
+        """Result kinds each node-input argument takes (for type-checked wiring in the editor)."""
+        return {k: INPUT_KINDS.get(self.name, {}).get(k, ["elements"]) for k in self.node_inputs}
+
     def schema(self, with_provenance: bool = True) -> dict:
         params = {k: v for k, v in self.parameters.items()}
         if with_provenance:
@@ -628,6 +638,17 @@ def check_region_clear(model: Model, results, regions, obstacles, requirement, t
 
 
 # ============================================================================== helpers
+
+# Result kinds a node-input argument takes, where it is not plain "elements".
+INPUT_KINDS: dict[str, dict[str, list[str]]] = {
+    "measure_distance": {"pairs": ["pairs"]},
+    "measure_area": {"input": ["elements", "regions"]},
+    "construct_turning_space": {"regions": ["regions"]},
+    "aggregate": {"input": ["values"], "group_by": ["elements"]},
+    "check_values": {"input": ["values"]},
+    "check_exists": {"input": ["regions", "values"]},
+    "check_region_clear": {"regions": ["regions"], "obstacles": ["elements"]},
+}
 
 
 def run_tool(model: Model, results: dict[str, Result], name: str, args: dict) -> Result:

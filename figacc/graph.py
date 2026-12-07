@@ -85,6 +85,45 @@ class RuleGraph:
         g.outputs = d.get("outputs", [])
         return g
 
+    @classmethod
+    def from_dict(cls, d: dict) -> "RuleGraph":
+        """Graph from JSON, e.g. one edited by hand in the web editor. Stages and node inputs are
+        derived from the tool registry and the arguments, and nodes are put in dependency order."""
+        g = cls(d.get("clause_id") or "clause", d.get("clause_title") or "", interpretation=d.get("interpretation", ""), figure_findings=d.get("figure_findings", ""), meta=d.get("meta", {}))
+        nodes = []
+        for n in d.get("nodes", []):
+            if n.get("tool") not in REGISTRY:
+                raise ToolError(f"Unknown tool '{n.get('tool')}' in node {n.get('id')}.")
+            t = REGISTRY[n["tool"]]
+            args = {k: v for k, v in (n.get("args") or {}).items() if v is not None and v != ""}
+            nodes.append(Node(id=str(n["id"]), tool=t.name, args=args, stage=t.stage, rationale=n.get("rationale", ""), inputs=[args[k] for k in t.node_inputs if args.get(k)], provenance=list(n.get("provenance") or [])))
+        ids = {n.id for n in nodes}
+        if len(ids) != len(nodes):
+            raise ToolError("Node ids must be unique.")
+        order, state, by_id = [], {}, {n.id: n for n in nodes}
+
+        def visit(n: Node):
+            if state.get(n.id) == 2:
+                return
+            if state.get(n.id) == 1:
+                raise ToolError(f"The graph has a cycle through {n.id}.")
+            state[n.id] = 1
+            for i in n.inputs:
+                if i in by_id:
+                    visit(by_id[i])
+            state[n.id] = 2
+            order.append(n)
+
+        for n in nodes:
+            visit(n)
+        g.nodes = order
+        outs = [o for o in d.get("outputs", []) if o in ids]
+        if not outs:  # default: check nodes nothing else reads
+            used = {i for n in nodes for i in n.inputs}
+            outs = [n.id for n in order if n.stage == "check" and n.id not in used]
+        g.outputs = outs
+        return g
+
     def prune(self) -> "RuleGraph":
         """Drop failed nodes and nodes the outputs do not depend on (agent exploration)."""
         by_id = {n.id: n for n in self.nodes}

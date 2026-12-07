@@ -42,8 +42,13 @@ button.btn:hover{border-color:var(--mute)}button.btn:disabled{opacity:.4;cursor:
 #vinfo{position:absolute;right:10px;top:10px;background:var(--overlay);padding:5px 9px;border-radius:6px;font-size:12px;max-width:50%}
 #figview{height:420px;display:flex;flex-direction:column}#figview .imgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
 #figview img{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
-#gsvg svg{width:100%;height:auto}#gsvg .node{cursor:pointer}#gsvg .node rect{fill:var(--card);stroke-width:2}
-#gsvg .node.sel rect{fill:var(--hl)}#gsvg .node.pruned{opacity:.35}#gsvg text{font-size:11px;fill:var(--ink)}#gsvg .t1{font-weight:600}
+#gsvg{overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:8px;background:var(--soft2);margin-top:8px}#gsvg svg{display:block;user-select:none}
+#gsvg .node{cursor:grab}#gsvg .node .body{fill:var(--card);stroke-width:2}#gsvg .node.sel .body{fill:var(--hl)}#gsvg .node.pruned{opacity:.35}
+#gsvg text{font-size:11px;fill:var(--ink)}#gsvg .t1{font-weight:600}#gsvg .mu{fill:var(--mute)}#gsvg .port{stroke:var(--card);stroke-width:2}
+#gsvg.edit .port{cursor:crosshair}#gsvg.edit .port:hover{stroke:var(--ink)}#gsvg .ehit{stroke:transparent;stroke-width:12;fill:none;cursor:pointer}
+#gsvg .elab rect{fill:var(--card);stroke-width:1}#gsvg .elab text{font-size:10px}#gsvg .del{cursor:pointer}#gsvg .del circle{fill:var(--fail)}#gsvg .del text{fill:#fff;font-size:11px;font-weight:700}
+#gbar{gap:6px}#gbar select{width:auto;max-width:260px}#glegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mute);margin-top:6px}#glegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#ndetail .ed{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin:6px 0 10px}#ndetail .ed label{margin:0}#ndetail .ed .req{color:var(--fail)}
 @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1}}#gsvg .node.new{animation:pop .4s}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
 code{font-size:12px;background:var(--soft);padding:1px 4px;border-radius:4px}.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap}
@@ -117,7 +122,12 @@ dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--
 <div id="main">
  <div class="card" id="viewer"><div id="vlegend"><span style="color:var(--fail)">&#9632;</span> fail &nbsp;<span style="color:var(--pass)">&#9632;</span> pass &nbsp;<span style="color:#f0b400">&#9632;</span> elements of the selected node</div><div id="vinfo"></div></div>
  <div class="card" id="figview"><h3>Figures sent to the agent</h3><div class="imgs" id="figimgs"><span class="hint">No figure selected.</span></div></div>
- <div class="card span2"><h3>Tool composition = rule representation <span class="hint" style="text-transform:none">(nodes appear as the agent calls tools; click one; faded = explored but not used by the verdict)</span></h3><div id="gsvg"><span class="hint">Nothing run yet.</span></div></div>
+ <div class="card span2"><h3>Tool composition = rule representation <span class="hint" style="text-transform:none">(data flows left to right: each wire carries one tool's result into a named input of the next; click a node or a wire to see the data; drag nodes to move them)</span></h3>
+  <div class="row" id="gbar"><button class="btn" id="gEdit" title="Rewire, change arguments, add or delete tools, then run the edited graph">Edit graph</button>
+   <span class="row" id="gtools" style="display:none;gap:6px"><select id="gAdd"></select><button class="btn" id="gAddBtn">Add tool</button><button class="btn" id="gUndo" title="Ctrl+Z">Undo</button><button class="btn" id="gBlank" title="Start an empty graph and compose it by hand">New blank</button><button class="btn primary" id="gRun">Run graph</button></span>
+   <button class="btn" id="gTidy" title="Lay the nodes out again">Tidy</button><button class="btn" id="gDl" title="Download the graph as shown (edits included)">Download JSON</button><span class="hint" id="gmsg"></span></div>
+  <div id="glegend"></div>
+  <div id="gsvg"><span class="hint" style="display:block;padding:10px">Nothing run yet. Run the agent or a reference rule, or press Edit graph, then New blank, to compose one by hand.</span></div></div>
  <div class="card"><h3>Node detail</h3><div id="ndetail" class="hint">Click a node.</div></div>
  <div class="card"><h3>Verdict</h3><div id="verdict" class="hint">-</div></div>
  <div class="card span2" id="cmpCard" style="display:none"><h3>Input comparison: same clause, same model, different inputs <span class="hint" style="text-transform:none">(per element verdict; the reference column is the hand-written rule)</span></h3><div id="cmp"></div></div>
@@ -147,8 +157,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STAGES=['select','filter','relate','measure','construct','aggregate','check'];
 const COLORS={select:'#3d6fd9',filter:'#8a5cd6',relate:'#c0569a',measure:'#d98a1f',construct:'#2a9fd6',aggregate:'#8c8c3a',check:'#1f9d8a'};
-const SRC={figure:'#d6457a','text+figure':'#a855f7',text:'#3d6fd9',model_data:'#8a8a92',default:'#b0b0b8'};
-const SRCL={figure:'fig','text+figure':'txt+fig',text:'text',model_data:'model',default:'default'};
+const SRC={figure:'#d6457a','text+figure':'#a855f7',text:'#3d6fd9',model_data:'#8a8a92',default:'#b0b0b8',manual:'#e0a100'};
+const SRCL={figure:'fig','text+figure':'txt+fig',text:'text',model_data:'model',default:'default',manual:'by hand'};
 const S={model:null,meshInfo:{},doc:null,figs:[],selected:[],presets:[],run:null,runId:null};
 const api=async(url,opt)=>{const r=await fetch(url,opt);if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail||m}catch{}throw new Error(m)}return r.json()};
 const status=(t,cls='')=>{$('status').innerHTML=`<span class="${cls}">${t}</span>`};
@@ -262,30 +272,131 @@ async function loadOrModels(def){try{S.orModels=await api('/api/openrouter/model
 // ---------------- graph + results
 function argText(n){return Object.entries(n.args).filter(([k])=>!['input','sources','targets','spaces','obstacles','containers','requirement','target','pairs','regions','anchors','group_by'].includes(k)).map(([k,v])=>`${k}: ${v}`).join(', ')}
 function provBadges(n){const c={};(n.provenance||[]).forEach(p=>c[p.source]=(c[p.source]||0)+1);return Object.entries(c)}
-function drawGraph(){const R=S.run;const nodes=R.nodes;const W=196,H=88,GX=26,GY=16;const cols={};nodes.forEach(n=>(cols[n.stage]=cols[n.stage]||[]).push(n));
- const used=STAGES.filter(s=>cols[s]);const pos={};used.forEach((st,ci)=>cols[st].forEach((n,ri)=>pos[n.id]={x:10+ci*(W+GX),y:30+ri*(H+GY)}));
- const maxRows=Math.max(1,...used.map(s=>cols[s].length));const width=Math.max(10+used.length*(W+GX),900),height=50+maxRows*(H+GY);
- let svg=`<svg viewBox="0 0 ${width} ${height}"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--edge)"/></marker></defs>`;
- used.forEach((st,ci)=>svg+=`<text x="${10+ci*(W+GX)}" y="16" style="font-weight:600;fill:${COLORS[st]};text-transform:uppercase">${STAGES.indexOf(st)+1}. ${st}</text>`);
- for(const n of nodes)for(const i of n.inputs){const a=pos[i],b=pos[n.id];if(!a||!b)continue;const x1=a.x+W,y1=a.y+H/2,x2=b.x,y2=b.y+H/2;let d;
-  if(x2-x1>GX+10||x2<=x1){const yb=Math.max(a.y,b.y)+H+GY/2;d=`M${x1},${y1} L${x1+14},${y1} L${x1+14},${yb} L${x2-14},${yb} L${x2-14},${y2} L${x2},${y2}`}else d=`M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}`;
-  svg+=`<path d="${d}" fill="none" stroke="var(--edge)" stroke-width="1.5" marker-end="url(#ar)"/>`;}
- for(const n of nodes){const p=pos[n.id];const sum=(R.errors[n.id]?'ERROR: '+R.errors[n.id]:R.summaries[n.id]||'');const out=R.outputs.includes(n.id);const pruned=R.kept&&!R.kept.includes(n.id);
-  const planned=!(n.id in R.summaries)&&!R.errors[n.id];let bx=10;const badges=provBadges(n).map(([k,v])=>{const t=`${SRCL[k]||k} ${v}`;const w=t.length*5.6+10;const b=`<rect x="${bx}" y="${H-19}" width="${w}" height="13" rx="6" style="fill:${SRC[k]||'#999'};stroke:none"/><text x="${bx+5}" y="${H-9}" style="fill:#fff;font-size:9px">${esc(t)}</text>`;bx+=w+4;return b}).join('');
-  svg+=`<g class="node ${pruned?'pruned':''} ${n.id===R.lastNew?'new':''} ${n.id===R.sel?'sel':''}" data-id="${n.id}" transform="translate(${p.x},${p.y})"><rect rx="8" width="${W}" height="${H}" stroke="${R.errors[n.id]?'#d64545':COLORS[n.stage]}" style="${out?'stroke-width:3.5;':''}${planned?'stroke-dasharray:5 4':''}"/>
-  <text x="10" y="18" class="t1">${n.id} · ${esc(n.tool.length>24?n.tool.slice(0,23)+'…':n.tool)}</text><text x="10" y="35">${esc(argText(n).slice(0,30))}</text><text x="10" y="52" style="fill:var(--mute)">${esc(planned?'planned (not run yet)':sum.slice(0,30))}</text>${badges}</g>`;}
- $('gsvg').innerHTML=svg+'</svg>';$('gsvg').querySelectorAll('.node').forEach(g=>g.onclick=()=>pick(g.dataset.id));}
+// ---------------- node editor: the tool composition as a data-flow graph
+const KIND={elements:'#5b7bb5',pairs:'#c0569a',values:'#d98a1f',regions:'#2a9fd6',checks:'#1f9d8a'};
+const NW=240,HH=26,PR=18,AR=16,FH=24,GX=150,GY=20;
+const E={on:false,hist:[],drag:null,wire:null};
+S.toolMeta={};
+api('/api/tools').then(t=>{t.forEach(x=>S.toolMeta[x.name]=x);
+ $('gAdd').innerHTML=STAGES.map(st=>`<optgroup label="${st}">${t.filter(x=>x.stage===st).map(x=>`<option value="${x.name}">${x.name}</option>`).join('')}</optgroup>`).join('');
+ $('glegend').innerHTML='<span>Wire = data passed on:</span>'+Object.entries(KIND).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('')
+  +'<span style="margin-left:10px">Argument source:</span>'+Object.entries(SRC).map(([k,c])=>`<span><i style="background:${c}"></i>${esc(SRCL[k]||k)}</span>`).join('');});
+const ins=n=>S.toolMeta[n.tool]?.node_inputs||n.inputs.map((_,i)=>'input'+(i||''));
+const params=n=>Object.keys(n.args).filter(k=>!ins(n).includes(k)&&k!=='provenance');
+const nodeH=n=>HH+ins(n).length*PR+params(n).length*AR+FH;
+const byId=()=>Object.fromEntries(S.run.nodes.map(n=>[n.id,n]));
+function outKind(id){const r=S.run.results[id];if(r&&!S.run.dirty)return r.kind;const n=byId()[id];return n&&S.toolMeta[n.tool]?.out_kind||(r&&r.kind)||''}
+function flow(id){const R=S.run,r=R.results[id];if(R.errors[id])return'error';if(!r)return outKind(id)+(R.dirty?'':' (not run)');let t;
+ if(r.kind==='elements')t=`${r.ids.length} elements`;
+ else if(r.kind==='values'){const v=Object.values(r.values).filter(x=>typeof x==='number');t=v.length?`${v.length} values, ${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))} ${r.unit}`:`${Object.keys(r.values).length} values`}
+ else if(r.kind==='pairs')t=`${Object.keys(r.pairs).length} pairs`;
+ else if(r.kind==='regions')t=`${Object.values(r.regions).filter(Boolean).length} regions`;
+ else if(r.kind==='checks'){const x=Object.values(r.results);t=`${x.filter(v=>v.pass===false).length} fail / ${x.filter(v=>v.pass).length} pass`}
+ else t=r.kind;return R.dirty?t+' (stale)':t}
+function sync(n){n.stage=S.toolMeta[n.tool]?.stage||n.stage;n.inputs=ins(n).map(k=>n.args[k]).filter(Boolean)}
+function upstream(id,acc=new Set()){const n=byId()[id];if(!n)return acc;for(const i of n.inputs)if(!acc.has(i)){acc.add(i);upstream(i,acc)}return acc}
+function layout(force){const R=S.run;if(force||!R.pos)R.pos={};const by=byId(),depth={};
+ const d=id=>{if(depth[id]!=null)return depth[id];depth[id]=0;const n=by[id];return depth[id]=n?Math.max(0,...n.inputs.filter(i=>by[i]&&i!==id).map(i=>d(i)+1)):0};
+ for(const n of R.nodes){if(R.pos[n.id])continue;const x=12+d(n.id)*(NW+GX);
+  const y=Math.max(14,...R.nodes.filter(m=>m!==n&&R.pos[m.id]&&Math.abs(R.pos[m.id].x-x)<NW).map(m=>R.pos[m.id].y+nodeH(m)+GY));R.pos[n.id]={x,y}}}
+function snapshot(){const R=S.run;E.hist.push(JSON.stringify({nodes:R.nodes,outputs:R.outputs}));if(E.hist.length>80)E.hist.shift()}
+function edited(msg){const R=S.run;R.dirty=true;R.kept=null;R.nodes.forEach(sync);drawGraph();$('gmsg').innerHTML=`<span class="err">Edited${msg?': '+esc(msg):''}. Press Run graph to execute.</span>`}
+function drawGraph(){const R=S.run;if(!R)return;layout();const by=byId();let W=600,H=120;
+ for(const n of R.nodes){const p=R.pos[n.id];W=Math.max(W,p.x+NW+40);H=Math.max(H,p.y+nodeH(n)+20)}
+ let svg=`<svg width="${W}" height="${H}">`,labs='';
+ for(const n of R.nodes)ins(n).forEach((k,i)=>{const src=by[n.args[k]];if(!src)return;const a=R.pos[src.id],b=R.pos[n.id];
+  const x1=a.x+NW,y1=a.y+HH/2,x2=b.x,y2=b.y+HH+i*PR+PR/2,c=Math.max(40,Math.abs(x2-x1)/2);const kind=outKind(src.id);
+  const ok=!S.toolMeta[n.tool]||(S.toolMeta[n.tool].accepts[k]||[]).includes(kind)||!kind;const col=ok?KIND[kind]||'var(--edge)':'var(--fail)';
+  const d=`M${x1},${y1} C${x1+c},${y1} ${x2-c},${y2} ${x2},${y2}`;const tip=`${src.id}.${kind} → ${n.id}.${k}: ${R.summaries[src.id]||flow(src.id)}`;
+  svg+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" ${ok?'':'stroke-dasharray="5 4"'}/><path class="ehit" d="${d}" data-src="${src.id}" data-dst="${n.id}" data-arg="${k}"><title>${esc(tip)}</title></path>`;
+  const t=flow(src.id),w=t.length*5.4+12,mx=(x1+x2)/2-(E.on?12:0),my=(y1+y2)/2;
+  labs+=`<g class="elab" data-src="${src.id}" data-dst="${n.id}" data-arg="${k}" transform="translate(${mx-w/2},${my-8})"><rect width="${w}" height="16" rx="8" stroke="${col}"/><text x="6" y="11.5">${esc(t)}</text><title>${esc(tip)}</title>${E.on?`<g class="del" data-dst="${n.id}" data-arg="${k}" transform="translate(${w+3},1)"><circle cx="7" cy="7" r="7"/><text x="3.6" y="11">×</text><title>Disconnect</title></g>`:''}</g>`;});
+ for(const n of R.nodes){const p=R.pos[n.id],h=nodeH(n),t=S.toolMeta[n.tool];const out=R.outputs.includes(n.id),err=R.errors[n.id];
+  const pruned=R.kept&&!R.kept.includes(n.id);const planned=!(n.id in R.summaries)&&!err;const kind=outKind(n.id);
+  let g=`<g class="node ${pruned?'pruned':''} ${n.id===R.lastNew?'new':''} ${n.id===R.sel?'sel':''}" data-id="${n.id}" transform="translate(${p.x},${p.y})">
+  <rect class="body" rx="8" width="${NW}" height="${h}" stroke="${err?'var(--fail)':COLORS[n.stage]}" style="${out?'stroke-width:3.5;':''}${planned||R.dirty?'stroke-dasharray:5 4':''}"/>
+  <path d="M0,8 a8,8 0 0 1 8,-8 h${NW-16} a8,8 0 0 1 8,8 v${HH-8} h-${NW} z" fill="${COLORS[n.stage]}" opacity=".16"/>
+  <text x="9" y="17" class="t1">${n.id} · ${esc(n.tool.length>27?n.tool.slice(0,26)+'…':n.tool)}</text>${out?`<text x="${NW-60}" y="17" style="font-size:9px;fill:${COLORS.check};font-weight:700">VERDICT</text>`:''}`;
+  g+=`<circle class="port out" data-id="${n.id}" cx="${NW}" cy="${HH/2}" r="7" fill="${KIND[kind]||'var(--edge)'}"><title>output: ${esc(kind)}${E.on?' (drag to an input)':''}</title></circle>`;
+  ins(n).forEach((k,i)=>{const y=HH+i*PR+PR/2,src=n.args[k],req=t&&t.parameters.required.includes(k);const acc=t?t.accepts[k]||[]:[];
+   g+=`<circle class="port in" data-id="${n.id}" data-arg="${k}" cx="0" cy="${y}" r="6" fill="${src?KIND[outKind(src)]||'var(--edge)':'var(--card)'}" style="${src?'':`stroke:${req?'var(--fail)':'var(--edge)'};stroke-dasharray:2 2`}"><title>input ${k}: takes ${acc.join(' or ')}${req?'':' (optional)'}</title></circle>
+   <text x="12" y="${y+4}">${esc(k)} <tspan class="mu">${src?'← '+esc(src):req?'(not connected)':'(optional)'}</tspan></text>`;});
+  params(n).forEach((k,i)=>{const y=HH+ins(n).length*PR+i*AR+AR/2+2;const pr=(n.provenance||[]).find(q=>q.arg===k);const v=JSON.stringify(n.args[k]);
+   g+=`<circle cx="12" cy="${y}" r="4" fill="${pr?SRC[pr.source]||'#999':'var(--line)'}"><title>${pr?esc(pr.source+': '+pr.evidence):'no source recorded'}</title></circle><text x="21" y="${y+4}"><tspan class="mu">${esc(k)} =</tspan> ${esc(v.length>26?v.slice(0,25)+'…':v)}</text>`;});
+  const sum=err?'ERROR: '+err:planned?(R.dirty?'edited, not run yet':'planned (not run yet)'):R.summaries[n.id]||'';
+  g+=`<text x="9" y="${h-8}" class="mu" style="${err?'fill:var(--fail)':''}">${esc(sum.slice(0,40))}</text><title>${esc(n.rationale||'')}</title></g>`;svg+=g;}
+ $('gsvg').innerHTML=svg+labs+'<path id="gwire" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/></svg>';
+ $('gsvg').classList.toggle('edit',E.on);bindGraph();}
+function svgPt(e){const r=$('gsvg').querySelector('svg').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function bindGraph(){const box=$('gsvg');
+ box.querySelectorAll('.node').forEach(g=>g.onmousedown=e=>{if(e.target.classList.contains('port'))return;const p=svgPt(e),q=S.run.pos[g.dataset.id];E.drag={id:g.dataset.id,dx:p.x-q.x,dy:p.y-q.y,moved:false};e.preventDefault()});
+ box.querySelectorAll('.port.out').forEach(c=>c.onmousedown=e=>{if(!E.on)return;E.wire={from:c.dataset.id};e.stopPropagation();e.preventDefault()});
+ box.querySelectorAll('.port.in').forEach(c=>c.onmousedown=e=>{if(!E.on)return;e.stopPropagation();e.preventDefault();const n=byId()[c.dataset.id],src=n.args[c.dataset.arg];
+  if(src){snapshot();delete n.args[c.dataset.arg];edited(`unplugged ${src} from ${n.id}.${c.dataset.arg}`);E.wire={from:src}}});
+ box.querySelectorAll('.ehit,.elab').forEach(x=>x.onclick=e=>{if(e.target.closest('.del'))return;pick(x.dataset.src,x.dataset.dst?`${x.dataset.src} → ${x.dataset.dst}.${x.dataset.arg}`:null)});
+ box.querySelectorAll('.del').forEach(x=>x.onclick=e=>{e.stopPropagation();snapshot();const n=byId()[x.dataset.dst];delete n.args[x.dataset.arg];edited(`disconnected ${n.id}.${x.dataset.arg}`)});}
+addEventListener('mousemove',e=>{if(!S.run||!$('gsvg').querySelector('svg'))return;
+ if(E.drag){const p=svgPt(e);const q=S.run.pos[E.drag.id];const nx=Math.max(0,p.x-E.drag.dx),ny=Math.max(0,p.y-E.drag.dy);if(Math.abs(nx-q.x)+Math.abs(ny-q.y)>2||E.drag.moved){E.drag.moved=true;S.run.pos[E.drag.id]={x:nx,y:ny};drawGraph()}}
+ else if(E.wire){const p=svgPt(e),a=S.run.pos[E.wire.from];const x1=a.x+NW,y1=a.y+HH/2,c=Math.max(40,Math.abs(p.x-x1)/2);$('gwire').setAttribute('d',`M${x1},${y1} C${x1+c},${y1} ${p.x-c},${p.y} ${p.x},${p.y}`)}});
+addEventListener('mouseup',e=>{if(E.drag){const d=E.drag;E.drag=null;if(!d.moved)pick(d.id);return}
+ if(E.wire){const from=E.wire.from;E.wire=null;const el=document.elementFromPoint(e.clientX,e.clientY);let port=el&&el.closest&&el.closest('.port.in');
+  if(!port){const g=el&&el.closest&&el.closest('.node');if(g){const n=byId()[g.dataset.id];const k=ins(n).find(k=>!n.args[k]&&(S.toolMeta[n.tool].accepts[k]||[]).includes(outKind(from)));if(k)port={dataset:{id:n.id,arg:k}}}}
+  if(port)connect(from,port.dataset.id,port.dataset.arg);else drawGraph()}});
+function connect(from,to,arg){const n=byId()[to];const kind=outKind(from),acc=S.toolMeta[n.tool].accepts[arg]||[];
+ if(from===to||upstream(from).has(to)){$('gmsg').innerHTML='<span class="err">That wire would make a loop.</span>';drawGraph();return}
+ if(kind&&!acc.includes(kind)){$('gmsg').innerHTML=`<span class="err">${esc(to)}.${esc(arg)} takes ${esc(acc.join(' or '))}, but ${esc(from)} gives ${esc(kind)}.</span>`;drawGraph();return}
+ snapshot();n.args[arg]=from;const P=S.run.pos;if(P[to]&&P[from]&&P[to].x<P[from].x+NW+40)delete P[to];edited(`${from} → ${to}.${arg}`);}
+function editorHTML(n){const t=S.toolMeta[n.tool];if(!t)return'';const R=S.run,up=new Set([...R.nodes.filter(m=>upstream(m.id).has(n.id)).map(m=>m.id),n.id]);
+ const row=(k,sch)=>{const req=t.parameters.required.includes(k),v=n.args[k];let f;
+  if(ins(n).includes(k))f=`<select data-arg="${k}" data-node="1"><option value="">(not connected)</option>${R.nodes.filter(m=>!up.has(m.id)).map(m=>{const ok=(t.accepts[k]||[]).includes(outKind(m.id));return`<option value="${m.id}" ${v===m.id?'selected':''} ${ok?'':'disabled'}>${m.id} · ${esc(m.tool)} (${esc(outKind(m.id))})</option>`}).join('')}</select>`;
+  else if(sch.enum)f=`<select data-arg="${k}"><option value="">${req?'(choose)':'(unset)'}</option>${sch.enum.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else f=`<input type="${sch.type==='number'?'number':'text'}" data-arg="${k}" value="${esc(v??'')}" placeholder="${req?'required':'optional'}">`;
+  return`<label class="${req&&(v==null||v==='')?'req':''}">${esc(k)}</label>${f}`};
+ return`<div class="row"><b class="grow">Edit ${n.id} · ${esc(n.tool)}</b>${n.stage==='check'?`<label style="margin:0"><input type="checkbox" id="edOut" ${R.outputs.includes(n.id)?'checked':''}> verdict output</label>`:''}<button class="btn" id="edDel">Delete node</button></div>
+ <div class="ed">${Object.entries(t.parameters.properties).map(([k,sch])=>row(k,sch)).join('')}</div><p class="hint">${esc(t.description)} Returns ${esc(t.output)}. Values you set here are tagged "by hand" in the provenance.</p>`;}
+function bindEditor(n){const R=S.run;const t=S.toolMeta[n.tool];if(!t)return;
+ $('ndetail').querySelectorAll('[data-arg]').forEach(f=>f.onchange=()=>{const k=f.dataset.arg,old=n.args[k];let v=f.value;snapshot();
+  if(v==='')delete n.args[k];else n.args[k]=t.parameters.properties[k].type==='number'?Number(v):v;
+  if(!f.dataset.node){n.provenance=(n.provenance||[]).filter(q=>q.arg!==k);if(v!=='')n.provenance.push({arg:k,source:'manual',evidence:`set by hand${old!=null?` (was ${JSON.stringify(old)})`:''}`})}
+  edited(`${n.id}.${k} = ${v||'unset'}`);pick(n.id)});
+ const o=$('edOut');if(o)o.onchange=()=>{snapshot();R.outputs=o.checked?[...R.outputs,n.id]:R.outputs.filter(x=>x!==n.id);edited(`${n.id} ${o.checked?'is':'is no longer'} a verdict output`)};
+ $('edDel').onclick=()=>delNode(n.id);}
+function delNode(id){const R=S.run;snapshot();R.nodes=R.nodes.filter(m=>m.id!==id);R.nodes.forEach(m=>{for(const k of ins(m))if(m.args[k]===id)delete m.args[k]});R.outputs=R.outputs.filter(x=>x!==id);
+ if(R.sel===id){R.sel=null;$('ndetail').innerHTML='Click a node.'}edited(`deleted ${id}`)}
+function setEdit(on){E.on=on;$('gtools').style.display=on?'':'none';$('gEdit').textContent=on?'Done editing':'Edit graph';$('gEdit').classList.toggle('primary',on);
+ if(on&&!S.run)resetRun();if(S.run){drawGraph();if(S.run.sel)pick(S.run.sel)}}
+$('gEdit').onclick=()=>setEdit(!E.on);
+$('gTidy').onclick=()=>{if(S.run){layout(true);drawGraph()}};
+$('gUndo').onclick=()=>{const R=S.run;if(!R||!E.hist.length)return;const h=JSON.parse(E.hist.pop());R.nodes=h.nodes;R.outputs=h.outputs;edited('undo')};
+$('gBlank').onclick=()=>{if(S.run&&S.run.nodes.length)snapshot();const keep=E.hist;resetRun();E.hist=keep;S.run.dirty=true;drawGraph();$('gmsg').innerHTML='<span class="hint">Empty graph. Pick a tool and press Add tool; drag from a node\'s right dot to another node\'s left dot to pass its result.</span>'};
+$('gAddBtn').onclick=()=>{const R=S.run||(resetRun(),S.run);const t=S.toolMeta[$('gAdd').value];if(!t)return;snapshot();
+ const id='n'+(Math.max(0,...R.nodes.map(n=>parseInt(n.id.slice(1))||0))+1);const args={};
+ for(const [k,sch] of Object.entries(t.parameters.properties))if(sch.enum&&t.parameters.required.includes(k)&&!t.node_inputs.includes(k))args[k]=sch.enum[0];
+ const sel=R.sel&&byId()[R.sel];const k0=t.node_inputs.find(k=>sel&&(t.accepts[k]||[]).includes(outKind(sel.id)));if(k0)args[k0]=sel.id;
+ R.nodes.push({id,tool:t.name,args,stage:t.stage,inputs:[],provenance:[],rationale:'added by hand'});
+ if(t.stage==='check'&&!R.outputs.length)R.outputs.push(id);edited(`added ${id} ${t.name}${k0?` fed by ${sel.id}`:''}`);pick(id)};
+function graphJSON(){const R=S.run,g=R.graph||{};return{format:'figureacc.rulegraph/v2',clause_id:$('cid').value.trim()||g.clause_id||'clause',clause_title:$('ctitle').value||g.clause_title||'',
+ interpretation:g.interpretation||'Composed by hand in the graph editor.',figure_findings:g.figure_findings||'',
+ nodes:R.nodes.map(n=>({id:n.id,tool:n.tool,args:n.args,stage:n.stage,rationale:n.rationale||'',inputs:n.inputs,provenance:n.provenance||[]})),outputs:R.outputs,meta:{...(g.meta||{}),edited:!!R.dirty||!!(g.meta&&g.meta.edited)}}}
+$('gRun').onclick=async()=>{const R=S.run;if(!R||!R.nodes.length){$('gmsg').innerHTML='<span class="err">Add tools first.</span>';return}if(!S.model){status('Load a model first (step 1).','err');return}
+ try{const r=await api('/api/replay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,rule:graphJSON()})});
+  R.results={};R.summaries={};R.errors={};R.dirty=false;R.graph=null;r.events.forEach(handle);if(R.graph)R.graph.meta={...(R.graph.meta||{}),edited:true};
+  const errs=Object.keys(R.errors).length;$('gmsg').innerHTML=errs?`<span class="err">Ran with ${errs} failing node(s); click a red node for the message.</span>`:'<span class="ok">Edited graph executed on the model (no language model involved).</span>';
+  logLine('<span class="hint">Edited rule graph executed by hand.</span>')}catch(e){$('gmsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+$('gDl').onclick=()=>{if(!S.run||!S.run.nodes.length)return;const b=new Blob([JSON.stringify(graphJSON(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${graphJSON().clause_id}.rule.json`;a.click()};
+addEventListener('keydown',e=>{if(!$('demo').classList.contains('on')||!E.on||!S.run||e.target.matches('input,textarea,select'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('gUndo').click()}else if((e.key==='Delete'||e.key==='Backspace')&&S.run.sel){e.preventDefault();delNode(S.run.sel)}});
 function statusMap(){const R=S.run,st={};for(const o of R.outputs){const r=R.results[o];if(!r)continue;for(const [id,v] of Object.entries(r.results)){if(v.pass===false)st[id]=false;else if(v.pass===true&&st[id]!==false)st[id]=true}}return st}
-function pick(nid){const R=S.run;R.sel=nid;const n=R.nodes.find(x=>x.id===nid);const r=R.results[nid];drawGraph();let ids=new Set(),body='';
+function pick(nid,edge=null){const R=S.run;R.sel=nid;const n=R.nodes.find(x=>x.id===nid);if(!n)return;const r=R.dirty?null:R.results[nid];drawGraph();let ids=new Set(),body='';
  if(r&&r.kind==='elements'){r.ids.forEach(i=>ids.add(i));body=`<p>${r.ids.length} elements</p><table>${r.ids.map(i=>`<tr><td>${elLink(i)}</td><td class="hint">${esc(S.meshInfo[i]?.class)}</td></tr>`).join('')}</table>`}
  else if(r&&r.kind==='values'){Object.keys(r.values).forEach(i=>ids.add(Number(i)));body=`<table><tr><th>Element</th><th>${r.unit}</th><th>Details</th></tr>${Object.entries(r.values).map(([i,v])=>`<tr><td>${elLink(i)}</td><td>${v}</td><td class="mono">${esc(JSON.stringify(r.details[i]||{}))}</td></tr>`).join('')}</table>`}
  else if(r&&r.kind==='checks'){Object.keys(r.results).forEach(i=>ids.add(Number(i)));body=`<p>${esc(r.requirement)}</p><table>${Object.entries(r.results).map(([i,v])=>`<tr><td>${elLink(i)}</td><td>${esc(v.value)}</td><td>${v.pass?'PASS':v.pass===false?'FAIL':'N/A'}</td></tr>`).join('')}</table>`}
  else if(r&&r.kind==='pairs'){Object.entries(r.pairs).forEach(([a,b])=>{ids.add(Number(a));ids.add(Number(b))});body=`<table>${Object.entries(r.pairs).map(([a,b])=>`<tr><td>${elLink(a)}</td><td>&rarr; ${elLink(b)}</td><td class="mono">${esc(JSON.stringify(r.details[a]||{}))}</td></tr>`).join('')}</table>`}
  else if(r&&r.kind==='regions'){Object.keys(r.regions).forEach(i=>ids.add(Number(i)));body=`<table>${Object.entries(r.regions).map(([i,g])=>`<tr><td>${elLink(i)}</td><td>${g?'region':'none'}</td><td class="mono">${esc(JSON.stringify(r.details[i]||{}))}</td></tr>`).join('')}</table>`}
- else body=`<p class="err">${esc(R.errors[nid]||'no result')}</p>`;
+ else body=`<p class="${R.errors[nid]?'err':'hint'}">${esc(R.errors[nid]||(R.dirty?'Edited: run the graph to see results.':'no result'))}</p>`;
  const prov=(n.provenance||[]);const provT=prov.length?`<table><tr><th>Argument</th><th>Value</th><th>Source</th><th>Evidence</th></tr>${prov.map(p=>`<tr><td><code>${esc(p.arg)}</code></td><td>${esc(JSON.stringify(n.args[p.arg]??'-'))}</td><td><span class="badge" style="background:${SRC[p.source]||'#999'}">${esc(p.source)}</span></td><td class="hint">${esc(p.evidence)}</td></tr>`).join('')}</table>`:'<p class="hint">No provenance recorded.</p>';
- $('ndetail').innerHTML=`<p><code>${n.id}</code> <b>${esc(n.tool)}</b> <span class="badge" style="background:${COLORS[n.stage]}">${n.stage}</span></p><p class="mono">${esc(JSON.stringify(n.args,null,1))}</p>${n.rationale?`<p class="hint">${esc(n.rationale)}</p>`:''}<h3 style="margin-top:10px">Argument provenance</h3>${provT}<h3 style="margin-top:10px">Result</h3>${body}`;
- paint(r&&r.kind==='checks'?Object.fromEntries(Object.entries(r.results).map(([i,v])=>[i,v.pass])):statusMap(),ids);drawViz(r&&(r.viz||r.regions)?r:R.results[n.inputs[0]]);}
+ $('ndetail').innerHTML=(E.on?editorHTML(n):'')+(edge?`<p><b>Wire ${esc(edge)}</b>: the data below is what flows along it.</p>`:'')+`<p><code>${n.id}</code> <b>${esc(n.tool)}</b> <span class="badge" style="background:${COLORS[n.stage]}">${n.stage}</span></p><p class="mono">${esc(JSON.stringify(n.args,null,1))}</p>${n.rationale?`<p class="hint">${esc(n.rationale)}</p>`:''}<h3 style="margin-top:10px">Argument provenance</h3>${provT}<h3 style="margin-top:10px">Result</h3>${body}`;
+ paint(r&&r.kind==='checks'?Object.fromEntries(Object.entries(r.results).map(([i,v])=>[i,v.pass])):statusMap(),ids);drawViz(r&&(r.viz||r.regions)?r:R.results[n.inputs[0]]);if(E.on)bindEditor(n);}
 function logLine(html){if($('log').classList.contains('hint')){$('log').classList.remove('hint');$('log').innerHTML=''}$('log').insertAdjacentHTML('beforeend',`<div class="e">${html}</div>`);$('log').scrollTop=1e9}
 function handle(ev){const R=S.run;
  if(ev.type==='node'){const k=R.nodes.findIndex(n=>n.id===ev.node.id);if(k>=0)R.nodes[k]=ev.node;else R.nodes.push(ev.node);if(ev.result)R.results[ev.node.id]=ev.result;R.summaries[ev.node.id]=ev.summary;if(ev.error)R.errors[ev.node.id]=ev.error;R.lastNew=ev.node.id;drawGraph();
@@ -306,7 +417,7 @@ function handle(ev){const R=S.run;
    ${ev.usage&&ev.usage.input_tokens?`<p class="hint">Tokens: ${ev.usage.input_tokens} in / ${ev.usage.output_tokens} out</p>`:''}`;
   status(`Done. Rule graph: ${R.kept.length} of ${R.nodes.length} nodes.`,'ok');$('runBtn').disabled=false;$('ruleDl').disabled=!S.runId;}
  else if(ev.type==='error'){logLine(`<span class="err">${esc(ev.message)}</span><details><summary class="hint">trace</summary><pre class="mono">${esc(ev.trace)}</pre></details>`);status('Run failed: '+ev.message,'err');$('runBtn').disabled=false;}}
-function resetRun(){S.run={nodes:[],results:{},summaries:{},errors:{},outputs:[],kept:null};$('gsvg').innerHTML='';$('log').innerHTML='';$('log').classList.add('hint');$('verdict').innerHTML='-';$('ndetail').innerHTML='Click a node.';paint();overlay.clear();}
+function resetRun(){S.run={nodes:[],results:{},summaries:{},errors:{},outputs:[],kept:null,pos:{}};E.hist=[];$('gmsg').innerHTML='';$('gsvg').innerHTML='';$('log').innerHTML='';$('log').classList.add('hint');$('verdict').innerHTML='-';$('ndetail').innerHTML='Click a node.';paint();overlay.clear();}
 function ready(){if(!S.model){status('Load a model first (step 1).','err');return false}if(!$('ctext').value.trim()){status('Give the clause text (step 3).','err');return false}return true}
 $('runBtn').onclick=async()=>{if(!ready())return;resetRun();S.runId=null;$('ruleDl').disabled=true;$('runBtn').disabled=true;status('Starting agent...');
  const be=$('backend').value==='openrouter'?'openrouter:'+$('orModel').value.trim():$('backend').value;
