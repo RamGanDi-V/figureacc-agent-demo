@@ -61,7 +61,10 @@ code{font-size:12px;background:var(--soft);padding:1px 4px;border-radius:4px}.mo
 dialog{border:0;border-radius:10px;padding:10px;max-width:90vw;background:var(--card);color:var(--ink)}dialog img{max-width:85vw;max-height:80vh;background:#fff}
 #theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:12px}
 #model{grid-template-columns:300px 1fr 400px}
-#exp{grid-template-columns:360px 1fr}#eside{overflow:auto;background:var(--card);padding:14px;border-right:1px solid var(--line)}#emain{overflow:auto;padding:14px}
+#exp{grid-template-columns:360px 1fr}#vis{grid-template-columns:360px 1fr}#vside{overflow:auto;background:var(--card);padding:14px;border-right:1px solid var(--line)}#vmain{overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+#vTargets{max-height:220px;overflow:auto;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:4px 6px}#vTargets label{margin:1px 0;color:var(--ink);font-size:12px;white-space:nowrap}
+.dwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px}.dwg figure{margin:0;border:1px solid var(--line);border-radius:6px;padding:6px;background:#fff}.dwg img{width:100%;cursor:zoom-in}.dwg figcaption{font-size:11px;color:#555}
+.vv-pass{background:var(--pass)}.vv-fail{background:var(--fail)}.vv-not_applicable,.vv-cannot_tell{background:var(--na)}#eside{overflow:auto;background:var(--card);padding:14px;border-right:1px solid var(--line)}#emain{overflow:auto;padding:14px}
 #eItems .it{display:flex;gap:6px;align-items:flex-start;font-size:12px;padding:2px 0}#eItems .it input{margin-top:2px}#eItems .it span{color:var(--mute)}
 #eReport .card{margin-bottom:14px}#eReport td,#eReport th{font-size:12px}.cell{display:inline-block;min-width:44px;text-align:center;border-radius:5px;padding:1px 6px;color:#fff;font-weight:600}
 .gain{font-weight:700}.gain.up{color:var(--pass)}.gain.down{color:var(--fail)}
@@ -109,7 +112,7 @@ table.sents tr.drop td.q{color:var(--mute);text-decoration:line-through;text-dec
 </style>
 <script type="importmap">__IMPORTMAP__</script>
 </head><body>
-<header><h1>FigureACC</h1><nav><button data-p="docs">Documents</button><button data-p="demo" class="on">Demo</button><button data-p="model">Model</button><button data-p="tools">Tools</button><button data-p="exp">Experiments</button></nav><span id="keys"></span><button id="theme" title="Light / dark">Dark</button></header>
+<header><h1>FigureACC</h1><nav><button data-p="docs">Documents</button><button data-p="demo" class="on">Demo</button><button data-p="model">Model</button><button data-p="tools">Tools</button><button data-p="exp">Experiments</button><button data-p="vis" title="Separate mode: the model compares the regulation figure with drawings of BIM elements, no measuring tools">Visual check</button></nav><span id="keys"></span><button id="theme" title="Light / dark">Dark</button></header>
 
 <section class="page" id="docs">
 <aside id="dside">
@@ -200,6 +203,34 @@ table.sents tr.drop td.q{color:var(--mute);text-decoration:line-through;text-dec
 <div id="emain"><div class="pbar" id="eBar"><i></i><span></span></div><div id="eReport"><p class="hint">Pick rules, conditions and models, then Run experiment. The report shows accuracy per condition, a rule by condition table, what changed when the figure was added (which arguments, from which source), and the gain by figure role.</p></div></div>
 </section>
 
+<section class="page" id="vis">
+<aside id="vside">
+ <p class="hint" style="margin-top:0">Separate mode, kept apart from the tool-composition experiments: the model gets the clause and its figure(s) plus orthographic drawings of the chosen BIM elements (plan, section, elevation with mm ticks and dimensions), asks for more drawings if it needs them, and judges each element by comparing the drawings with the figure. It has no measuring or checking tools.</p>
+ <h3 class="dh">Clause</h3><div id="vClause" class="hint">Uses the clause and figures set in the Demo tab (step 3).</div>
+ <label>What the model gets from the clause</label><select id="vInputs"><option value="text+figure">Text + figure</option><option value="figure">Figure only (text withheld)</option><option value="text">Text only (figure withheld)</option></select>
+ <h3 class="dh">Target elements <span class="hint" id="vCount"></span></h3>
+ <div class="row"><select id="vCls" class="grow"></select><a class="el" id="vAll">all</a><a class="el" id="vNone">none</a></div>
+ <input type="text" id="vQ" placeholder="filter by name or #id" style="margin:6px 0">
+ <div id="vTargets" class="hint">Load a model in the Demo tab first.</div>
+ <h3 class="dh">Drawings sent with the prompt</h3>
+ <div class="row"><label style="margin:0"><input type="checkbox" data-fv="plan" checked> plan</label><label style="margin:0"><input type="checkbox" data-fv="section"> section</label><label style="margin:0"><input type="checkbox" data-fv="elevation"> elevation</label></div>
+ <p class="hint" style="margin:4px 0">The model can ask for more (other views, cut positions, zoom) with one drawing tool.</p>
+ <h3 class="dh">Try a drawing</h3>
+ <div class="row"><select id="vView"><option>plan</option><option>section</option><option>elevation</option></select><select id="vAlong" title="section / elevation: plane parallel to"><option value="x">along X</option><option value="y">along Y</option></select></div>
+ <div class="row" style="margin-top:6px"><input type="number" id="vCut" placeholder="cut at, mm (auto)" title="plan: Z of the cut; section: Y (along X) or X (along Y) of the plane" style="flex:1 1 0;min-width:0"><input type="number" id="vW" placeholder="width mm" title="window width (zoom); empty = targets + margin" style="flex:1 1 0;min-width:0"><input type="number" id="vH" placeholder="height mm" title="window height" style="flex:1 1 0;min-width:0"></div>
+ <div class="row" style="margin-top:6px"><label style="margin:0" class="grow"><input type="checkbox" id="vLab"> name every element</label><button class="btn" id="vPrev">Draw</button></div>
+ <h3 class="dh">Run</h3>
+ <p class="hint" style="margin:0 0 6px">Model and API key: as chosen in the Demo tab (<code id="vSpec"></code>).</p>
+ <div class="row"><button class="btn primary" id="vRun">Run visual check</button><span class="hint" id="vMsg"></span></div>
+ <h3 class="dh">Past visual runs</h3><div id="vPast" class="hint">none</div>
+</aside>
+<div id="vmain">
+ <div class="card"><h3>Regulation figure(s)</h3><div class="imgs" id="vFigs"><span class="hint">No figure selected in the Demo tab.</span></div></div>
+ <div class="card"><h3>BIM drawings <span class="hint" style="text-transform:none">(what the model saw, in order; click to enlarge)</span></h3><div class="dwg" id="vDwg"><span class="hint">Pick targets and press Draw, or run a check.</span></div></div>
+ <div class="card"><h3>Verdicts</h3><div id="vVerd" class="hint">-</div></div>
+ <div class="card"><h3>Model log</h3><div id="vLog" class="hint">-</div></div>
+</div>
+</section>
 <section class="page" id="model">
 <aside id="mtree">
  <div class="row"><b class="grow" id="mname">No model loaded</b></div><div class="pbar" id="mBar"><i></i><span></span></div>
@@ -863,4 +894,45 @@ applyTheme(localStorage.getItem('figacc-theme')||(matchMedia('(prefers-color-sch
  $('sample').innerHTML=c.samples.map(s=>`<option>${esc(s)}</option>`).join('');
  $('preset').innerHTML+=c.presets.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} - ${esc(p.title)}</option>`).join('');
  renderChips();loadTools();})();
+
+// ---------------- Visual check tab (separate mode): figure vs drawings of BIM elements, no tools
+const VZ={sel:new Set()};
+function visTargets(){const els=Object.values(S.meshInfo||{});if(!S.model||!els.length){$('vTargets').innerHTML='Load a model in the Demo tab first.';return}
+ const cls=[...new Set(els.map(e=>e.class))].sort();const cur=$('vCls').value;$('vCls').innerHTML='<option value="">all classes</option>'+cls.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+ const q=$('vQ').value.trim().toLowerCase();const list=els.filter(e=>(!$('vCls').value||e.class===$('vCls').value)&&(!q||(e.name||'').toLowerCase().includes(q)||('#'+e.id).includes(q))&&e.class!=='IfcSpace').slice(0,400);
+ $('vTargets').innerHTML=list.length?list.map(e=>`<label><input type="checkbox" data-vt="${e.id}" ${VZ.sel.has(e.id)?'checked':''}> ${esc(e.name||'')} <span class="hint">${esc(e.class.replace('Ifc',''))} #${e.id}</span></label>`).join('<br>'):'<span class="hint">No element matches.</span>';
+ $('vTargets').querySelectorAll('[data-vt]').forEach(x=>x.onchange=()=>{const i=+x.dataset.vt;x.checked?VZ.sel.add(i):VZ.sel.delete(i);$('vCount').textContent=VZ.sel.size?`${VZ.sel.size} chosen`:''});
+ $('vCount').textContent=VZ.sel.size?`${VZ.sel.size} chosen`:'';}
+function visClause(){const t=$('ctext').value.trim();$('vClause').innerHTML=t?`<b>${esc($('cid').value||'clause')}</b> ${esc($('ctitle').value)}<br><span class="hint">${esc(t.slice(0,220))}${t.length>220?'...':''}</span><br><span class="hint">${S.selected.length} figure(s)</span>`:'No clause yet: set one in the Demo tab (step 3), e.g. with "Run in Demo" on an atomic rule.';
+ $('vFigs').innerHTML=S.selected.length?S.selected.map(f=>`<figure style="margin:0"><img src="${figUrl(f)}"><figcaption class="hint">${esc(f.caption)}</figcaption></figure>`).join(''):'<span class="hint">No figure selected in the Demo tab.</span>';$('vSpec').textContent=backendSpec();}
+$('vCls').onchange=visTargets;$('vQ').oninput=visTargets;
+$('vAll').onclick=()=>{$('vTargets').querySelectorAll('[data-vt]').forEach(x=>{x.checked=true;VZ.sel.add(+x.dataset.vt)});$('vCount').textContent=`${VZ.sel.size} chosen`};
+$('vNone').onclick=()=>{VZ.sel.clear();visTargets()};
+const vDraw=(src,cap)=>`<figure><img src="${src}" data-big="1"><figcaption>${esc(cap)}</figcaption></figure>`;
+$('vDwg').addEventListener('click',e=>{if(e.target.dataset.big){$('dlgImg').src=e.target.src;$('dlgCap').textContent=e.target.nextElementSibling?.textContent||'';$('dlg').showModal()}});
+$('vPrev').onclick=async()=>{if(!S.model||!VZ.sel.size){$('vMsg').textContent='Pick a model and at least one target.';return}
+ const p=new URLSearchParams({ids:[...VZ.sel].join(','),view:$('vView').value,along:$('vAlong').value,labels:$('vLab').checked?'all':'targets'});
+ if($('vCut').value)p.set('cut',$('vCut').value);if($('vW').value&&$('vH').value){p.set('w',$('vW').value);p.set('h',$('vH').value)}
+ $('vMsg').textContent='Drawing...';try{const r=await fetch(`/api/models/${S.model.id}/snapshot?${p}`);if(!r.ok)throw new Error((await r.json()).detail||r.statusText);
+  const url=URL.createObjectURL(await r.blob());const m=JSON.parse(r.headers.get('X-Snapshot')||'{}');
+  if(!$('vDwg').querySelector('figure'))$('vDwg').innerHTML='';$('vDwg').insertAdjacentHTML('afterbegin',vDraw(url,`Preview: ${m.view||''}, window ${(m.window_mm||[]).join(' x ')} mm`));$('vMsg').textContent='';}
+ catch(e){$('vMsg').textContent=e.message}};
+function vLog(h){const l=$('vLog');if(l.classList.contains('hint')){l.innerHTML='';l.classList.remove('hint')}l.insertAdjacentHTML('beforeend',`<div style="margin:4px 0">${h}</div>`)}
+function vVerdicts(r){const v=r.verdicts||[];$('vVerd').innerHTML=`<table><tr><th>Target</th><th>Verdict</th><th>Observed in the drawings</th><th>Reason</th></tr>${v.map(x=>`<tr><td><b>${esc(x.target)}</b> ${x.id?elLink(x.id):esc(x.name||'')}</td><td><span class="badge vv-${esc(x.verdict)}">${esc(x.verdict)}</span></td><td>${esc(x.observed)}</td><td class="hint">${esc(x.reason)}</td></tr>`).join('')}</table>
+ <p><b>Interpretation</b> ${esc(r.interpretation||'')}</p><p><b>From the figure</b> ${esc(r.figure_findings||'')}</p><p class="hint"><b>Limitations</b> ${esc(r.limitations||'')}</p>`}
+$('vRun').onclick=async()=>{if(!S.model||!VZ.sel.size){$('vMsg').textContent='Pick a model and at least one target.';return}if(!$('ctext').value.trim()&&$('vInputs').value!=='figure'){$('vMsg').textContent='Set a clause in the Demo tab first.';return}
+ const fv=[...document.querySelectorAll('[data-fv]:checked')].map(x=>x.dataset.fv);$('vRun').disabled=true;$('vDwg').innerHTML='';$('vVerd').innerHTML='-';$('vLog').innerHTML='-';$('vLog').classList.add('hint');$('vMsg').textContent='Starting...';
+ try{const {id}=await api('/api/visual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,clause_id:$('cid').value.trim()||'clause',title:$('ctitle').value,text:$('ctext').value,figures:S.selected,inputs:$('vInputs').value,targets:[...VZ.sel],first_views:fv,backend:backendSpec(),api_key:$('apikey').value||null})});
+  const es=new EventSource(`/api/runs/${id}/events`);es.addEventListener('end',()=>{es.close();$('vRun').disabled=false;loadVisPast()});es.onerror=()=>{es.close();$('vRun').disabled=false};
+  es.onmessage=m=>{const e=JSON.parse(m.data);
+   if(e.type==='drawing'){$('vDwg').insertAdjacentHTML('beforeend',vDraw(`/api/visual/${id}/drawings/${e.file}`,e.text));vLog(`<span class="hint">D${e.n}: ${esc(e.args.view)} ${esc(JSON.stringify(e.args))}</span>`);$('vMsg').textContent=`${e.n} drawing(s)`}
+   else if(e.type==='text')vLog(esc(e.text))
+   else if(e.type==='verdicts')vVerdicts(e)
+   else if(e.type==='done'){$('vMsg').textContent=`Done. ${e.usage.input_tokens} in / ${e.usage.output_tokens} out tokens. Logged in webdata/visual/${e.run}/`}
+   else if(e.type==='error'){$('vMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};}
+ catch(e){$('vMsg').textContent=e.message;$('vRun').disabled=false}};
+async function loadVisPast(){try{const r=await api('/api/visual');$('vPast').innerHTML=r.length?`<table>${r.slice(0,20).map(x=>`<tr><td><a class="el" data-vr="${esc(x.id)}">${esc(x.started||x.id)}</a><br><span class="hint">${esc(x.clause||'')} · ${esc(x.model||'')} · ${esc(x.inputs||'')}</span></td><td class="hint">${x.error?'<span class="err">failed</span>':`${x.counts.pass}✓ ${x.counts.fail}✗ ${x.counts.cannot_tell+x.counts.not_applicable}?`}<br>${x.drawings} drw</td></tr>`).join('')}</table>`:'none';
+ $('vPast').querySelectorAll('[data-vr]').forEach(a=>a.onclick=async()=>{const d=await api(`/api/visual/${encodeURIComponent(a.dataset.vr)}`);$('vDwg').innerHTML=(d.drawings||[]).map(x=>vDraw(`/api/visual/${a.dataset.vr}/drawings/${x.file}`,x.text)).join('')||'<span class="hint">No drawings.</span>';
+  if(d.result&&d.result.verdicts)vVerdicts(d.result);else $('vVerd').innerHTML=`<span class="err">${esc(d.error||'no verdicts')}</span>`;$('vLog').classList.add('hint');$('vLog').textContent=`Run ${a.dataset.vr}: ${d.clause} · ${d.model} · ${d.inputs}. Prompt and transcript are in webdata/visual/${a.dataset.vr}/.`})}catch{}}
+document.querySelector('nav button[data-p="vis"]').addEventListener('click',()=>{visClause();visTargets();loadVisPast()});
 </script></body></html>

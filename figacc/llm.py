@@ -33,7 +33,9 @@ class Turn:
     usage: dict = field(default_factory=dict)
 
 
-def _b64(path: Path) -> tuple[str, str]:
+def _b64(path: Path | bytes) -> tuple[str, str]:
+    if isinstance(path, (bytes, bytearray)):  # a PNG made in memory (BIM snapshots)
+        return "image/png", base64.standard_b64encode(path).decode()
     mime = mimetypes.guess_type(path.name)[0] or "image/png"
     return mime, base64.standard_b64encode(path.read_bytes()).decode()
 
@@ -45,8 +47,8 @@ class Backend:
 
     def step(self) -> Turn: ...
 
-    def add_results(self, results: list[tuple[str, str, bool]]) -> None:
-        """results: (tool_call_id, content, is_error)"""
+    def add_results(self, results: list[tuple]) -> None:
+        """results: (tool_call_id, content, is_error[, images]) where images is a list of PNG bytes or paths"""
 
 
 class AnthropicBackend(Backend):
@@ -93,12 +95,17 @@ class AnthropicBackend(Backend):
         return Turn(text, calls, done=not calls, usage=usage)
 
     def add_results(self, results):
-        self.messages.append(
-            {
-                "role": "user",
-                "content": [{"type": "tool_result", "tool_use_id": i, "content": c, "is_error": e} for i, c, e in results],
-            }
-        )
+        blocks = []
+        for i, c, e, *rest in results:
+            imgs = rest[0] if rest else []
+            if imgs:
+                content = [{"type": "text", "text": c}] + [
+                    {"type": "image", "source": {"type": "base64", "media_type": m, "data": d}} for m, d in map(_b64, imgs)
+                ]
+            else:
+                content = c
+            blocks.append({"type": "tool_result", "tool_use_id": i, "content": content, "is_error": e})
+        self.messages.append({"role": "user", "content": blocks})
 
 
 class OpenRouterBackend(Backend):
@@ -159,8 +166,16 @@ class OpenRouterBackend(Backend):
         return Turn(msg.content or "", calls, done=not calls, usage=usage)
 
     def add_results(self, results):
-        for i, c, e in results:
+        pics = []
+        for i, c, e, *rest in results:
             self.messages.append({"role": "tool", "tool_call_id": i, "content": ("ERROR: " if e else "") + c})
+            pics += [(i, p) for p in (rest[0] if rest else [])]
+        if pics:  # tool messages carry text only here, so images follow in one user message
+            content = [{"type": "text", "text": "Images returned by the tool call(s) above, in order: " + ", ".join(i for i, _ in pics)}]
+            for _, p in pics:
+                m, d = _b64(p)
+                content.append({"type": "image_url", "image_url": {"url": f"data:{m};base64,{d}"}})
+            self.messages.append({"role": "user", "content": content})
 
 
 # newest model of each family is suggested first: (label, id prefix, required word, excluded words)

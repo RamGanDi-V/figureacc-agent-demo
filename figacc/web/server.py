@@ -24,7 +24,7 @@ from pathlib import Path
 
 import yaml
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse, FileResponse, HTMLResponse, StreamingResponse
+from fastapi.responses import JSONResponse, FileResponse, HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -40,6 +40,8 @@ from ..report import _jsonable
 from ..stats import load_records, tool_stats
 from ..layout import DEFAULT_PRESET, LAYOUT_PRESETS, available as _docling_ok
 from ..tools import REGISTRY
+from ..snapshot import render as render_snapshot
+from ..visual import list_runs as list_visual_runs, run_visual
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "webdata"
@@ -812,3 +814,92 @@ def replay(req: ReplayRequest):
         evs.append({"type": "node", "node": asdict(n), "summary": out, "result": trace.results.get(n.id), "error": trace.errors.get(n.id)})
     evs.append({"type": "done", "graph": g.to_json(), "rule_stats": g.provenance_stats(), "kept": [n.id for n in g.prune().nodes] if g.outputs else [n.id for n in g.nodes], "limitations": "", "usage": {}})
     return _jsonable({"events": evs})
+
+
+# ----------------------------------------------------------------------------- visual comparison (separate mode)
+# Regulation figure next to drawings of BIM elements; the model judges by looking. Not part of the
+# tool-composition experiments. Runs are logged under webdata/visual/<id>/.
+
+
+def _visual_dir() -> Path:
+    return DATA / "visual"
+
+
+@app.get("/api/models/{mid}/snapshot")
+def model_snapshot(mid: str, ids: str, view: str = "plan", along: str = "x", cut: float | None = None, w: float | None = None, h: float | None = None,
+                   cu: float | None = None, cv: float | None = None, labels: str = "targets"):
+    """PNG drawing of elements (comma-separated STEP ids): plan, section or elevation."""
+    m = _model(mid)
+    try:
+        targets = [int(x) for x in ids.split(",") if x.strip()]
+        snap = render_snapshot(m, targets, view=view, along=along, cut_mm=cut, window_mm=[w, h] if w and h else None,
+                               center_mm=[cu, cv] if cu is not None and cv is not None else None, labels=labels)
+    except (ValueError, KeyError, RuntimeError) as e:
+        raise HTTPException(400, str(e)) from e
+    return Response(snap.png, media_type="image/png", headers={"X-Snapshot": json.dumps(_jsonable(snap.meta))[:7000]})
+
+
+class VisualRequest(BaseModel):
+    model_id: str
+    clause_id: str = ""
+    title: str = ""
+    text: str = ""
+    task: str = ""
+    task_title: str = ""
+    figures: list[dict] = []
+    inputs: str = "text+figure"  # or "figure" / "text"
+    targets: list[int]
+    first_views: list[str] = ["plan"]
+    backend: str = "anthropic"
+    api_key: str | None = None
+    max_drawings: int = 16
+
+
+def _visual_job(job: dict, req: VisualRequest):
+    try:
+        model = _model(req.model_id)
+        clause = {"id": req.clause_id, "title": req.title or req.clause_id, "text": req.text, "task": req.task, "task_title": req.task_title,
+                  "figures": [{"caption": f.get("caption", "")} for f in req.figures], "figure_paths": [_figure_path(f) for f in req.figures]}
+        provider = req.backend.split(":")[0]
+        env = {"anthropic": "ANTHROPIC_API_KEY", "openrouter": "OPENROUTER_API_KEY"}.get(provider)
+        if env and not (req.api_key or os.environ.get(env)):
+            raise RuntimeError(f"No {provider} API key. Add {env} to .env and restart, or paste a key in the API key field.")
+        backend = make_backend(req.backend, api_key=req.api_key or None)
+        run = run_visual(model, clause, req.targets, backend, _visual_dir(), inputs=req.inputs, first_views=tuple(v for v in req.first_views if v),
+                         max_drawings=req.max_drawings, run_id=job["id"], on_event=lambda e: _event(job, _jsonable(e)))
+        tokens = {k: sum((u.get(k) or 0) for u in run.usage) for k in ("input_tokens", "output_tokens")}
+        _event(job, {"type": "done", "result": _jsonable(run.result), "usage": tokens, "run": run.id})
+    except Exception as e:
+        _event(job, {"type": "error", "message": str(e), "trace": traceback.format_exc()[-1500:]})
+    finally:
+        job["finished"] = True
+
+
+@app.post("/api/visual")
+def start_visual(req: VisualRequest):
+    jid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
+    job = {"id": jid, "events": [], "finished": False, "t0": time.time()}
+    JOBS[jid] = job  # events stream through /api/runs/{jid}/events
+    threading.Thread(target=_visual_job, args=(job, req), daemon=True).start()
+    return {"id": jid}
+
+
+@app.get("/api/visual")
+def visual_runs():
+    return list_visual_runs(_visual_dir())
+
+
+@app.get("/api/visual/{rid}")
+def visual_run(rid: str):
+    p = _visual_dir() / Path(rid).name / "run.json"
+    if not p.exists():
+        raise HTTPException(404, "No such visual run.")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+@app.get("/api/visual/{rid}/drawings/{name}")
+def visual_drawing(rid: str, name: str):
+    p = _visual_dir() / Path(rid).name / "drawings" / Path(name).name
+    if not p.exists():
+        raise HTTPException(404, "No such drawing.")
+    return FileResponse(p, media_type="image/png")

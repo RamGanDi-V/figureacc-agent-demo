@@ -142,6 +142,21 @@ changed**: for each rule whose accuracy moved between text only and text + figur
 that differ, their provenance and evidence, and whether the figure value matches the reference.
 It also gives the mean gain by figure role (F1-F5 from the confirmed atomic rules).
 
+## Visual check tab (separate mode, for a follow-up study)
+
+Not part of the tool-composition experiments and not a condition there. The vision model gets the
+clause (text, figures or both) and orthographic drawings of the target elements you tick, rendered
+from the IFC model by `figacc/snapshot.py`: plan (horizontal cut, default 1 m above the lowest
+target), section (vertical cut, cut elements filled, material layers of horizontal elements drawn and
+listed) or elevation, with millimetre ticks, a scale bar, overall dimensions and tags T1, T2, ....
+It may ask for more drawings with one generic tool, `render_view` (view, cut position, zoom window),
+and then submits one verdict per target (pass / fail / not_applicable / cannot_tell) with what it read
+from the drawings. It has no measuring or checking tools. "Draw" previews a drawing without a model.
+
+Every run is logged under `webdata/visual/<run id>/`: `prompt.txt`, `drawings/*.png`, `transcript.json`
+and `run.json` (targets, drawings with their parameters, verdicts, token use). From Python:
+`figacc.visual.run_visual(model, clause, target_ids, backend, out_dir)`.
+
 ## Graph editor
 
 The Demo tab shows the rule graph as a data-flow diagram: each node has named input ports on the
