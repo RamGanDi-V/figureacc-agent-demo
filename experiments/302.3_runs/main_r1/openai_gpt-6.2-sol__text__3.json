@@ -1,0 +1,394 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text",
+  "repeat": 3,
+  "ok": true,
+  "verdicts": "{\"G-1\": true, \"G-2\": false, \"G-3\": true, \"FD-4\": false, \"FD-5\": true}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "short_side",
+  "key_ok": true,
+  "threshold": 13,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "default",
+  "key_evidence": "Use the shorter side of each opening's minimum bounding rectangle as the sphere-passage proxy; the clause specifies a sphere but no rectangular measurement datum.",
+  "node_f1": 0.6,
+  "edge_f1": 0.25,
+  "chain": "select_by_class > select_by_class > combine_sets > measure_openings > filter_by_value > measure_openings > check_values",
+  "nodes": 7,
+  "explored": 7,
+  "tool_errors": 0,
+  "steps": 8,
+  "malformed_provenance": 0,
+  "input_tokens": 67754,
+  "output_tokens": 776,
+  "figure_findings": "none",
+  "seconds": 19.0
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 3,
+    "default": 4,
+    "text": 3
+   },
+   "total": 10,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__302.3#r1",
+  "clause_title": "Openings",
+  "interpretation": "Check modeled openings in floor coverings and floor-waste or floor-trap fittings. For each element with detected openings, compare the largest short side of the openings’ minimum bounding rectangles with the 13 mm limit, inclusive. The check addresses opening size only, not orientation relative to travel.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists floor traps and floor wastes, including G-1 through G-3 and FD-4 through FD-5."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcCovering"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "The inventory represents floor finishes as IfcCovering."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n1",
+     "b": "n2",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Both selected sets represent modeled floor surfaces or fittings in those surfaces."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n3",
+     "dimension": "short_side"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "default",
+      "evidence": "Use the shorter side of each opening's minimum bounding rectangle as the sphere-passage proxy; the clause specifies a sphere but no rectangular measurement datum."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "filter_by_value",
+    "args": {
+     "input": "n4",
+     "operator": ">",
+     "threshold": 0
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Keep positive measured openings only; null values are not opening measurements."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Zero separates a positive opening width from no measurable opening; it is not the regulatory limit."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n5",
+     "dimension": "short_side"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "default",
+      "evidence": "Use the largest short-side width across detected openings per element as a plan-geometry proxy for sphere passage."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "check_values",
+    "args": {
+     "input": "n6",
+     "operator": "<=",
+     "threshold": 13,
+     "requirement": "Openings shall not allow passage of a sphere more than ½ inch (13 mm) diameter."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "“more than” prohibits exceeding the limit; equality is allowed."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "“(13 mm) diameter”"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "The requested sphere-passage requirement of 302.3."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n7"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r1 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nOpenings in floor or ground surfaces shall not allow passage of a sphere more than ½ inch (13 mm) diameter\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists floor traps and floor wastes, including G-1 through G-3 and FD-4 through FD-5."
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "The inventory represents floor finishes as IfcCovering."
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "combine_sets",
+   "args": {
+    "a": "n1",
+    "b": "n2",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Both selected sets represent modeled floor surfaces or fittings in those surfaces."
+     }
+    ]
+   },
+   "result": "10 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899, G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "measure_openings",
+   "args": {
+    "input": "n3",
+    "dimension": "short_side",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "default",
+      "evidence": "Use the shorter side of each opening's minimum bounding rectangle as the sphere-passage proxy; the clause specifies a sphere but no rectangular measurement datum."
+     }
+    ]
+   },
+   "result": "10 values: CP-1#795=None mm; CP-2#821=None mm; CT-3#848=None mm; CP-4#874=None mm; VF-5#899=None mm; G-1#1023=12.0 mm; G-2#1143=15.0 mm; G-3#1263=12.0 mm; FD-4#1335=13.9 mm; FD-5#1455=12.0 mm"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 1023, \"guid\": \"0lEQhPYlz1xBL90O5IkdhS\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-1\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1143, \"guid\": \"0ZOcCEMwjDV9KBaQ0G8SKI\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-2\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1263, \"guid\": \"0UaimHzmbDTeOWopWkFzQA\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-3\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1335, \"guid\": \"2AfQoverP6jfrucNSq3ulo\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-4\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1455, \"guid\": \"1wN1uLXTzEePUmSy3MN7ou\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-5\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_value",
+   "args": {
+    "input": "n4",
+    "operator": ">",
+    "threshold": 0,
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Keep positive measured openings only; null values are not opening measurements."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Zero separates a positive opening width from no measurable opening; it is not the regulatory limit."
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "measure_openings",
+   "args": {
+    "input": "n5",
+    "dimension": "short_side",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "default",
+      "evidence": "Use the largest short-side width across detected openings per element as a plan-geometry proxy for sphere passage."
+     }
+    ]
+   },
+   "result": "5 values: G-1#1023=12.0 mm; G-2#1143=15.0 mm; G-3#1263=12.0 mm; FD-4#1335=13.9 mm; FD-5#1455=12.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "check_values",
+   "args": {
+    "input": "n6",
+    "operator": "<=",
+    "threshold": 13,
+    "requirement": "Openings shall not allow passage of a sphere more than ½ inch (13 mm) diameter.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "“more than” prohibits exceeding the limit; equality is allowed."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "“(13 mm) diameter”"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "The requested sphere-passage requirement of 302.3."
+     }
+    ]
+   },
+   "result": "5 checked, 2 fail. G-1#1023: 12.0 -> PASS; G-2#1143: 15.0 -> FAIL; G-3#1263: 12.0 -> PASS; FD-4#1335: 13.9 -> FAIL; FD-5#1455: 12.0 -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n7"
+    ],
+    "interpretation": "Check modeled openings in floor coverings and floor-waste or floor-trap fittings. For each element with detected openings, compare the largest short side of the openings’ minimum bounding rectangles with the 13 mm limit, inclusive. The check addresses opening size only, not orientation relative to travel.",
+    "figure_findings": "none",
+    "limitations": "The short side is a plan-based proxy and can overstate actual sphere passage for irregular openings; the tool does not test the three-dimensional passage path. Floor coverings returned no detected openings, and gaps between separate elements or unmodeled openings are not evaluated. No elements were identifiable as qualifying for the exceptions in 407.4.3, 409.4.3, 410.4, 810.5.3 or 810.10; applicability of those exceptions was not independently verified."
+   }
+  }
+ ],
+ "interpretation": "Check modeled openings in floor coverings and floor-waste or floor-trap fittings. For each element with detected openings, compare the largest short side of the openings’ minimum bounding rectangles with the 13 mm limit, inclusive. The check addresses opening size only, not orientation relative to travel.",
+ "figure_findings": "none",
+ "limitations": "The short side is a plan-based proxy and can overstate actual sphere passage for irregular openings; the tool does not test the three-dimensional passage path. Floor coverings returned no detected openings, and gaps between separate elements or unmodeled openings are not evaluated. No elements were identifiable as qualifying for the exceptions in 407.4.3, 409.4.3, 410.4, 810.5.3 or 810.10; applicability of those exceptions was not independently verified.",
+ "trace_errors": {}
+}

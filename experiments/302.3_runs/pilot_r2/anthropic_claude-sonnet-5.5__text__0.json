@@ -1,0 +1,808 @@
+{
+ "row": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"G-1\": true, \"G-2\": true, \"G-3\": false}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "opening_long_axis/long_axis",
+  "key_ok": true,
+  "threshold": 85,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "long dimension of opening",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > select_by_class > measure_openings > filter_by_value > relate_container > measure_angle > check_values",
+  "nodes": 7,
+  "explored": 8,
+  "tool_errors": 0,
+  "steps": 7,
+  "malformed_provenance": 87,
+  "input_tokens": 118672,
+  "output_tokens": 1848,
+  "figure_findings": "none (no figure attached)",
+  "seconds": 15.9
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 3,
+    "text": 3,
+    "default": 1,
+    "malformed": 87
+   },
+   "total": 94,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__302.3#r2",
+  "clause_title": "Openings",
+  "interpretation": "Grates and floor drains (IfcWasteTerminal) were selected, and each one's largest floor opening was measured. Openings with an aspect ratio above 1.5 count as elongated. Each elongated grate was paired with the space that contains it. The long axis of that space stands in for the dominant direction of travel. The angle between the opening's long axis and the space's long axis must be at least 85°, which allows 5° of tolerance on perpendicular. G-3 fails at 0°. G-1 and G-2 pass at 90°.",
+  "figure_findings": "none (no figure attached)",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "grates/floor drains with openings"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "spaces give travel direction"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n1",
+     "dimension": "aspect_ratio"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "elongated openings"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "filter_by_value",
+    "args": {
+     "input": "n3",
+     "operator": ">",
+     "threshold": 1.5
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "elongated = aspect ratio clearly above 1 (square openings excluded)"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "relate_container",
+    "args": {
+     "sources": "n5",
+     "targets": "n2"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n5",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "targets",
+      "source": "model_data",
+      "evidence": "corridor long axis taken as dominant direction of travel"
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "measure_angle",
+    "args": {
+     "pairs": "n6",
+     "source_axis": "opening_long_axis",
+     "target_axis": "long_axis"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "source_axis",
+      "source": "text",
+      "evidence": "long dimension of opening"
+     },
+     {
+      "arg": "target_axis",
+      "source": "text",
+      "evidence": "dominant travel direction approximated by corridor long axis"
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "check_values",
+    "args": {
+     "input": "n7",
+     "operator": ">=",
+     "threshold": 85,
+     "requirement": "long dimension perpendicular (90°) to dominant direction of travel"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "["
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "{"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "g"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ">"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "t"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "h"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "s"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "h"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "o"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "l"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "d"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ","
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "s"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "o"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "u"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "c"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ":"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "t"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "x"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "t"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ","
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "v"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "i"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "d"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "n"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "c"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ":"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "p"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "p"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "n"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "d"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "i"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "c"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "u"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "l"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "="
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "9"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "0"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "°"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ","
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "5"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "°"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "t"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "o"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "l"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "n"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "c"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "}"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "]"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n8"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r2 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nElongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "grates/floor drains with openings"
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "spaces give travel direction"
+     }
+    ]
+   },
+   "result": "4 elements: Corridor#274, Toilet A#298, Toilet B#321, Office#344"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_openings",
+   "args": {
+    "input": "n1",
+    "dimension": "aspect_ratio",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "elongated openings"
+     }
+    ]
+   },
+   "result": "5 values: G-1#1023=5.0 ratio; G-2#1143=4.0 ratio; G-3#1263=5.0 ratio; FD-4#1335=1.0 ratio; FD-5#1455=1.0 ratio"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "relate_container",
+   "args": {
+    "sources": "n1",
+    "targets": "n2",
+    "provenance": [
+     {
+      "arg": "targets",
+      "source": "model_data",
+      "evidence": "space the grate lies in; its long axis approximates travel direction"
+     }
+    ]
+   },
+   "result": "5 pairs: G-1#1023 -> Corridor#274; G-2#1143 -> Corridor#274; G-3#1263 -> Corridor#274; FD-4#1335 -> Corridor#274; FD-5#1455 -> Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_value",
+   "args": {
+    "input": "n3",
+    "operator": ">",
+    "threshold": 1.5,
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "elongated = aspect ratio clearly above 1 (square openings excluded)"
+     }
+    ]
+   },
+   "result": "3 elements: G-1#1023, G-2#1143, G-3#1263"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "relate_container",
+   "args": {
+    "sources": "n5",
+    "targets": "n2",
+    "provenance": [
+     {
+      "arg": "targets",
+      "source": "model_data",
+      "evidence": "corridor long axis taken as dominant direction of travel"
+     }
+    ]
+   },
+   "result": "3 pairs: G-1#1023 -> Corridor#274; G-2#1143 -> Corridor#274; G-3#1263 -> Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_angle",
+   "args": {
+    "pairs": "n6",
+    "source_axis": "opening_long_axis",
+    "target_axis": "long_axis",
+    "provenance": [
+     {
+      "arg": "source_axis",
+      "source": "text",
+      "evidence": "long dimension of opening"
+     },
+     {
+      "arg": "target_axis",
+      "source": "text",
+      "evidence": "dominant travel direction approximated by corridor long axis"
+     }
+    ]
+   },
+   "result": "3 values: G-1#1023=90.0 deg; G-2#1143=90.0 deg; G-3#1263=0.0 deg"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "check_values",
+   "args": {
+    "input": "n7",
+    "operator": ">=",
+    "threshold": 85,
+    "requirement": "long dimension perpendicular (90°) to dominant direction of travel",
+    "provenance": "[{\"arg\">threshold\", \"source\": \"text\", \"evidence\": \"perpendicular = 90°, 5° tolerance\"}]"
+   },
+   "result": "3 checked, 1 fail. G-1#1023: 90.0 -> PASS; G-2#1143: 90.0 -> PASS; G-3#1263: 0.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n8"
+    ],
+    "interpretation": "Grates and floor drains (IfcWasteTerminal) were selected, and each one's largest floor opening was measured. Openings with an aspect ratio above 1.5 count as elongated. Each elongated grate was paired with the space that contains it. The long axis of that space stands in for the dominant direction of travel. The angle between the opening's long axis and the space's long axis must be at least 85°, which allows 5° of tolerance on perpendicular. G-3 fails at 0°. G-1 and G-2 pass at 90°.",
+    "figure_findings": "none (no figure attached)",
+    "limitations": "The dominant direction of travel is only approximated by the long axis of the containing space. Real circulation paths are not modelled. The 1.5 aspect-ratio cutoff for \"elongated\" and the 5° tolerance are my assumptions. The clause does not give either value. The sphere-diameter part of the clause and its exceptions are not checked here."
+   }
+  }
+ ],
+ "interpretation": "Grates and floor drains (IfcWasteTerminal) were selected, and each one's largest floor opening was measured. Openings with an aspect ratio above 1.5 count as elongated. Each elongated grate was paired with the space that contains it. The long axis of that space stands in for the dominant direction of travel. The angle between the opening's long axis and the space's long axis must be at least 85°, which allows 5° of tolerance on perpendicular. G-3 fails at 0°. G-1 and G-2 pass at 90°.",
+ "figure_findings": "none (no figure attached)",
+ "limitations": "The dominant direction of travel is only approximated by the long axis of the containing space. Real circulation paths are not modelled. The 1.5 aspect-ratio cutoff for \"elongated\" and the 5° tolerance are my assumptions. The clause does not give either value. The sphere-diameter part of the clause and its exceptions are not checked here.",
+ "trace_errors": {}
+}

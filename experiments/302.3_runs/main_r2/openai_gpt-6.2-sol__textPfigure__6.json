@@ -1,0 +1,485 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "repeat": 6,
+  "ok": true,
+  "verdicts": "{\"G-1\": true, \"G-2\": true, \"G-3\": false}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "opening_long_axis/long_axis",
+  "key_ok": true,
+  "threshold": 90,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text+figure",
+  "key_evidence": "The long dimension is that of the slot itself, not the outside of the grate.",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > select_by_class > measure_openings > filter_by_value > relate_container > measure_angle > check_values",
+  "nodes": 7,
+  "explored": 11,
+  "tool_errors": 0,
+  "steps": 7,
+  "malformed_provenance": 0,
+  "input_tokens": 69915,
+  "output_tokens": 1239,
+  "figure_findings": "Figure 302.3 identifies the individual slot’s long dimension, rather than the overall grate axis, as the measurement datum and shows it perpendicular to the bidirectional travel arrow. The 13 mm dimension is across the slot and is not tested by this orientation-only rule.",
+  "seconds": 24.0
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 3,
+    "text+figure": 4,
+    "default": 2,
+    "text": 1
+   },
+   "total": 10,
+   "figure_share": 0.4
+  },
+  "clause_id": "ADA-Standards__302.3#r2",
+  "clause_title": "Openings",
+  "interpretation": "Measure the aspect ratios of modeled floor-waste and floor-trap openings and use a fitted rectangle with long side greater than short side as the elongation criterion. Pair each qualifying element with its containing space; all three are in the Corridor, whose long plan axis is used as the dominant travel direction. Require a 90° plan angle between the long axis of the element’s largest opening and that travel axis. G-1 and G-2 pass at 90°; G-3 fails at 0°.",
+  "figure_findings": "Figure 302.3 identifies the individual slot’s long dimension, rather than the overall grate axis, as the measurement datum and shows it perpendicular to the bidirectional travel arrow. The 13 mm dimension is across the slot and is not tested by this orientation-only rule.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "G-1–G-3 and FD-4–FD-5 are modeled as floor traps/wastes."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Spaces include the modeled Corridor, a candidate travel path."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n1",
+     "dimension": "aspect_ratio"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text+figure",
+      "evidence": "Elongated openings have a distinct long dimension; figure shows slots longer than wide."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "filter_by_value",
+    "args": {
+     "input": "n4",
+     "operator": ">",
+     "threshold": 1
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Operational proxy requires the fitted long side to exceed the short side."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "1 is the equal-sides ratio; ADA supplies no numerical elongation cutoff."
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "relate_container",
+    "args": {
+     "sources": "n6",
+     "targets": "n2"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n6",
+     "n2"
+    ],
+    "provenance": []
+   },
+   {
+    "id": "n10",
+    "tool": "measure_angle",
+    "args": {
+     "pairs": "n9",
+     "source_axis": "opening_long_axis",
+     "target_axis": "long_axis"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n9"
+    ],
+    "provenance": [
+     {
+      "arg": "source_axis",
+      "source": "text+figure",
+      "evidence": "The long dimension is that of the slot itself, not the outside of the grate."
+     },
+     {
+      "arg": "target_axis",
+      "source": "model_data",
+      "evidence": "Use the modeled containing Corridor's long plan axis as a proxy for the dominant travel direction."
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "check_values",
+    "args": {
+     "input": "n10",
+     "operator": ">=",
+     "threshold": 90,
+     "requirement": "Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n10"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "Perpendicular means a right angle; in the tool's 0–90° range, ≥90° requires 90°."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Perpendicular long dimension to the travel arrows is 90°."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Second sentence of ADA 302.3."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n11"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [
+    "p104_f6.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r2 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nElongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nAttached figure(s):\n- Figure 302.3 Elongated Openings in Floor or Ground Surfaces\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p104_f6.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "G-1–G-3 and FD-4–FD-5 are modeled as floor traps/wastes."
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Spaces include the modeled Corridor, a candidate travel path."
+     }
+    ]
+   },
+   "result": "4 elements: Corridor#274, Toilet A#298, Toilet B#321, Office#344"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists floor finish elements as IfcCovering."
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "measure_openings",
+   "args": {
+    "input": "n1",
+    "dimension": "aspect_ratio",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text+figure",
+      "evidence": "Elongated openings have a distinct long dimension; figure shows slots longer than wide."
+     }
+    ]
+   },
+   "result": "5 values: G-1#1023=5.0 ratio; G-2#1143=4.0 ratio; G-3#1263=5.0 ratio; FD-4#1335=1.0 ratio; FD-5#1455=1.0 ratio"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "measure_openings",
+   "args": {
+    "input": "n3",
+    "dimension": "aspect_ratio",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text+figure",
+      "evidence": "Check modeled floor finish holes for a long dimension relative to width."
+     }
+    ]
+   },
+   "result": "5 values: CP-1#795=None ratio; CP-2#821=None ratio; CT-3#848=None ratio; CP-4#874=None ratio; VF-5#899=None ratio"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n2"
+   },
+   "result": "[{\"id\": 274, \"guid\": \"34ZrInJ1jESgpHAo7$h5Zd\", \"class\": \"IfcSpace\", \"name\": \"Corridor\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Corridor\", \"psets\": {\"Pset_SpaceCommon\": {\"Reference\": \"CORRIDOR\"}}}, {\"id\": 298, \"guid\": \"2PL$bUPC54Jw3oothOtV2Z\", \"class\": \"IfcSpace\", \"name\": \"Toilet A\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Toilet A\", \"psets\": {\"Pset_SpaceCommon\": {\"Reference\": \"TOILET\"}}}, {\"id\": 321, \"guid\": \"07JJLdxw5Dr8gCINxHpub_\", \"class\": \"IfcSpace\", \"name\": \"Toilet B\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Toilet B\", \"psets\": {\"Pset_SpaceCommon\": {\"Reference\": \"TOILET\"}}}, {\"id\": 344, \"guid\": \"2ECNZejDT8PvA$czRCh3mM\", \"class\": \"IfcSpace\", \"name\": \"Office\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Office\", \"psets\": {\"Pset_SpaceCommon\": {\"Reference\": \"OFFICE\"}}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 1023, \"guid\": \"0lEQhPYlz1xBL90O5IkdhS\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-1\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1143, \"guid\": \"0ZOcCEMwjDV9KBaQ0G8SKI\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-2\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1263, \"guid\": \"0UaimHzmbDTeOWopWkFzQA\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-3\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1335, \"guid\": \"2AfQoverP6jfrucNSq3ulo\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-4\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1455, \"guid\": \"1wN1uLXTzEePUmSy3MN7ou\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-5\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "filter_by_value",
+   "args": {
+    "input": "n4",
+    "operator": ">",
+    "threshold": 1,
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Operational proxy requires the fitted long side to exceed the short side."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "1 is the equal-sides ratio; ADA supplies no numerical elongation cutoff."
+     }
+    ]
+   },
+   "result": "3 elements: G-1#1023, G-2#1143, G-3#1263"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n2",
+    "attribute": "Name",
+    "operator": "equals",
+    "value": "Corridor",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inspected space Name identifies the corridor."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Exact match selects the named corridor."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "The model identifies Corridor as its circulation space."
+     }
+    ]
+   },
+   "result": "1 elements: Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n6",
+    "relation": "contained_in",
+    "target": "n7",
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "default",
+      "evidence": "Use plan-centre containment to identify candidates on the modeled corridor floor."
+     }
+    ]
+   },
+   "result": "3 elements: G-1#1023, G-2#1143, G-3#1263"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "relate_container",
+   "args": {
+    "sources": "n6",
+    "targets": "n2",
+    "provenance": []
+   },
+   "result": "3 pairs: G-1#1023 -> Corridor#274; G-2#1143 -> Corridor#274; G-3#1263 -> Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "measure_angle",
+   "args": {
+    "pairs": "n9",
+    "source_axis": "opening_long_axis",
+    "target_axis": "long_axis",
+    "provenance": [
+     {
+      "arg": "source_axis",
+      "source": "text+figure",
+      "evidence": "The long dimension is that of the slot itself, not the outside of the grate."
+     },
+     {
+      "arg": "target_axis",
+      "source": "model_data",
+      "evidence": "Use the modeled containing Corridor's long plan axis as a proxy for the dominant travel direction."
+     }
+    ]
+   },
+   "result": "3 values: G-1#1023=90.0 deg; G-2#1143=90.0 deg; G-3#1263=0.0 deg"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "check_values",
+   "args": {
+    "input": "n10",
+    "operator": ">=",
+    "threshold": 90,
+    "requirement": "Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "Perpendicular means a right angle; in the tool's 0–90° range, ≥90° requires 90°."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Perpendicular long dimension to the travel arrows is 90°."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Second sentence of ADA 302.3."
+     }
+    ]
+   },
+   "result": "3 checked, 1 fail. G-1#1023: 90.0 -> PASS; G-2#1143: 90.0 -> PASS; G-3#1263: 0.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n11"
+    ],
+    "interpretation": "Measure the aspect ratios of modeled floor-waste and floor-trap openings and use a fitted rectangle with long side greater than short side as the elongation criterion. Pair each qualifying element with its containing space; all three are in the Corridor, whose long plan axis is used as the dominant travel direction. Require a 90° plan angle between the long axis of the element’s largest opening and that travel axis. G-1 and G-2 pass at 90°; G-3 fails at 0°.",
+    "figure_findings": "Figure 302.3 identifies the individual slot’s long dimension, rather than the overall grate axis, as the measurement datum and shows it perpendicular to the bidirectional travel arrow. The 13 mm dimension is across the slot and is not tested by this orientation-only rule.",
+    "limitations": "The angle tool reports only the largest opening per element; other elongated slots need separate verification if their orientations differ. The corridor’s long plan axis is a proxy, not an independently modeled travel path. No openings were detected in the modeled floor coverings; unmodeled openings are not assessed. The sphere-passage limit and its cited exceptions are not evaluated by this orientation check."
+   }
+  }
+ ],
+ "interpretation": "Measure the aspect ratios of modeled floor-waste and floor-trap openings and use a fitted rectangle with long side greater than short side as the elongation criterion. Pair each qualifying element with its containing space; all three are in the Corridor, whose long plan axis is used as the dominant travel direction. Require a 90° plan angle between the long axis of the element’s largest opening and that travel axis. G-1 and G-2 pass at 90°; G-3 fails at 0°.",
+ "figure_findings": "Figure 302.3 identifies the individual slot’s long dimension, rather than the overall grate axis, as the measurement datum and shows it perpendicular to the bidirectional travel arrow. The 13 mm dimension is across the slot and is not tested by this orientation-only rule.",
+ "limitations": "The angle tool reports only the largest opening per element; other elongated slots need separate verification if their orientations differ. The corridor’s long plan axis is a proxy, not an independently modeled travel path. No openings were detected in the modeled floor coverings; unmodeled openings are not assessed. The sphere-passage limit and its cited exceptions are not evaluated by this orientation check.",
+ "trace_errors": {}
+}

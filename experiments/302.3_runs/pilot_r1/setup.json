@@ -1,0 +1,37 @@
+{
+ "clause": {
+  "id": "ADA-Standards__302.3#r1",
+  "title": "Openings",
+  "text": "302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.",
+  "task": "Openings in floor or ground surfaces shall not allow passage of a sphere more than ½ inch (13 mm) diameter",
+  "task_title": "Opening size",
+  "figures": [
+   {
+    "caption": "Figure 302.3 Elongated Openings in Floor or Ground Surfaces"
+   }
+  ],
+  "figure_paths": [
+   "C:\\Users\\go82gov\\figureacc-agent-demo\\webdata\\docs\\src-ada-standards-pymupdf\\figures\\p104_f6.png"
+  ]
+ },
+ "reference_verdicts": {
+  "G-1": true,
+  "G-2": false,
+  "G-3": true,
+  "FD-4": false,
+  "FD-5": true
+ },
+ "rule": "302.3#r1",
+ "models": [
+  "google/gemini-3.8-flash",
+  "openai/gpt-6.2-sol",
+  "anthropic/claude-sonnet-5.5",
+  "qwen/qwen4-35b-a3b"
+ ],
+ "conditions": [
+  "text",
+  "text+figure"
+ ],
+ "repeats": 1,
+ "neutral_desc": false
+}

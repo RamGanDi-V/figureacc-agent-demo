@@ -1,0 +1,321 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "repeat": 5,
+  "ok": true,
+  "verdicts": "{\"CP-1\": null, \"CP-2\": null, \"CT-3\": null, \"CP-4\": null, \"VF-5\": null, \"G-1\": true, \"G-2\": false, \"G-3\": true, \"FD-4\": false, \"FD-5\": true}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "short_side",
+  "key_ok": true,
+  "threshold": 13,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "figure",
+  "key_evidence": "The ½ max / 13 dimension runs between the two long edges of a slot, across its short clear dimension in plan.",
+  "node_f1": 0.75,
+  "edge_f1": 0.333,
+  "chain": "select_by_class > select_by_class > combine_sets > measure_openings > check_values",
+  "nodes": 5,
+  "explored": 5,
+  "tool_errors": 0,
+  "steps": 6,
+  "malformed_provenance": 0,
+  "input_tokens": 57662,
+  "output_tokens": 693,
+  "figure_findings": "Figure 302.3 locates the 13 mm dimension across the clear gap between the long edges of a slot, not along its length or diagonal.",
+  "seconds": 16.2
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 3,
+    "figure": 1,
+    "text+figure": 2,
+    "text": 1
+   },
+   "total": 7,
+   "figure_share": 0.429
+  },
+  "clause_id": "ADA-Standards__302.3#r1",
+  "clause_title": "Openings",
+  "interpretation": "I evaluated modeled openings in floor grates, drains, and floor coverings. For each element, I compared the largest short-side measurement among its plan openings with the inclusive 13 mm limit. Elements with no measurable openings were marked not applicable, and slot orientation was not checked.",
+  "figure_findings": "Figure 302.3 locates the 13 mm dimension across the clear gap between the long edges of a slot, not along its length or diagonal.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists grate and floor drain candidates as IfcWasteTerminal (FLOORTRAP and FLOORWASTE)."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcCovering"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists floor finish elements as IfcCovering (all FLOORING)."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n1",
+     "b": "n2",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Both floor wastes/traps and floor coverings are modeled surface-opening candidates."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n3",
+     "dimension": "short_side"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "figure",
+      "evidence": "The ½ max / 13 dimension runs between the two long edges of a slot, across its short clear dimension in plan."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "check_values",
+    "args": {
+     "input": "n4",
+     "operator": "<=",
+     "threshold": 13,
+     "requirement": "Openings in floor or ground surfaces shall not allow passage of a sphere more than ½ inch (13 mm) diameter."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "The clause says “more than” and the figure labels the limit “max,” so equality is allowed."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "The clause gives 13 mm and Figure 302.3 shows 13 beneath the ½ max callout."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Requested sphere-passage requirement of 302.3."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n5"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [
+    "p104_f6.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r1 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nOpenings in floor or ground surfaces shall not allow passage of a sphere more than ½ inch (13 mm) diameter\n\nAttached figure(s):\n- Figure 302.3 Elongated Openings in Floor or Ground Surfaces\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p104_f6.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists grate and floor drain candidates as IfcWasteTerminal (FLOORTRAP and FLOORWASTE)."
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists floor finish elements as IfcCovering (all FLOORING)."
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 1023, \"guid\": \"0lEQhPYlz1xBL90O5IkdhS\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-1\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1143, \"guid\": \"0ZOcCEMwjDV9KBaQ0G8SKI\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-2\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1263, \"guid\": \"0UaimHzmbDTeOWopWkFzQA\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-3\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1335, \"guid\": \"2AfQoverP6jfrucNSq3ulo\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-4\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1455, \"guid\": \"1wN1uLXTzEePUmSy3MN7ou\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-5\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n2"
+   },
+   "result": "[{\"id\": 795, \"guid\": \"0g8JXmfuj0NfFRuFc8nbb7\", \"class\": \"IfcCovering\", \"name\": \"CP-1\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 821, \"guid\": \"2ZPhi4URz3RehMz3yw$xuL\", \"class\": \"IfcCovering\", \"name\": \"CP-2\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 848, \"guid\": \"04lbYKQV55OvxGMlGvmUkF\", \"class\": \"IfcCovering\", \"name\": \"CT-3\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 874, \"guid\": \"0hNM8ViwrF1A9rapucmH2h\", \"class\": \"IfcCovering\", \"name\": \"CP-4\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 899, \"guid\": \"0XoNiSr4b8uhR155D_7sjM\", \"class\": \"IfcCovering\", \"name\": \"VF-5\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "combine_sets",
+   "args": {
+    "a": "n1",
+    "b": "n2",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Both floor wastes/traps and floor coverings are modeled surface-opening candidates."
+     }
+    ]
+   },
+   "result": "10 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899, G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "measure_openings",
+   "args": {
+    "input": "n3",
+    "dimension": "short_side",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "figure",
+      "evidence": "The ½ max / 13 dimension runs between the two long edges of a slot, across its short clear dimension in plan."
+     }
+    ]
+   },
+   "result": "10 values: CP-1#795=None mm; CP-2#821=None mm; CT-3#848=None mm; CP-4#874=None mm; VF-5#899=None mm; G-1#1023=12.0 mm; G-2#1143=15.0 mm; G-3#1263=12.0 mm; FD-4#1335=13.9 mm; FD-5#1455=12.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "check_values",
+   "args": {
+    "input": "n4",
+    "operator": "<=",
+    "threshold": 13,
+    "requirement": "Openings in floor or ground surfaces shall not allow passage of a sphere more than ½ inch (13 mm) diameter.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "The clause says “more than” and the figure labels the limit “max,” so equality is allowed."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "The clause gives 13 mm and Figure 302.3 shows 13 beneath the ½ max callout."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Requested sphere-passage requirement of 302.3."
+     }
+    ]
+   },
+   "result": "10 checked, 2 fail. CP-1#795: None -> N/A; CP-2#821: None -> N/A; CT-3#848: None -> N/A; CP-4#874: None -> N/A; VF-5#899: None -> N/A; G-1#1023: 12.0 -> PASS; G-2#1143: 15.0 -> FAIL; G-3#1263: 12.0 -> PASS; FD-4#1335: 13.9 -> FAIL; FD-5#1455: 12.0 -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n5"
+    ],
+    "interpretation": "I evaluated modeled openings in floor grates, drains, and floor coverings. For each element, I compared the largest short-side measurement among its plan openings with the inclusive 13 mm limit. Elements with no measurable openings were marked not applicable, and slot orientation was not checked.",
+    "figure_findings": "Figure 302.3 locates the 13 mm dimension across the clear gap between the long edges of a slot, not along its length or diagonal.",
+    "limitations": "The short side of the minimum bounding rectangle is a proxy for sphere passage: for irregular openings or openings that narrow below the surface, a value above 13 mm needs geometric verification. The check cannot detect unmodeled openings or gaps between elements. No modeled evidence identified openings subject to the referenced exceptions, so none were excluded."
+   }
+  }
+ ],
+ "interpretation": "I evaluated modeled openings in floor grates, drains, and floor coverings. For each element, I compared the largest short-side measurement among its plan openings with the inclusive 13 mm limit. Elements with no measurable openings were marked not applicable, and slot orientation was not checked.",
+ "figure_findings": "Figure 302.3 locates the 13 mm dimension across the clear gap between the long edges of a slot, not along its length or diagonal.",
+ "limitations": "The short side of the minimum bounding rectangle is a proxy for sphere passage: for irregular openings or openings that narrow below the surface, a value above 13 mm needs geometric verification. The check cannot detect unmodeled openings or gaps between elements. No modeled evidence identified openings subject to the referenced exceptions, so none were excluded.",
+ "trace_errors": {}
+}

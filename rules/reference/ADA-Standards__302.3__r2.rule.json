@@ -1,0 +1,160 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "clause_id": "ADA-Standards__302.3#r2",
+  "clause_title": "Openings: orientation of elongated openings",
+  "interpretation": "Hand-written reference graph (expert baseline). Elongated openings (aspect ratio above 1, default) in floor grates must have their long side perpendicular to the dominant direction of travel, taken as the long axis of the circulation space they lie in; perpendicular within 5 deg (default).",
+  "figure_findings": "Figure 302.3 shows the travel arrow across the slots: the slots' long side runs perpendicular to it.",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcWasteTerminal"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "grates and drain covers set in the floor"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "measure_openings",
+      "args": {
+        "input": "n1",
+        "dimension": "aspect_ratio"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "dimension",
+          "source": "text",
+          "evidence": "'Elongated openings'"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "filter_by_value",
+      "args": {
+        "input": "n2",
+        "operator": ">",
+        "threshold": 1
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n2"
+      ],
+      "provenance": [
+        {
+          "arg": "operator",
+          "source": "default",
+          "evidence": "elongated: longer than wide"
+        },
+        {
+          "arg": "threshold",
+          "source": "default",
+          "evidence": "no ratio given"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcSpace"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "spaces carry the circulation direction"
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "tool": "relate_container",
+      "args": {
+        "sources": "n3",
+        "targets": "n4"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n3",
+        "n4"
+      ],
+      "provenance": []
+    },
+    {
+      "id": "n6",
+      "tool": "measure_angle",
+      "args": {
+        "pairs": "n5",
+        "source_axis": "opening_long_axis",
+        "target_axis": "long_axis"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n5"
+      ],
+      "provenance": [
+        {
+          "arg": "source_axis",
+          "source": "text",
+          "evidence": "'the long dimension' of the opening"
+        },
+        {
+          "arg": "target_axis",
+          "source": "model_data",
+          "evidence": "dominant direction of travel = long axis of the corridor space"
+        }
+      ]
+    },
+    {
+      "id": "n7",
+      "tool": "check_values",
+      "args": {
+        "input": "n6",
+        "operator": ">=",
+        "threshold": 85,
+        "requirement": "Long dimension perpendicular to the dominant direction of travel (302.3)"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n6"
+      ],
+      "provenance": [
+        {
+          "arg": "operator",
+          "source": "text",
+          "evidence": "'perpendicular'"
+        },
+        {
+          "arg": "threshold",
+          "source": "default",
+          "evidence": "90 deg with 5 deg tolerance"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "n7"
+  ]
+}

@@ -1,0 +1,9 @@
+model,condition,runs,failed,all_correct,trap_correct,elem_acc,viol_P_pooled,viol_R_pooled,viol_F1_pooled,false_compliance,false_violation,layers_ok,threshold_ok,operator_ok,interp_ok,node_f1,edge_f1,tool_errors,mean_in_tok,mean_out_tok,layers_used
+qwen/qwen4-35b-a3b,text,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1/1,0.889,0.571,0,76278.0,916.0,pile×1
+qwen/qwen4-35b-a3b,text+figure,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1/1,0.889,0.571,0,68366.0,1232.0,pile×1
+anthropic/claude-sonnet-5.5,text,1,1,0/1,0/1,,,,,0,0,0/1,0/1,0/1,0/1,,,0,,,None×1
+anthropic/claude-sonnet-5.5,text+figure,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1/1,0.889,0.571,0,92827.0,1209.0,pile×1
+openai/gpt-6.2-sol,text,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1/1,0.889,0.571,0,43858.0,436.0,pile×1
+openai/gpt-6.2-sol,text+figure,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1/1,0.889,0.571,0,37685.0,485.0,pile×1
+google/gemini-3.8-flash,text,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1/1,0.889,0.571,0,45463.0,983.0,pile×1
+google/gemini-3.8-flash,text+figure,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1/1,0.889,0.571,0,51975.0,1046.0,pile×1

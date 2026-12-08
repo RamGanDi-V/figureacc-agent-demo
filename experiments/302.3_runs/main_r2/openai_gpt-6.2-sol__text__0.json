@@ -1,0 +1,494 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"G-1\": true, \"G-2\": true, \"G-3\": false}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "opening_long_axis/long_axis",
+  "key_ok": true,
+  "threshold": 90,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "Use the ‘long dimension’ of the elongated opening, not the grate body.",
+  "node_f1": 0.933,
+  "edge_f1": 0.769,
+  "chain": "select_by_class > select_by_class > measure_openings > filter_by_value > filter_by_attribute > relate_container > measure_angle > check_values",
+  "nodes": 8,
+  "explored": 10,
+  "tool_errors": 0,
+  "steps": 7,
+  "malformed_provenance": 0,
+  "input_tokens": 62802,
+  "output_tokens": 1003,
+  "figure_findings": "none",
+  "seconds": 21.5
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 5,
+    "text": 5,
+    "default": 3
+   },
+   "total": 13,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__302.3#r2",
+  "clause_title": "Openings",
+  "interpretation": "Screen modeled floor openings for elongation using a minimum bounding rectangle with a long-to-short side ratio greater than 1. Pair each of the three qualifying grates with its containing corridor and use the corridor’s long plan axis as the dominant direction of travel. Require a 90° plan angle between the opening’s long axis and that travel axis.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory models grates and floor drains as IfcWasteTerminal."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory models Corridor and rooms as IfcSpace, candidates for identifying circulation direction."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n1",
+     "dimension": "aspect_ratio"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "‘Elongated openings’ calls for distinguishing a longer dimension from a shorter one; no numeric ratio is given."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "filter_by_value",
+    "args": {
+     "input": "n4",
+     "operator": ">",
+     "threshold": 1
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Treat unequal bounding-rectangle side lengths as elongation; clause gives no cutoff."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "A long-to-short ratio of 1 denotes equal sides."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n2",
+     "attribute": "Name",
+     "operator": "equals",
+     "value": "Corridor"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inspected IFC space Name identifies the corridor."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Exact match to the modeled circulation space."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "Space #274 is named Corridor and has reference CORRIDOR."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "relate_container",
+    "args": {
+     "sources": "n6",
+     "targets": "n7"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n6",
+     "n7"
+    ],
+    "provenance": []
+   },
+   {
+    "id": "n9",
+    "tool": "measure_angle",
+    "args": {
+     "pairs": "n8",
+     "source_axis": "opening_long_axis",
+     "target_axis": "long_axis"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n8"
+    ],
+    "provenance": [
+     {
+      "arg": "source_axis",
+      "source": "text",
+      "evidence": "Use the ‘long dimension’ of the elongated opening, not the grate body."
+     },
+     {
+      "arg": "target_axis",
+      "source": "default",
+      "evidence": "Use the modeled corridor’s long plan axis as a proxy for the dominant direction of travel."
+     }
+    ]
+   },
+   {
+    "id": "n10",
+    "tool": "check_values",
+    "args": {
+     "input": "n9",
+     "operator": ">=",
+     "threshold": 90,
+     "requirement": "Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n9"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "‘Perpendicular’ requires 90°; on the tool’s 0–90° scale, ≥90° is equivalent to 90°."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "‘Perpendicular’ means a right angle (90°)."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Second sentence of ADA 302.3."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n10"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r2 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nElongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory models grates and floor drains as IfcWasteTerminal."
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory models Corridor and rooms as IfcSpace, candidates for identifying circulation direction."
+     }
+    ]
+   },
+   "result": "4 elements: Corridor#274, Toilet A#298, Toilet B#321, Office#344"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists flooring coverings as potential surfaces with modeled openings."
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "measure_openings",
+   "args": {
+    "input": "n1",
+    "dimension": "aspect_ratio",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "‘Elongated openings’ calls for distinguishing a longer dimension from a shorter one; no numeric ratio is given."
+     }
+    ]
+   },
+   "result": "5 values: G-1#1023=5.0 ratio; G-2#1143=4.0 ratio; G-3#1263=5.0 ratio; FD-4#1335=1.0 ratio; FD-5#1455=1.0 ratio"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "measure_openings",
+   "args": {
+    "input": "n3",
+    "dimension": "aspect_ratio",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "‘Elongated openings’ calls for comparing longer and shorter dimensions."
+     }
+    ]
+   },
+   "result": "5 values: CP-1#795=None ratio; CP-2#821=None ratio; CT-3#848=None ratio; CP-4#874=None ratio; VF-5#899=None ratio"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n2"
+   },
+   "result": "[{\"id\": 274, \"guid\": \"34ZrInJ1jESgpHAo7$h5Zd\", \"class\": \"IfcSpace\", \"name\": \"Corridor\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Corridor\", \"psets\": {\"Pset_SpaceCommon\": {\"Reference\": \"CORRIDOR\"}}}, {\"id\": 298, \"guid\": \"2PL$bUPC54Jw3oothOtV2Z\", \"class\": \"IfcSpace\", \"name\": \"Toilet A\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Toilet A\", \"psets\": {\"Pset_SpaceCommon\": {\"Reference\": \"TOILET\"}}}, {\"id\": 321, \"guid\": \"07JJLdxw5Dr8gCINxHpub_\", \"class\": \"IfcSpace\", \"name\": \"Toilet B\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Toilet B\", \"psets\": {\"Pset_SpaceCommon\": {\"Reference\": \"TOILET\"}}}, {\"id\": 344, \"guid\": \"2ECNZejDT8PvA$czRCh3mM\", \"class\": \"IfcSpace\", \"name\": \"Office\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Office\", \"psets\": {\"Pset_SpaceCommon\": {\"Reference\": \"OFFICE\"}}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 1023, \"guid\": \"0lEQhPYlz1xBL90O5IkdhS\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-1\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1143, \"guid\": \"0ZOcCEMwjDV9KBaQ0G8SKI\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-2\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1263, \"guid\": \"0UaimHzmbDTeOWopWkFzQA\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-3\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1335, \"guid\": \"2AfQoverP6jfrucNSq3ulo\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-4\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1455, \"guid\": \"1wN1uLXTzEePUmSy3MN7ou\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-5\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "filter_by_value",
+   "args": {
+    "input": "n4",
+    "operator": ">",
+    "threshold": 1,
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Treat unequal bounding-rectangle side lengths as elongation; clause gives no cutoff."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "A long-to-short ratio of 1 denotes equal sides."
+     }
+    ]
+   },
+   "result": "3 elements: G-1#1023, G-2#1143, G-3#1263"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n2",
+    "attribute": "Name",
+    "operator": "equals",
+    "value": "Corridor",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inspected IFC space Name identifies the corridor."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Exact match to the modeled circulation space."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "Space #274 is named Corridor and has reference CORRIDOR."
+     }
+    ]
+   },
+   "result": "1 elements: Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "relate_container",
+   "args": {
+    "sources": "n6",
+    "targets": "n7",
+    "provenance": []
+   },
+   "result": "3 pairs: G-1#1023 -> Corridor#274; G-2#1143 -> Corridor#274; G-3#1263 -> Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_angle",
+   "args": {
+    "pairs": "n8",
+    "source_axis": "opening_long_axis",
+    "target_axis": "long_axis",
+    "provenance": [
+     {
+      "arg": "source_axis",
+      "source": "text",
+      "evidence": "Use the ‘long dimension’ of the elongated opening, not the grate body."
+     },
+     {
+      "arg": "target_axis",
+      "source": "default",
+      "evidence": "Use the modeled corridor’s long plan axis as a proxy for the dominant direction of travel."
+     }
+    ]
+   },
+   "result": "3 values: G-1#1023=90.0 deg; G-2#1143=90.0 deg; G-3#1263=0.0 deg"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "check_values",
+   "args": {
+    "input": "n9",
+    "operator": ">=",
+    "threshold": 90,
+    "requirement": "Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "‘Perpendicular’ requires 90°; on the tool’s 0–90° scale, ≥90° is equivalent to 90°."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "‘Perpendicular’ means a right angle (90°)."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Second sentence of ADA 302.3."
+     }
+    ]
+   },
+   "result": "3 checked, 1 fail. G-1#1023: 90.0 -> PASS; G-2#1143: 90.0 -> PASS; G-3#1263: 0.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n10"
+    ],
+    "interpretation": "Screen modeled floor openings for elongation using a minimum bounding rectangle with a long-to-short side ratio greater than 1. Pair each of the three qualifying grates with its containing corridor and use the corridor’s long plan axis as the dominant direction of travel. Require a 90° plan angle between the opening’s long axis and that travel axis.",
+    "figure_findings": "none",
+    "limitations": "The clause gives no numerical cutoff for elongation; the rule treats unequal bounding-rectangle sides as elongated. The angle tool checks only the largest opening per element, not every individual opening if orientations differ. The corridor axis is a proxy for travel and does not resolve local changes of direction. No modeled elements were identified as subject to the cited exceptions; exception eligibility and sphere passage were not evaluated."
+   }
+  }
+ ],
+ "interpretation": "Screen modeled floor openings for elongation using a minimum bounding rectangle with a long-to-short side ratio greater than 1. Pair each of the three qualifying grates with its containing corridor and use the corridor’s long plan axis as the dominant direction of travel. Require a 90° plan angle between the opening’s long axis and that travel axis.",
+ "figure_findings": "none",
+ "limitations": "The clause gives no numerical cutoff for elongation; the rule treats unequal bounding-rectangle sides as elongated. The angle tool checks only the largest opening per element, not every individual opening if orientations differ. The corridor axis is a proxy for travel and does not resolve local changes of direction. No modeled elements were identified as subject to the cited exceptions; exception eligibility and sphere passage were not evaluated.",
+ "trace_errors": {}
+}

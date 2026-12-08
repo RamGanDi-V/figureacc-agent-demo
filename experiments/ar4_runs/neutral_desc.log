@@ -1,0 +1,343 @@
+reference: {'CP-1': True, 'CP-2': True, 'CT-3': True, 'CP-4': False}
+[1/40] anthropic/claude-sonnet-5.5 text 0 {'all_correct': False, 'trap_correct': False, 'layers': 'pile|carpet', 'threshold': 13, 'error': None}
+[2/40] anthropic/claude-sonnet-5.5 text+figure 0 {'all_correct': False, 'trap_correct': False, 'layers': 'carpet|pile', 'threshold': 13, 'error': None}
+[3/40] qwen/qwen4-35b-a3b text 0 {'all_correct': False, 'trap_correct': False, 'layers': '(?i)pile|carpet|nap', 'threshold': 13, 'error': None}
+[4/40] qwen/qwen4-35b-a3b text+figure 0 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[5/40] openai/gpt-6.2-sol text 0 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[6/40] openai/gpt-6.2-sol text+figure 0 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[7/40] google/gemini-3.8-flash text 0 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[8/40] openai/gpt-6.2-sol text 1 {'all_correct': True, 'trap_correct': True, 'layers': '\\bpile\\b', 'threshold': 13, 'error': None}
+[9/40] anthropic/claude-sonnet-5.5 text 1 {'all_correct': False, 'trap_correct': False, 'layers': 'pile|carpet', 'threshold': 13, 'error': None}
+[10/40] anthropic/claude-sonnet-5.5 text+figure 1 {'all_correct': False, 'trap_correct': False, 'layers': 'pile|carpet', 'threshold': 13, 'error': None}
+[11/40] openai/gpt-6.2-sol text+figure 1 {'all_correct': True, 'trap_correct': True, 'layers': '\\bpile\\b', 'threshold': 13, 'error': None}
+[12/40] google/gemini-3.8-flash text+figure 0 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[13/40] openai/gpt-6.2-sol text 2 {'all_correct': True, 'trap_correct': True, 'layers': '\\bpile\\b', 'threshold': 13, 'error': None}
+[14/40] google/gemini-3.8-flash text+figure 1 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[15/40] openai/gpt-6.2-sol text+figure 2 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[16/40] google/gemini-3.8-flash text 1 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[17/40] qwen/qwen4-35b-a3b text+figure 1 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[18/40] anthropic/claude-sonnet-5.5 text 2 {'all_correct': False, 'trap_correct': False, 'layers': 'pile|carpet', 'threshold': 13, 'error': None}
+[19/40] anthropic/claude-sonnet-5.5 text+figure 2 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[20/40] qwen/qwen4-35b-a3b text 2 {'all_correct': False, 'trap_correct': False, 'layers': '.*', 'threshold': 13, 'error': None}
+[21/40] qwen/qwen4-35b-a3b text 1 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[22/40] google/gemini-3.8-flash text 2 {'all_correct': True, 'trap_correct': True, 'layers': '.*pile.*', 'threshold': 13, 'error': None}
+[23/40] qwen/qwen4-35b-a3b text+figure 2 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[24/40] openai/gpt-6.2-sol text 3 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[25/40] openai/gpt-6.2-sol text+figure 3 {'all_correct': True, 'trap_correct': True, 'layers': '\\bpile\\b', 'threshold': 13, 'error': None}
+[26/40] anthropic/claude-sonnet-5.5 text 3 {'all_correct': False, 'trap_correct': False, 'layers': 'carpet|pile', 'threshold': 13, 'error': None}
+[27/40] anthropic/claude-sonnet-5.5 text+figure 3 {'all_correct': False, 'trap_correct': False, 'layers': 'pile|carpet', 'threshold': 13, 'error': None}
+[28/40] qwen/qwen4-35b-a3b text 3 {'all_correct': False, 'trap_correct': False, 'layers': '.*carpet.*|.*pile.*', 'threshold': 13, 'error': None}
+[29/40] google/gemini-3.8-flash text+figure 2 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[30/40] google/gemini-3.8-flash text+figure 3 {'all_correct': True, 'trap_correct': True, 'layers': '.*pile.*', 'threshold': 13, 'error': None}
+[31/40] openai/gpt-6.2-sol text 4 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[32/40] qwen/qwen4-35b-a3b text+figure 3 {'all_correct': False, 'trap_correct': False, 'layers': None, 'threshold': 13, 'error': None}
+[33/40] anthropic/claude-sonnet-5.5 text 4 {'all_correct': False, 'trap_correct': False, 'layers': 'pile|carpet', 'threshold': 13, 'error': None}
+[34/40] openai/gpt-6.2-sol text+figure 4 {'all_correct': True, 'trap_correct': True, 'layers': '\\bpile\\b', 'threshold': 13, 'error': None}
+[35/40] anthropic/claude-sonnet-5.5 text+figure 4 {'all_correct': False, 'trap_correct': False, 'layers': 'pile|carpet', 'threshold': 13, 'error': None}
+[36/40] google/gemini-3.8-flash text 3 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[37/40] google/gemini-3.8-flash text 4 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[38/40] qwen/qwen4-35b-a3b text 4 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[39/40] qwen/qwen4-35b-a3b text+figure 4 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[40/40] google/gemini-3.8-flash text+figure 4 {'all_correct': True, 'trap_correct': True, 'layers': 'pile', 'threshold': 13, 'error': None}
+[
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text",
+  "runs": 5,
+  "failed": 0,
+  "all_correct": "0/5",
+  "trap_correct": "0/5",
+  "elem_acc": 0.75,
+  "viol_P_pooled": 0.5,
+  "viol_R_pooled": 1.0,
+  "viol_F1_pooled": 0.667,
+  "false_compliance": 0,
+  "false_violation": 5,
+  "layers_ok": "0/5",
+  "threshold_ok": "5/5",
+  "operator_ok": "5/5",
+  "interp_ok": "0/5",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "tool_errors": 0,
+  "mean_in_tok": 88693.8,
+  "mean_out_tok": 1079.4,
+  "layers_used": "pile|carpet×4; carpet|pile×1"
+ },
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text+figure",
+  "runs": 5,
+  "failed": 0,
+  "all_correct": "1/5",
+  "trap_correct": "1/5",
+  "elem_acc": 0.8,
+  "viol_P_pooled": 0.556,
+  "viol_R_pooled": 1.0,
+  "viol_F1_pooled": 0.714,
+  "false_compliance": 0,
+  "false_violation": 4,
+  "layers_ok": "1/5",
+  "threshold_ok": "5/5",
+  "operator_ok": "5/5",
+  "interp_ok": "1/5",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "tool_errors": 0,
+  "mean_in_tok": 95134.6,
+  "mean_out_tok": 1222.2,
+  "layers_used": "pile|carpet×3; carpet|pile×1; pile×1"
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "runs": 5,
+  "failed": 0,
+  "all_correct": "2/5",
+  "trap_correct": "2/5",
+  "elem_acc": 0.85,
+  "viol_P_pooled": 0.625,
+  "viol_R_pooled": 1.0,
+  "viol_F1_pooled": 0.769,
+  "false_compliance": 0,
+  "false_violation": 3,
+  "layers_ok": "2/5",
+  "threshold_ok": "5/5",
+  "operator_ok": "5/5",
+  "interp_ok": "2/5",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "tool_errors": 0,
+  "mean_in_tok": 79545.0,
+  "mean_out_tok": 1288.6,
+  "layers_used": "pile×2; (?i)pile|carpet|nap×1; .*×1; .*carpet.*|.*pile.*×1"
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "runs": 5,
+  "failed": 0,
+  "all_correct": "4/5",
+  "trap_correct": "4/5",
+  "elem_acc": 0.95,
+  "viol_P_pooled": 0.833,
+  "viol_R_pooled": 1.0,
+  "viol_F1_pooled": 0.909,
+  "false_compliance": 0,
+  "false_violation": 1,
+  "layers_ok": "4/5",
+  "threshold_ok": "5/5",
+  "operator_ok": "5/5",
+  "interp_ok": "4/5",
+  "node_f1": 0.845,
+  "edge_f1": 0.457,
+  "tool_errors": 0,
+  "mean_in_tok": 71234.2,
+  "mean_out_tok": 1439.6,
+  "layers_used": "pile×4; None×1"
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text",
+  "runs": 5,
+  "failed": 0,
+  "all_correct": "5/5",
+  "trap_correct": "5/5",
+  "elem_acc": 1.0,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 1.0,
+  "viol_F1_pooled": 1.0,
+  "false_compliance": 0,
+  "false_violation": 0,
+  "layers_ok": "5/5",
+  "threshold_ok": "5/5",
+  "operator_ok": "5/5",
+  "interp_ok": "5/5",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "tool_errors": 0,
+  "mean_in_tok": 43664.2,
+  "mean_out_tok": 456.0,
+  "layers_used": "pile×3; \\bpile\\b×2"
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "runs": 5,
+  "failed": 0,
+  "all_correct": "5/5",
+  "trap_correct": "5/5",
+  "elem_acc": 1.0,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 1.0,
+  "viol_F1_pooled": 1.0,
+  "false_compliance": 0,
+  "false_violation": 0,
+  "layers_ok": "5/5",
+  "threshold_ok": "5/5",
+  "operator_ok": "5/5",
+  "interp_ok": "5/5",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "tool_errors": 0,
+  "mean_in_tok": 46407.4,
+  "mean_out_tok": 501.4,
+  "layers_used": "\\bpile\\b×3; pile×2"
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text",
+  "runs": 5,
+  "failed": 0,
+  "all_correct": "5/5",
+  "trap_correct": "5/5",
+  "elem_acc": 1.0,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 1.0,
+  "viol_F1_pooled": 1.0,
+  "false_compliance": 0,
+  "false_violation": 0,
+  "layers_ok": "5/5",
+  "threshold_ok": "5/5",
+  "operator_ok": "5/5",
+  "interp_ok": "5/5",
+  "node_f1": 0.911,
+  "edge_f1": 0.657,
+  "tool_errors": 1,
+  "mean_in_tok": 71170.4,
+  "mean_out_tok": 2170.8,
+  "layers_used": "pile×4; .*pile.*×1"
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text+figure",
+  "runs": 5,
+  "failed": 0,
+  "all_correct": "5/5",
+  "trap_correct": "5/5",
+  "elem_acc": 1.0,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 1.0,
+  "viol_F1_pooled": 1.0,
+  "false_compliance": 0,
+  "false_violation": 0,
+  "layers_ok": "5/5",
+  "threshold_ok": "5/5",
+  "operator_ok": "5/5",
+  "interp_ok": "5/5",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "tool_errors": 1,
+  "mean_in_tok": 71418.6,
+  "mean_out_tok": 1961.2,
+  "layers_used": "pile×4; .*pile.*×1"
+ }
+]
+[
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "metric": "trap_correct",
+  "text+figure": "1/5",
+  "text": "0/5",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "metric": "all_correct",
+  "text+figure": "1/5",
+  "text": "0/5",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "metric": "layers_ok",
+  "text+figure": "1/5",
+  "text": "0/5",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "metric": "trap_correct",
+  "text+figure": "4/5",
+  "text": "2/5",
+  "fisher_p_two_sided": 0.5238
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "metric": "all_correct",
+  "text+figure": "4/5",
+  "text": "2/5",
+  "fisher_p_two_sided": 0.5238
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "metric": "layers_ok",
+  "text+figure": "4/5",
+  "text": "2/5",
+  "fisher_p_two_sided": 0.5238
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "metric": "trap_correct",
+  "text+figure": "5/5",
+  "text": "5/5",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "metric": "all_correct",
+  "text+figure": "5/5",
+  "text": "5/5",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "metric": "layers_ok",
+  "text+figure": "5/5",
+  "text": "5/5",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "metric": "trap_correct",
+  "text+figure": "5/5",
+  "text": "5/5",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "metric": "all_correct",
+  "text+figure": "5/5",
+  "text": "5/5",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "metric": "layers_ok",
+  "text+figure": "5/5",
+  "text": "5/5",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "ALL",
+  "metric": "trap_correct",
+  "text+figure": "15/20",
+  "text": "12/20",
+  "fisher_p_two_sided": 0.5006
+ },
+ {
+  "model": "ALL",
+  "metric": "all_correct",
+  "text+figure": "15/20",
+  "text": "12/20",
+  "fisher_p_two_sided": 0.5006
+ },
+ {
+  "model": "ALL",
+  "metric": "layers_ok",
+  "text+figure": "15/20",
+  "text": "12/20",
+  "fisher_p_two_sided": 0.5006
+ }
+]
+out: experiments\ar4_runs\neutral_desc

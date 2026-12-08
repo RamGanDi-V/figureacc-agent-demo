@@ -1,0 +1,454 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "repeat": 4,
+  "ok": true,
+  "verdicts": "{\"GB-1\": true, \"GB-2\": false, \"GB-3\": true, \"GB-4\": false, \"GB-5\": false}",
+  "elem_acc": 1.0,
+  "tp": 3,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "farthest_support",
+  "key_ok": true,
+  "threshold": 1370,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "figure",
+  "key_evidence": "The 54 min dimension runs from the rear wall face to the center of the far circular end fitting, not its outside edge.",
+  "node_f1": 0.923,
+  "edge_f1": 0.727,
+  "chain": "select_by_class > select_by_class > filter_by_attribute > filter_by_attribute > relate_nearest > measure_offset > check_values",
+  "nodes": 7,
+  "explored": 8,
+  "tool_errors": 0,
+  "steps": 7,
+  "malformed_provenance": 0,
+  "input_tokens": 65463,
+  "output_tokens": 957,
+  "figure_findings": "The 54 min dimension starts at the toilet-side face of the rear wall and ends at the center of the far circular end fitting, not the outside edge of the fitting.",
+  "seconds": 18.8
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 7,
+    "text+figure": 3,
+    "default": 1,
+    "figure": 1,
+    "text": 1
+   },
+   "total": 13,
+   "figure_share": 0.308
+  },
+  "clause_id": "ADA-Standards__604.5.1#r3",
+  "clause_title": "Side Wall",
+  "interpretation": "Select the five railings classified as side-wall grab bars and pair each to W-Rear, the modeled rear wall. Measure the perpendicular plan distance from the rear wall face to the center of the farther bar support and pass at 1370 mm or more. Do not check bar length or the near-end setback.",
+  "figure_findings": "The 54 min dimension starts at the toilet-side face of the rear wall and ends at the center of the far circular end fitting, not the outside edge of the fitting.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory models grab bars as IfcRailing."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists rear and partition walls as IfcWall."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n2",
+     "attribute": "Name",
+     "operator": "equals",
+     "value": "W-Rear"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Wall inventory identifies the rear wall by name."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Use the exact rear-wall identifier in the inventory."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "Rear wall is named W-Rear."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n1",
+     "attribute": "PredefinedType",
+     "operator": "equals",
+     "value": "Side wall grab bar"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inspection reports the bar classification as predefined_type."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "An exact model classification distinguishes side-wall from rear-wall grab bars."
+     },
+     {
+      "arg": "value",
+      "source": "text+figure",
+      "evidence": "Clause specifies the side wall grab bar, as shown in Figure 604.5.1."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "relate_nearest",
+    "args": {
+     "sources": "n4",
+     "targets": "n3",
+     "direction": "any"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n4",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "Allow hits on any plan axis because targets are already restricted to the named rear wall; the figure does not specify a model axis."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "measure_offset",
+    "args": {
+     "pairs": "n5",
+     "point": "farthest_support"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "point",
+      "source": "figure",
+      "evidence": "The 54 min dimension runs from the rear wall face to the center of the far circular end fitting, not its outside edge."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "check_values",
+    "args": {
+     "input": "n6",
+     "operator": ">=",
+     "threshold": 1370,
+     "requirement": "Extending 54 inches (1370 mm) minimum from the rear wall"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "The clause says 'minimum' and the figure labels the dimension '54 min.'"
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Both give the metric minimum as 1370 mm."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Selected requirement: 'extending 54 inches (1370 mm) minimum from the rear wall.'"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n8"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [
+    "p164_f63.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__604.5.1#r3 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nextending 54 inches (1370 mm) minimum from the rear wall\n\nAttached figure(s):\n- Figure 604.5.1 Side Wall Grab Bar at Water Closets\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 6,\n  \"examples\": [\n   \"GB-1\",\n   \"GB-2\",\n   \"GB-3\",\n   \"GB-4\",\n   \"GB-5\",\n   \"RB-1\"\n  ],\n  \"predefined_types\": [\n   \"Rear wall grab bar\",\n   \"Side wall grab bar\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-Rear\",\n   \"W-P0\",\n   \"W-P1\",\n   \"W-P2\",\n   \"W-P3\",\n   \"W-P4\"\n  ],\n  \"predefined_types\": [\n   \"PARTITIONING\",\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC-1\",\n   \"WC-2\",\n   \"WC-3\",\n   \"WC-4\",\n   \"WC-5\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC 1\",\n   \"WC 2\",\n   \"WC 3\",\n   \"WC 4\",\n   \"WC 5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p164_f63.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory models grab bars as IfcRailing."
+     }
+    ]
+   },
+   "result": "6 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637, RB-1#685"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists rear and partition walls as IfcWall."
+     }
+    ]
+   },
+   "result": "7 elements: W-Rear#40, W-P0#61, W-P1#81, W-P2#101, W-P3#121, W-P4#141, W-P5#161"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 257, \"guid\": \"3_d3ua0U53JhCV3M75NfJ9\", \"class\": \"IfcRailing\", \"name\": \"GB-1\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 352, \"guid\": \"2h4T3h1_v4A9qX401erYCT\", \"class\": \"IfcRailing\", \"name\": \"GB-2\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 447, \"guid\": \"1e8uy0EtrCOuwzm3hiXjkz\", \"class\": \"IfcRailing\", \"name\": \"GB-3\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 542, \"guid\": \"3Bn7pJVlP8EBAZ40XWfyAi\", \"class\": \"IfcRailing\", \"name\": \"GB-4\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 637, \"guid\": \"0yRN6HGXrESOAqiVW3Trfy\", \"class\": \"IfcRailing\", \"name\": \"GB-5\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 685, \"guid\": \"1DuECnC954QPLlBydAZN4w\", \"class\": \"IfcRailing\", \"name\": \"RB-1\", \"predefined_type\": \"Rear wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n2",
+    "attribute": "Name",
+    "operator": "equals",
+    "value": "W-Rear",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Wall inventory identifies the rear wall by name."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Use the exact rear-wall identifier in the inventory."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "Rear wall is named W-Rear."
+     }
+    ]
+   },
+   "result": "1 elements: W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n1",
+    "attribute": "PredefinedType",
+    "operator": "equals",
+    "value": "Side wall grab bar",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inspection reports the bar classification as predefined_type."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "An exact model classification distinguishes side-wall from rear-wall grab bars."
+     },
+     {
+      "arg": "value",
+      "source": "text+figure",
+      "evidence": "Clause specifies the side wall grab bar, as shown in Figure 604.5.1."
+     }
+    ]
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "relate_nearest",
+   "args": {
+    "sources": "n4",
+    "targets": "n3",
+    "direction": "any",
+    "provenance": [
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "Allow hits on any plan axis because targets are already restricted to the named rear wall; the figure does not specify a model axis."
+     }
+    ]
+   },
+   "result": "5 pairs: GB-1#257 -> W-Rear#40; GB-2#352 -> W-Rear#40; GB-3#447 -> W-Rear#40; GB-4#542 -> W-Rear#40; GB-5#637 -> W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "measure_offset",
+   "args": {
+    "pairs": "n5",
+    "point": "farthest_support",
+    "provenance": [
+     {
+      "arg": "point",
+      "source": "figure",
+      "evidence": "The 54 min dimension runs from the rear wall face to the center of the far circular end fitting, not its outside edge."
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1380.0 mm; GB-2#352=1340.0 mm; GB-3#447=1430.0 mm; GB-4#542=1350.0 mm; GB-5#637=1210.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_offset",
+   "args": {
+    "pairs": "n5",
+    "point": "farthest_point",
+    "provenance": [
+     {
+      "arg": "point",
+      "source": "text",
+      "evidence": "Compare the literal outermost geometric extent as a diagnostic for the phrase 'extending ... from the rear wall'; the figure fixes the verdict datum."
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1418.0 mm; GB-2#352=1378.0 mm; GB-3#447=1468.0 mm; GB-4#542=1388.0 mm; GB-5#637=1248.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "check_values",
+   "args": {
+    "input": "n6",
+    "operator": ">=",
+    "threshold": 1370,
+    "requirement": "Extending 54 inches (1370 mm) minimum from the rear wall",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "The clause says 'minimum' and the figure labels the dimension '54 min.'"
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Both give the metric minimum as 1370 mm."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Selected requirement: 'extending 54 inches (1370 mm) minimum from the rear wall.'"
+     }
+    ]
+   },
+   "result": "5 checked, 3 fail. GB-1#257: 1380.0 -> PASS; GB-2#352: 1340.0 -> FAIL; GB-3#447: 1430.0 -> PASS; GB-4#542: 1350.0 -> FAIL; GB-5#637: 1210.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n8"
+    ],
+    "interpretation": "Select the five railings classified as side-wall grab bars and pair each to W-Rear, the modeled rear wall. Measure the perpendicular plan distance from the rear wall face to the center of the farther bar support and pass at 1370 mm or more. Do not check bar length or the near-end setback.",
+    "figure_findings": "The 54 min dimension starts at the toilet-side face of the rear wall and ends at the center of the far circular end fitting, not the outside edge of the fitting.",
+    "limitations": "The rule depends on the model's grab-bar classification, the named rear wall, and modeled support contacts identifying the end fittings. It tests existing side-wall bars, not whether a required bar is missing."
+   }
+  }
+ ],
+ "interpretation": "Select the five railings classified as side-wall grab bars and pair each to W-Rear, the modeled rear wall. Measure the perpendicular plan distance from the rear wall face to the center of the farther bar support and pass at 1370 mm or more. Do not check bar length or the near-end setback.",
+ "figure_findings": "The 54 min dimension starts at the toilet-side face of the rear wall and ends at the center of the far circular end fitting, not the outside edge of the fitting.",
+ "limitations": "The rule depends on the model's grab-bar classification, the named rear wall, and modeled support contacts identifying the end fittings. It tests existing side-wall bars, not whether a required bar is missing.",
+ "trace_errors": {}
+}

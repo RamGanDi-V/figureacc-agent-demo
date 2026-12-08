@@ -209,6 +209,46 @@ def build(path: str) -> None:
     layered("CP-4", 4500, 3500, 6400, 4900, [("Pile", "Carpet pile (shag)", 14), ("Backing", "Carpet backing", 3)], "Carpet")
     layered("VF-5", 6500, 3500, 8900, 4900, [("Wear layer", "Vinyl sheet", 3)], "Vinyl")
 
+
+    # ---- grates and drain covers with openings (ADA 302.3) ------------------------------
+    # Plates recessed flush with the floor (top at z=0), openings modelled as voids of the profile.
+    # The Corridor's long axis (x) is the dominant direction of travel. Expected verdicts:
+    #   G-1 slots 12 x 60, long side along y (across travel): opening pass, orientation pass. Measuring the
+    #       long side (60) or diagonal (61) instead of the short side would fail it: the sphere / figure trap.
+    #   G-2 slots 15 x 60 along y: opening fail, orientation pass.
+    #   G-3 slots 12 x 60 along x (with travel): opening pass, orientation fail.
+    #   FD-4 round holes 14 mm: opening fail, not elongated (orientation n/a).
+    #   FD-5 square holes 12 x 12: opening pass (diagonal 17 would fail), not elongated.
+    def poly(pts):
+        return f.createIfcPolyline([f.createIfcCartesianPoint((float(x), float(y))) for x, y in [*pts, pts[0]]])
+
+    def rect_pts(cx, cy, w, h):
+        return [(cx - w / 2, cy - h / 2), (cx + w / 2, cy - h / 2), (cx + w / 2, cy + h / 2), (cx - w / 2, cy + h / 2)]
+
+    def grate(name, cls_type, object_type, cx, cy, size, holes, depth=25.0):
+        inner = []
+        for kind, hx, hy, a, b in holes:
+            if kind == "rect":
+                inner.append(poly(rect_pts(cx + hx, cy + hy, a, b)))
+            else:
+                inner.append(f.createIfcCircle(f.createIfcAxis2Placement2D(f.createIfcCartesianPoint((float(cx + hx), float(cy + hy)))), a / 2))
+        prof = f.createIfcArbitraryProfileDefWithVoids("AREA", None, poly(rect_pts(cx, cy, size, size)), inner)
+        pos = f.createIfcAxis2Placement3D(f.createIfcCartesianPoint((0.0, 0.0, -depth)))
+        solid = f.createIfcExtrudedAreaSolid(prof, pos, f.createIfcDirection((0.0, 0.0, 1.0)), depth)
+        return element("IfcWasteTerminal", name, [solid], predefined=cls_type, ObjectType=object_type)
+
+    def slots(w, h):  # 2 rows x 8 columns, pitch 30 mm across the short side
+        return [("rect", -105 + 30 * c, dy, w, h) for c in range(8) for dy in (-45, 45)]
+
+    def grid(kind, d, n=4, pitch=40):
+        return [(kind, -pitch * (n - 1) / 2 + pitch * c, -pitch * (n - 1) / 2 + pitch * r, d, d) for c in range(n) for r in range(n)]
+
+    grate("G-1", "FLOORWASTE", "Trench grate", 1000, 300, 300, slots(12, 60))
+    grate("G-2", "FLOORWASTE", "Trench grate", 1800, 300, 300, slots(15, 60))
+    grate("G-3", "FLOORWASTE", "Trench grate", 4200, 300, 300, [("rect", dx, dy, h, w) for _, dy, dx, w, h in slots(12, 60)])
+    grate("FD-4", "FLOORTRAP", "Floor drain cover", 5000, 300, 200, grid("circle", 14))
+    grate("FD-5", "FLOORTRAP", "Floor drain cover", 5700, 300, 200, grid("rect", 12))
+
     f.write(path)
     print(f"wrote {path}: {len(f.by_type('IfcProduct'))} products")
 

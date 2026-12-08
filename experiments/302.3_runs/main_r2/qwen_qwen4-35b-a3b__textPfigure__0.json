@@ -1,0 +1,474 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"G-1\": true, \"G-2\": true, \"G-3\": false}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "opening_long_axis/long_axis",
+  "key_ok": true,
+  "threshold": 85,
+  "operator": "between",
+  "check_ok": false,
+  "interp_ok": false,
+  "key_source": "text+figure",
+  "key_evidence": "Clause: 'long dimension' of the elongated opening; figure labels the slot's long dimension.",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > measure_openings > select_by_class > filter_by_value > relate_container > measure_angle > check_values",
+  "nodes": 7,
+  "explored": 8,
+  "tool_errors": 0,
+  "steps": 8,
+  "malformed_provenance": 0,
+  "input_tokens": 129437,
+  "output_tokens": 6344,
+  "figure_findings": "The figure fixes the measuring datum: the 'long dimension' is the long side of each slot opening, and the 'dominant direction of travel' is a straight line along the floor surface (here the corridor's circulation axis); the slots must cross it at 90 deg. The 13 mm / 1/2 max callout applies to the sh",
+  "seconds": 47.2
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 7,
+    "text": 3,
+    "text+figure": 2,
+    "figure": 1,
+    "default": 2
+   },
+   "total": 15,
+   "figure_share": 0.2
+  },
+  "clause_id": "ADA-Standards__302.3#r2",
+  "clause_title": "Openings",
+  "interpretation": "Elongated openings in floor/ground surfaces are the slot-like openings of the floor-surface waste terminals (grates G-1..G-3; aspect ratio 4-5, whereas FD-4/FD-5 are round, ratio 1.0). Each grate was paired with the space it stands in (all three are in the Corridor), and the plan angle between the opening's long axis and the corridor's long axis - the dominant direction of travel along the circulation route - was measured. The requirement is satisfied where that angle is perpendicular (90 deg, +/-5 deg tolerance). G-1 and G-2 pass (90 deg); G-3 fails because its slots run parallel (0 deg) to the direction of travel.",
+  "figure_findings": "The figure fixes the measuring datum: the 'long dimension' is the long side of each slot opening, and the 'dominant direction of travel' is a straight line along the floor surface (here the corridor's circulation axis); the slots must cross it at 90 deg. The 13 mm / 1/2 max callout applies to the short side (the sphere rule), not to this orientation requirement, so it was not used in the check.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Clause covers 'openings in floor or ground surfaces'; the model inventory lists IfcWasteTerminal grates/covers (G-1..G-3 FLOORTRAP, FD-4/5 FLOORWASTE) as the floor-surface elements carrying openings."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n1",
+     "dimension": "aspect_ratio"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "Requirement targets 'elongated openings'; aspect ratio (long/short) identifies which openings are elongated slots as in the figure."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n1 = the 5 floor-surface waste terminals."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Spaces (Corridor, Toilet A, Toilet B, Office) from inventory; needed to locate grates and to read the circulation direction they sit in."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "filter_by_value",
+    "args": {
+     "input": "n3",
+     "operator": ">",
+     "threshold": 1
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'Elongated openings' = openings whose long dimension exceeds the short one; ratio > 1 captures exactly those."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Figure shows slot-like openings with long dimension clearly greater than short (13 mm max applies to the short side); FD-4/FD-5 round openings have ratio 1.0 and are not elongated."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "relate_container",
+    "args": {
+     "sources": "n5",
+     "targets": "n4"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n5",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "n5 = the 3 elongated-opening grates."
+     },
+     {
+      "arg": "targets",
+      "source": "model_data",
+      "evidence": "n4 = the 4 spaces; the space containing each grate defines the floor surface it is set in."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "measure_angle",
+    "args": {
+     "pairs": "n6",
+     "source_axis": "opening_long_axis",
+     "target_axis": "long_axis"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "n6 pairs each elongated-opening grate with the Corridor space it is set in."
+     },
+     {
+      "arg": "source_axis",
+      "source": "text+figure",
+      "evidence": "Clause: 'long dimension' of the elongated opening; figure labels the slot's long dimension."
+     },
+     {
+      "arg": "target_axis",
+      "source": "figure",
+      "evidence": "Figure shows the 'dominant direction of travel' as a straight line along the floor surface (here the corridor's circulation axis, i.e. its long axis); the slots' long dimension must be perpendicular to it."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "check_values",
+    "args": {
+     "input": "n7",
+     "operator": "between",
+     "threshold": 85,
+     "threshold_max": 95,
+     "requirement": "\"Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\" (90 deg between opening long axis and travel direction)"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n7 = plan angle between each elongated opening's long axis and the corridor's long axis (dominant travel direction)."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Perpendicular = 90 deg; a +/-5 deg band expresses 'perpendicular' with tolerance."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Clause requires the long dimension perpendicular (90 deg) to the dominant direction of travel."
+     },
+     {
+      "arg": "threshold_max",
+      "source": "default",
+      "evidence": "Upper bound of the +/-5 deg tolerance band around 90 deg."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n8"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [
+    "p104_f6.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r2 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nElongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nAttached figure(s):\n- Figure 302.3 Elongated Openings in Floor or Ground Surfaces\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p104_f6.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Clause covers 'openings in floor or ground surfaces'; the model inventory lists IfcWasteTerminal grates/covers (G-1..G-3 FLOORTRAP, FD-4/5 FLOORWASTE) as the floor-surface elements carrying openings."
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 1023, \"guid\": \"0lEQhPYlz1xBL90O5IkdhS\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-1\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1143, \"guid\": \"0ZOcCEMwjDV9KBaQ0G8SKI\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-2\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1263, \"guid\": \"0UaimHzmbDTeOWopWkFzQA\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-3\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1335, \"guid\": \"2AfQoverP6jfrucNSq3ulo\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-4\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1455, \"guid\": \"1wN1uLXTzEePUmSy3MN7ou\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-5\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "measure_openings",
+   "args": {
+    "input": "n1",
+    "dimension": "long_side",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "Clause addresses 'elongated openings' whose 'long dimension' must be perpendicular to travel; long side of each opening is the relevant dimension."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n1 = the 5 IfcWasteTerminal floor surfaces selected from the inventory."
+     }
+    ]
+   },
+   "result": "5 values: G-1#1023=60.0 mm; G-2#1143=60.0 mm; G-3#1263=60.0 mm; FD-4#1335=14.0 mm; FD-5#1455=12.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_openings",
+   "args": {
+    "input": "n1",
+    "dimension": "aspect_ratio",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "Requirement targets 'elongated openings'; aspect ratio (long/short) identifies which openings are elongated slots as in the figure."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n1 = the 5 floor-surface waste terminals."
+     }
+    ]
+   },
+   "result": "5 values: G-1#1023=5.0 ratio; G-2#1143=4.0 ratio; G-3#1263=5.0 ratio; FD-4#1335=1.0 ratio; FD-5#1455=1.0 ratio"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Spaces (Corridor, Toilet A, Toilet B, Office) from inventory; needed to locate grates and to read the circulation direction they sit in."
+     }
+    ]
+   },
+   "result": "4 elements: Corridor#274, Toilet A#298, Toilet B#321, Office#344"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_value",
+   "args": {
+    "input": "n3",
+    "operator": ">",
+    "threshold": 1,
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'Elongated openings' = openings whose long dimension exceeds the short one; ratio > 1 captures exactly those."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Figure shows slot-like openings with long dimension clearly greater than short (13 mm max applies to the short side); FD-4/FD-5 round openings have ratio 1.0 and are not elongated."
+     }
+    ]
+   },
+   "result": "3 elements: G-1#1023, G-2#1143, G-3#1263"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "relate_container",
+   "args": {
+    "sources": "n5",
+    "targets": "n4",
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "n5 = the 3 elongated-opening grates."
+     },
+     {
+      "arg": "targets",
+      "source": "model_data",
+      "evidence": "n4 = the 4 spaces; the space containing each grate defines the floor surface it is set in."
+     }
+    ]
+   },
+   "result": "3 pairs: G-1#1023 -> Corridor#274; G-2#1143 -> Corridor#274; G-3#1263 -> Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_angle",
+   "args": {
+    "pairs": "n6",
+    "source_axis": "opening_long_axis",
+    "target_axis": "long_axis",
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "n6 pairs each elongated-opening grate with the Corridor space it is set in."
+     },
+     {
+      "arg": "source_axis",
+      "source": "text+figure",
+      "evidence": "Clause: 'long dimension' of the elongated opening; figure labels the slot's long dimension."
+     },
+     {
+      "arg": "target_axis",
+      "source": "figure",
+      "evidence": "Figure shows the 'dominant direction of travel' as a straight line along the floor surface (here the corridor's circulation axis, i.e. its long axis); the slots' long dimension must be perpendicular to it."
+     }
+    ]
+   },
+   "result": "3 values: G-1#1023=90.0 deg; G-2#1143=90.0 deg; G-3#1263=0.0 deg"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "check_values",
+   "args": {
+    "input": "n7",
+    "operator": "between",
+    "threshold": 85,
+    "threshold_max": 95,
+    "requirement": "\"Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\" (90 deg between opening long axis and travel direction)",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n7 = plan angle between each elongated opening's long axis and the corridor's long axis (dominant travel direction)."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Perpendicular = 90 deg; a +/-5 deg band expresses 'perpendicular' with tolerance."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Clause requires the long dimension perpendicular (90 deg) to the dominant direction of travel."
+     },
+     {
+      "arg": "threshold_max",
+      "source": "default",
+      "evidence": "Upper bound of the +/-5 deg tolerance band around 90 deg."
+     }
+    ]
+   },
+   "result": "3 checked, 1 fail. G-1#1023: 90.0 -> PASS; G-2#1143: 90.0 -> PASS; G-3#1263: 0.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n8"
+    ],
+    "interpretation": "Elongated openings in floor/ground surfaces are the slot-like openings of the floor-surface waste terminals (grates G-1..G-3; aspect ratio 4-5, whereas FD-4/FD-5 are round, ratio 1.0). Each grate was paired with the space it stands in (all three are in the Corridor), and the plan angle between the opening's long axis and the corridor's long axis - the dominant direction of travel along the circulation route - was measured. The requirement is satisfied where that angle is perpendicular (90 deg, +/-5 deg tolerance). G-1 and G-2 pass (90 deg); G-3 fails because its slots run parallel (0 deg) to the direction of travel.",
+    "figure_findings": "The figure fixes the measuring datum: the 'long dimension' is the long side of each slot opening, and the 'dominant direction of travel' is a straight line along the floor surface (here the corridor's circulation axis); the slots must cross it at 90 deg. The 13 mm / 1/2 max callout applies to the short side (the sphere rule), not to this orientation requirement, so it was not used in the check.",
+    "limitations": "The model carries no explicit 'dominant direction of travel' datum; it was proxied by the long axis of the containing space (Corridor), which is the circulation route the grates sit in. 'Elongated' was operationalised as opening aspect ratio > 1 (no threshold is given in the clause). The clause's exceptions (407.4.3, 409.4.3, 410.4, 810.5.3, 810.10) and the 13 mm sphere rule belong to other checks and were not evaluated here."
+   }
+  }
+ ],
+ "interpretation": "Elongated openings in floor/ground surfaces are the slot-like openings of the floor-surface waste terminals (grates G-1..G-3; aspect ratio 4-5, whereas FD-4/FD-5 are round, ratio 1.0). Each grate was paired with the space it stands in (all three are in the Corridor), and the plan angle between the opening's long axis and the corridor's long axis - the dominant direction of travel along the circulation route - was measured. The requirement is satisfied where that angle is perpendicular (90 deg, +/-5 deg tolerance). G-1 and G-2 pass (90 deg); G-3 fails because its slots run parallel (0 deg) to the direction of travel.",
+ "figure_findings": "The figure fixes the measuring datum: the 'long dimension' is the long side of each slot opening, and the 'dominant direction of travel' is a straight line along the floor surface (here the corridor's circulation axis); the slots must cross it at 90 deg. The 13 mm / 1/2 max callout applies to the short side (the sphere rule), not to this orientation requirement, so it was not used in the check.",
+ "limitations": "The model carries no explicit 'dominant direction of travel' datum; it was proxied by the long axis of the containing space (Corridor), which is the circulation route the grates sit in. 'Elongated' was operationalised as opening aspect ratio > 1 (no threshold is given in the clause). The clause's exceptions (407.4.3, 409.4.3, 410.4, 810.5.3, 810.10) and the 13 mm sphere rule belong to other checks and were not evaluated here.",
+ "trace_errors": {}
+}

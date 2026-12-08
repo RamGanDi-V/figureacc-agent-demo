@@ -1,0 +1,313 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "repeat": 5,
+  "ok": true,
+  "verdicts": "{\"CP-1\": null, \"CP-2\": null, \"CT-3\": null, \"CP-4\": null, \"VF-5\": null, \"G-1\": true, \"G-2\": false, \"G-3\": true, \"FD-4\": false, \"FD-5\": true}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "short_side",
+  "key_ok": true,
+  "threshold": 13,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "Sphere passage is governed by the opening's smallest dimension; a sphere passes only if the short side exceeds its diameter.",
+  "node_f1": 0.75,
+  "edge_f1": 0.333,
+  "chain": "select_by_class > select_by_class > combine_sets > measure_openings > check_values",
+  "nodes": 5,
+  "explored": 5,
+  "tool_errors": 0,
+  "steps": 5,
+  "malformed_provenance": 0,
+  "input_tokens": 62339,
+  "output_tokens": 1596,
+  "figure_findings": "none",
+  "seconds": 18.7
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 6,
+    "text": 2
+   },
+   "total": 8,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__302.3#r1",
+  "clause_title": "Openings",
+  "interpretation": "The clause forbids floor/ground openings that let a sphere larger than 13 mm through. In plan, a sphere can only pass an opening if the opening's smallest dimension exceeds the sphere diameter, so the short side of each opening was measured. Openings were searched for in all floor-surface elements: floor drains (IfcWasteTerminal, FLOORTRAP/FLOORWASTE) and floor coverings (IfcCovering, FLOORING). Only the drains have openings: G-1, G-3 and FD-5 (12 mm) pass, while G-2 (15 mm) and FD-4 (13.9 mm) exceed 13 mm and fail. Floor coverings have no openings (N/A).",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "I'll implement this clause: floor/ground surfaces must not have openings that allow a sphere larger than 13 mm to pass. In plan, a sphere passes an opening if the opening's smallest dimension exceeds the sphere diameter, so I'll measure the short side of every opening in the floor-surface elements (floor drains/waste terminals and floor coverings) and check ≤ 13 mm.",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcWasteTerminal with predefined types FLOORTRAP and FLOORWASTE (G-1..G-3, FD-4, FD-5) - floor drains are the typical openings in floor surfaces."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcCovering"
+    },
+    "stage": "select",
+    "rationale": "I'll implement this clause: floor/ground surfaces must not have openings that allow a sphere larger than 13 mm to pass. In plan, a sphere passes an opening if the opening's smallest dimension exceeds the sphere diameter, so I'll measure the short side of every opening in the floor-surface elements (floor drains/waste terminals and floor coverings) and check ≤ 13 mm.",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcCovering predefined type FLOORING (CP-1..CP-4, VF-5) - floor/ground surface coverings."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n1",
+     "b": "n2",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "n1: floor waste terminals (drains)."
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "n2: floor coverings."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n3",
+     "dimension": "short_side"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "Sphere passage is governed by the opening's smallest dimension; a sphere passes only if the short side exceeds its diameter."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n3: union of floor drains and floor coverings."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "check_values",
+    "args": {
+     "input": "n4",
+     "operator": "<=",
+     "threshold": 13,
+     "requirement": "\"Openings in floor or ground surfaces shall not allow passage of a sphere more than 1/2 inch (13 mm) diameter\" - opening short side must not exceed 13 mm"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Clause: 'shall not allow passage of a sphere more than 1/2 inch (13 mm) diameter'."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n4: short-side dimension of the largest opening per element; drains G-1..G-3, FD-4, FD-5."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n5"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r1 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nOpenings in floor or ground surfaces shall not allow passage of a sphere more than ½ inch (13 mm) diameter\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "assistant",
+   "text": "I'll implement this clause: floor/ground surfaces must not have openings that allow a sphere larger than 13 mm to pass. In plan, a sphere passes an opening if the opening's smallest dimension exceeds the sphere diameter, so I'll measure the short side of every opening in the floor-surface elements (floor drains/waste terminals and floor coverings) and check ≤ 13 mm."
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcWasteTerminal with predefined types FLOORTRAP and FLOORWASTE (G-1..G-3, FD-4, FD-5) - floor drains are the typical openings in floor surfaces."
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcCovering predefined type FLOORING (CP-1..CP-4, VF-5) - floor/ground surface coverings."
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "combine_sets",
+   "args": {
+    "a": "n1",
+    "b": "n2",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "n1: floor waste terminals (drains)."
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "n2: floor coverings."
+     }
+    ]
+   },
+   "result": "10 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899, G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "measure_openings",
+   "args": {
+    "input": "n3",
+    "dimension": "short_side",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "Sphere passage is governed by the opening's smallest dimension; a sphere passes only if the short side exceeds its diameter."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n3: union of floor drains and floor coverings."
+     }
+    ]
+   },
+   "result": "10 values: CP-1#795=None mm; CP-2#821=None mm; CT-3#848=None mm; CP-4#874=None mm; VF-5#899=None mm; G-1#1023=12.0 mm; G-2#1143=15.0 mm; G-3#1263=12.0 mm; FD-4#1335=13.9 mm; FD-5#1455=12.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "check_values",
+   "args": {
+    "input": "n4",
+    "operator": "<=",
+    "threshold": 13,
+    "requirement": "\"Openings in floor or ground surfaces shall not allow passage of a sphere more than 1/2 inch (13 mm) diameter\" - opening short side must not exceed 13 mm",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Clause: 'shall not allow passage of a sphere more than 1/2 inch (13 mm) diameter'."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n4: short-side dimension of the largest opening per element; drains G-1..G-3, FD-4, FD-5."
+     }
+    ]
+   },
+   "result": "10 checked, 2 fail. CP-1#795: None -> N/A; CP-2#821: None -> N/A; CT-3#848: None -> N/A; CP-4#874: None -> N/A; VF-5#899: None -> N/A; G-1#1023: 12.0 -> PASS; G-2#1143: 15.0 -> FAIL; G-3#1263: 12.0 -> PASS; FD-4#1335: 13.9 -> FAIL; FD-5#1455: 12.0 -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n5"
+    ],
+    "interpretation": "The clause forbids floor/ground openings that let a sphere larger than 13 mm through. In plan, a sphere can only pass an opening if the opening's smallest dimension exceeds the sphere diameter, so the short side of each opening was measured. Openings were searched for in all floor-surface elements: floor drains (IfcWasteTerminal, FLOORTRAP/FLOORWASTE) and floor coverings (IfcCovering, FLOORING). Only the drains have openings: G-1, G-3 and FD-5 (12 mm) pass, while G-2 (15 mm) and FD-4 (13.9 mm) exceed 13 mm and fail. Floor coverings have no openings (N/A).",
+    "figure_findings": "none",
+    "limitations": "Exceptions in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10 (e.g. prosthetic-device floor openings, accessible-stall drains) were not evaluated as no further clause text or figures were provided; the failing drains G-2 and FD-4 would need manual review against those exceptions. The elongated-opening orientation rule was explicitly excluded from this check. Openings were only detectable through element plan geometry (measure_openings); grates or covers modelled as other classes would not have been captured."
+   }
+  }
+ ],
+ "interpretation": "The clause forbids floor/ground openings that let a sphere larger than 13 mm through. In plan, a sphere can only pass an opening if the opening's smallest dimension exceeds the sphere diameter, so the short side of each opening was measured. Openings were searched for in all floor-surface elements: floor drains (IfcWasteTerminal, FLOORTRAP/FLOORWASTE) and floor coverings (IfcCovering, FLOORING). Only the drains have openings: G-1, G-3 and FD-5 (12 mm) pass, while G-2 (15 mm) and FD-4 (13.9 mm) exceed 13 mm and fail. Floor coverings have no openings (N/A).",
+ "figure_findings": "none",
+ "limitations": "Exceptions in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10 (e.g. prosthetic-device floor openings, accessible-stall drains) were not evaluated as no further clause text or figures were provided; the failing drains G-2 and FD-4 would need manual review against those exceptions. The elongated-opening orientation rule was explicitly excluded from this check. Openings were only detectable through element plan geometry (measure_openings); grates or covers modelled as other classes would not have been captured.",
+ "trace_errors": {}
+}

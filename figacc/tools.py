@@ -361,6 +361,35 @@ def relate_nearest(model: Model, results, sources, targets, direction) -> Result
     return {"kind": "pairs", "pairs": pairs, "details": det}
 
 
+@tool(
+    "relate_container",
+    "relate",
+    "Pair each source element with the target element whose plan footprint contains the source's plan centre "
+    "(e.g. the space an element stands in). Where several targets contain it, the smallest one is taken.",
+    {"sources": NODE, "targets": NODE},
+    ["sources", "targets"],
+    node_inputs=("sources", "targets"),
+    output="pairs (source -> target)",
+)
+def relate_container(model: Model, results, sources, targets) -> Result:
+    tgts = [(t, _fp(model, t)) for t in _ids(results, targets)]
+    tgts = [(t, fp) for t, fp in tgts if fp is not None and not fp.is_empty]
+    if not tgts:
+        raise ToolError("Target set has no geometry.")
+    pairs, det = {}, {}
+    for i in _ids(results, sources):
+        g = model.geometry(i)
+        if g is None:
+            continue
+        c = Point(g.centroid[:2])
+        hit = [(t, fp) for t, fp in tgts if t != i and fp.buffer(1e-3).contains(c)]
+        if hit:
+            t = min(hit, key=lambda x: x[1].area)[0]
+            pairs[i] = t
+            det[i] = {"target": model.element(t).Name}
+    return {"kind": "pairs", "pairs": pairs, "details": det}
+
+
 # ============================================================================== 4. measure
 
 
@@ -546,6 +575,205 @@ def measure_layer_thickness(model: Model, results, input, layers) -> Result:
         used = [l for l in ls if rx.search(f"{l['material']} {l['name']} {l['category']}")]
         vals[i] = round(sum(l["thickness_mm"] for l in used), 2) if used else None
         det[i] = {"layers": [{**l, "counted": l in used} for l in ls]} if ls else {"layers": [], "note": "no material layer set"}
+    return _values(vals, det)
+
+
+def _rect(geom) -> tuple[float, float, float]:
+    """Minimum rotated bounding rectangle of a plan shape: (short side, long side, plan angle of the long side in deg, 0-180)."""
+    r = geom.minimum_rotated_rectangle
+    xy = np.asarray(r.exterior.coords)[:4] if r.geom_type == "Polygon" else np.zeros((4, 2))
+    e1, e2 = xy[1] - xy[0], xy[2] - xy[1]
+    l1, l2 = float(np.linalg.norm(e1)), float(np.linalg.norm(e2))
+    long_vec = e1 if l1 >= l2 else e2
+    ang = float(np.degrees(np.arctan2(long_vec[1], long_vec[0]))) % 180.0
+    return min(l1, l2), max(l1, l2), ang
+
+
+def _holes(model: Model, i: int) -> list:
+    fp = _fp(model, i)
+    if fp is None or fp.is_empty:
+        return []
+    polys = list(fp.geoms) if hasattr(fp, "geoms") else [fp]
+    return [Polygon(r) for p in polys if p.geom_type == "Polygon" for r in p.interiors if Polygon(r).area > 1.0]
+
+
+_OPENING_DIMS = {"short_side": "mm", "long_side": "mm", "diagonal": "mm", "area": "mm2", "aspect_ratio": "ratio"}
+
+
+@tool(
+    "measure_openings",
+    "measure",
+    "Openings through each element in plan: the holes inside its footprint (e.g. the openings of a grate, cover or "
+    "perforated plate). Each opening is fitted with its minimum bounding rectangle. dimension: 'short_side', "
+    "'long_side', 'diagonal' (of that rectangle), 'area' (of the opening, mm2) or 'aspect_ratio' (long / short side). "
+    "The value per element is the largest over its openings. Elements without openings give no value. Details list "
+    "every opening with its sides and the plan direction of its long side.",
+    {"input": NODE, "dimension": {"type": "string", "enum": list(_OPENING_DIMS)}},
+    ["input", "dimension"],
+    node_inputs=("input",),
+    output="values (mm, mm2 or ratio)",
+)
+def measure_openings(model: Model, results, input, dimension) -> Result:
+    if dimension not in _OPENING_DIMS:
+        raise ToolError(f"dimension must be one of {list(_OPENING_DIMS)}")
+    vals, det = {}, {}
+    for i in _ids(results, input):
+        ops = []
+        for h in _holes(model, i):
+            a, b, ang = _rect(h)
+            ops.append({"short_side": round(a, 1), "long_side": round(b, 1), "diagonal": round(float(np.hypot(a, b)), 1), "area": round(h.area, 1),
+                        "aspect_ratio": round(b / a, 1) if a > 0 else None, "long_side_direction_deg": round(ang, 1)})
+        v = [o[dimension] for o in ops if o[dimension] is not None]
+        vals[i] = max(v) if v else None
+        det[i] = {"openings": len(ops), "examples": ops[:4]} if ops else {"openings": 0, "note": "no openings in plan"}
+    return _values(vals, det, unit=_OPENING_DIMS[dimension])
+
+
+def _axis_deg(model: Model, i: int, axis: str) -> float | None:
+    if axis == "opening_long_axis":
+        hs = _holes(model, i)
+        if not hs:
+            return None
+        a, b, ang = _rect(max(hs, key=lambda h: h.area))
+        return ang
+    fp = _fp(model, i)
+    if fp is None or fp.is_empty:
+        return None
+    a, b, ang = _rect(fp)
+    return ang if axis == "long_axis" else (ang + 90.0) % 180.0
+
+
+_AXES = ["long_axis", "short_axis", "opening_long_axis"]
+
+
+@tool(
+    "measure_angle",
+    "measure",
+    "Plan angle in degrees (0-90) between an axis of each source element and an axis of its paired target element "
+    "(pairs from a relate node). Axes: 'long_axis' / 'short_axis' = long or short side of the element's minimum "
+    "bounding rectangle in plan; 'opening_long_axis' = long side of the element's largest opening (see measure_openings).",
+    {"pairs": NODE, "source_axis": {"type": "string", "enum": _AXES}, "target_axis": {"type": "string", "enum": _AXES}},
+    ["pairs", "source_axis", "target_axis"],
+    node_inputs=("pairs",),
+    output="values (deg)",
+)
+def measure_angle(model: Model, results, pairs, source_axis, target_axis) -> Result:
+    src = _get(results, pairs, "pairs")
+    vals, det = {}, {}
+    for s_, t_ in src["pairs"].items():
+        a, b = _axis_deg(model, int(s_), source_axis), _axis_deg(model, int(t_), target_axis)
+        if a is None or b is None:
+            vals[int(s_)] = None
+            det[int(s_)] = {"note": "axis not found", "target": model.element(int(t_)).Name}
+            continue
+        d = abs(a - b) % 180.0
+        d = min(d, 180.0 - d)
+        vals[int(s_)] = round(d, 1)
+        det[int(s_)] = {"source_axis_deg": round(a, 1), "target_axis_deg": round(b, 1), "target": model.element(int(t_)).Name}
+    return _values(vals, det, unit="deg")
+
+
+def _supports(model: Model, i: int, tol: float = 1.0) -> list:
+    """Plan centres of the places where an element touches other building elements (its attachment points)."""
+    g = model.geometry(i)
+    fp = _fp(model, i)
+    if g is None or fp is None or fp.is_empty:
+        return []
+    z0, z1 = g.bbox_min[2], g.bbox_max[2]
+    strips = []
+    for el in model.ifc.by_type("IfcElement"):
+        j = el.id()
+        if j == int(i) or el.is_a("IfcOpeningElement"):
+            continue
+        h = model.geometry(j)
+        if h is None or h.bbox_max[2] < z0 - tol or h.bbox_min[2] > z1 + tol:
+            continue
+        ofp = h.footprint
+        if ofp.is_empty or ofp.distance(fp) > tol or ofp.intersection(fp).area > 0.5 * fp.area:
+            continue
+        c = fp.intersection(ofp.buffer(tol))
+        if not c.is_empty and c.area > 0:
+            strips.append(c)
+    if not strips:
+        return []
+    u = unary_union(strips)
+    parts = list(u.geoms) if hasattr(u, "geoms") else [u]
+    return [np.array(p.centroid.coords[0]) for p in parts if p.area > 0]
+
+
+_POINTS = ["nearest_point", "farthest_point", "centre", "nearest_support", "farthest_support"]
+
+
+@tool(
+    "measure_offset",
+    "measure",
+    "Plan distance in mm from the paired target element (pairs from a relate node) to a point of each source element, "
+    "measured to the target's footprint (perpendicular to its face). point: 'nearest_point' / 'farthest_point' = the "
+    "source's closest / farthest geometry; 'centre' = centre of its bounding box; 'nearest_support' / "
+    "'farthest_support' = the closest / farthest of its supports, i.e. the centres of the places where it touches "
+    "other building elements.",
+    {"pairs": NODE, "point": {"type": "string", "enum": _POINTS}},
+    ["pairs", "point"],
+    node_inputs=("pairs",),
+    output="values (mm)",
+)
+def measure_offset(model: Model, results, pairs, point) -> Result:
+    if point not in _POINTS:
+        raise ToolError(f"point must be one of {_POINTS}")
+    src = _get(results, pairs, "pairs")
+    vals, det = {}, {}
+    for s_, t_ in src["pairs"].items():
+        s_, t_ = int(s_), int(t_)
+        tfp, g = _fp(model, t_), model.geometry(s_)
+        if tfp is None or g is None:
+            vals[s_] = None
+            continue
+        if point == "centre":
+            pts = [g.centroid[:2]]
+        elif point.endswith("support"):
+            pts = _supports(model, s_)
+        else:
+            pts = [v[:2] for v in g.verts]
+        ds = [tfp.distance(Point(p)) for p in pts]
+        if not ds:
+            vals[s_] = None
+            det[s_] = {"note": "no supports found" if point.endswith("support") else "no geometry", "target": model.element(t_).Name}
+            continue
+        v = max(ds) if point.startswith("farthest") else min(ds)
+        vals[s_] = round(float(v), 1)
+        det[s_] = {"target": model.element(t_).Name, "candidates": len(ds)}
+    return _values(vals, det)
+
+
+@tool(
+    "measure_length",
+    "measure",
+    "Length in mm of each element in plan. between: 'overall' = long side of its minimum bounding rectangle; "
+    "'supports' = distance between its two outermost supports (centres of the places where it touches other "
+    "building elements).",
+    {"input": NODE, "between": {"type": "string", "enum": ["overall", "supports"]}},
+    ["input", "between"],
+    node_inputs=("input",),
+    output="values (mm)",
+)
+def measure_length(model: Model, results, input, between) -> Result:
+    vals, det = {}, {}
+    for i in _ids(results, input):
+        if between == "supports":
+            sp = _supports(model, i)
+            if len(sp) < 2:
+                vals[i] = None
+                det[i] = {"supports": len(sp), "note": "fewer than two supports"}
+                continue
+            d = max(float(np.linalg.norm(a - b)) for a in sp for b in sp)
+            vals[i] = round(d, 1)
+            det[i] = {"supports": len(sp)}
+        else:
+            fp = _fp(model, i)
+            if fp is None or fp.is_empty:
+                vals[i] = None
+                continue
+            vals[i] = round(_rect(fp)[1], 1)
     return _values(vals, det)
 
 
@@ -872,6 +1100,10 @@ INPUT_KINDS: dict[str, dict[str, list[str]]] = {
     "measure_layer_thickness": {"input": ["elements"]},
     "filter_by_material": {"input": ["elements"]},
     "measure_distance": {"pairs": ["pairs"]},
+    "measure_angle": {"pairs": ["pairs"]},
+    "measure_offset": {"pairs": ["pairs"]},
+    "measure_length": {"input": ["elements"]},
+    "measure_openings": {"input": ["elements"]},
     "measure_area": {"input": ["elements", "regions"]},
     "construct_turning_space": {"regions": ["regions"]},
     "aggregate": {"input": ["values"], "group_by": ["elements"]},

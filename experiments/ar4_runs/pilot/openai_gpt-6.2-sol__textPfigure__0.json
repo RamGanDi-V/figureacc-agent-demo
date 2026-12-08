@@ -1,0 +1,281 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"CP-1\": true, \"CP-2\": true, \"CT-3\": true, \"CP-4\": false}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "layers": "pile",
+  "layers_ok": true,
+  "threshold": 13,
+  "threshold_ok": true,
+  "operator": "<=",
+  "operator_ok": true,
+  "interp_ok": true,
+  "layers_source": "text+figure",
+  "layers_evidence": "Text specifies pile height; the figure spans from the pile base to its top, excluding the layers below.",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "chain": "select_by_class > filter_by_material > measure_layer_thickness > check_values",
+  "nodes": 4,
+  "explored": 4,
+  "tool_errors": 0,
+  "steps": 5,
+  "input_tokens": 37685,
+  "output_tokens": 485,
+  "figure_findings": "Figure 302.2 places the lower datum at the base of the pile and the upper datum at the pile tips, excluding the backing, any pad, and the substrate.",
+  "seconds": 13.1
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 1,
+    "default": 1,
+    "text": 2,
+    "text+figure": 3
+   },
+   "total": 7,
+   "figure_share": 0.429
+  },
+  "clause_id": "ADA-Standards__302.2#r4",
+  "clause_title": "Carpet",
+  "interpretation": "Select IFC coverings with material names containing “carpet,” which identifies the carpet and carpet tile in this model. Measure only the modeled layers identified as pile and compare their thickness with the inclusive 13 mm maximum. The other requirements of Section 302.2 are outside this check.",
+  "figure_findings": "Figure 302.2 places the lower datum at the base of the pile and the upper datum at the pile tips, excluding the backing, any pad, and the substrate.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcCovering"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists the floor finishes as IfcCovering with predefined type FLOORING."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "filter_by_material",
+    "args": {
+     "input": "n1",
+     "operator": "contains",
+     "value": "carpet"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Substring match accommodates carpet and carpet tile material names."
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "The clause applies to carpet or carpet tile."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_layer_thickness",
+    "args": {
+     "input": "n2",
+     "layers": "pile"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "layers",
+      "source": "text+figure",
+      "evidence": "Text specifies pile height; the figure spans from the pile base to its top, excluding the layers below."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "check_values",
+    "args": {
+     "input": "n3",
+     "operator": "<=",
+     "threshold": 13,
+     "requirement": "Pile height shall be ½ inch (13 mm) maximum."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "Both specify a maximum."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Clause and dimension callout give 13 mm."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Verbatim pile-height requirement from 302.2."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n4"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [
+    "p103_f5.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.2#r4 - Carpet\n\n302.2 Carpet.  Carpet or carpet tile shall be securely attached and shall have a firm cushion, pad, or\nbacking or no cushion or pad.  Carpet or carpet tile shall have a level loop, textured loop, level cut pile, or\nlevel cut/uncut pile texture.  Pile height shall be ½ inch (13 mm) maximum.  Exposed edges of carpet\nshall be fastened to floor surfaces and shall have trim on the entire length of the exposed edge.  Carpet\nedge trim shall comply with 303.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nPile height shall be ½ inch (13 mm) maximum.\n\nAttached figure(s):\n- Figure 302.2 Carpet Pile Height\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p103_f5.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists the floor finishes as IfcCovering with predefined type FLOORING."
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_material",
+   "args": {
+    "input": "n1",
+    "operator": "contains",
+    "value": "carpet",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Substring match accommodates carpet and carpet tile material names."
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "The clause applies to carpet or carpet tile."
+     }
+    ]
+   },
+   "result": "4 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_layer_thickness",
+   "args": {
+    "input": "n2",
+    "layers": "pile",
+    "provenance": [
+     {
+      "arg": "layers",
+      "source": "text+figure",
+      "evidence": "Text specifies pile height; the figure spans from the pile base to its top, excluding the layers below."
+     }
+    ]
+   },
+   "result": "4 values: CP-1#795=8.0 mm; CP-2#821=10.0 mm; CT-3#848=6.0 mm; CP-4#874=14.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "check_values",
+   "args": {
+    "input": "n3",
+    "operator": "<=",
+    "threshold": 13,
+    "requirement": "Pile height shall be ½ inch (13 mm) maximum.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "Both specify a maximum."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Clause and dimension callout give 13 mm."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Verbatim pile-height requirement from 302.2."
+     }
+    ]
+   },
+   "result": "4 checked, 1 fail. CP-1#795: 8.0 -> PASS; CP-2#821: 10.0 -> PASS; CT-3#848: 6.0 -> PASS; CP-4#874: 14.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n4"
+    ],
+    "interpretation": "Select IFC coverings with material names containing “carpet,” which identifies the carpet and carpet tile in this model. Measure only the modeled layers identified as pile and compare their thickness with the inclusive 13 mm maximum. The other requirements of Section 302.2 are outside this check.",
+    "figure_findings": "Figure 302.2 places the lower datum at the base of the pile and the upper datum at the pile tips, excluding the backing, any pad, and the substrate.",
+    "limitations": "The check relies on carpet material names and on a separately named pile layer with a modeled thickness. Missing or unlabeled pile layers would need verification rather than being treated as compliant; all four selected coverings returned a value."
+   }
+  }
+ ],
+ "interpretation": "Select IFC coverings with material names containing “carpet,” which identifies the carpet and carpet tile in this model. Measure only the modeled layers identified as pile and compare their thickness with the inclusive 13 mm maximum. The other requirements of Section 302.2 are outside this check.",
+ "figure_findings": "Figure 302.2 places the lower datum at the base of the pile and the upper datum at the pile tips, excluding the backing, any pad, and the substrate.",
+ "limitations": "The check relies on carpet material names and on a separately named pile layer with a modeled thickness. Missing or unlabeled pile layers would need verification rather than being treated as compliant; all four selected coverings returned a value.",
+ "trace_errors": {}
+}

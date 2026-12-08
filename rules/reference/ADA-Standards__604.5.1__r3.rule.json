@@ -1,0 +1,152 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "clause_id": "ADA-Standards__604.5.1#r3",
+  "clause_title": "Side wall grab bar: extent from the rear wall",
+  "interpretation": "Hand-written reference graph (expert baseline). Side wall grab bars (IfcRailing, ObjectType 'Side wall grab bar'); points on the bar are the centres of its end supports (flanges), as Figure 604.5.1 dimensions them; distances from the rear wall face.",
+  "figure_findings": "Figure 604.5.1: the 42 min, 12 max and 54 min dimension lines end at the centres of the end flanges; measuring to the bar's outer ends flips GB-2 (AR1, AR3), GB-3 (AR2) and GB-4 (AR3).",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcRailing"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "grab bars are IfcRailing"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "filter_by_attribute",
+      "args": {
+        "input": "n1",
+        "attribute": "ObjectType",
+        "operator": "contains",
+        "value": "Side wall"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "attribute",
+          "source": "model_data",
+          "evidence": "ObjectType"
+        },
+        {
+          "arg": "operator",
+          "source": "default",
+          "evidence": ""
+        },
+        {
+          "arg": "value",
+          "source": "text",
+          "evidence": "'The side wall grab bar'"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcWall"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "'the rear wall'"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "tool": "relate_nearest",
+      "args": {
+        "sources": "n2",
+        "targets": "n3",
+        "direction": "side"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n2",
+        "n3"
+      ],
+      "provenance": [
+        {
+          "arg": "direction",
+          "source": "model_data",
+          "evidence": "side wall bar backs onto the side wall; the rear wall is the nearest wall across"
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "tool": "measure_offset",
+      "args": {
+        "pairs": "n4",
+        "point": "farthest_support"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n4"
+      ],
+      "provenance": [
+        {
+          "arg": "point",
+          "source": "figure",
+          "evidence": "Figure 604.5.1: '54 min' from the rear wall face to the centre of the far end flange"
+        }
+      ]
+    },
+    {
+      "id": "n6",
+      "tool": "check_values",
+      "args": {
+        "input": "n5",
+        "operator": ">=",
+        "threshold": 1370,
+        "requirement": "Extending 1370 mm minimum from the rear wall (604.5.1)"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n5"
+      ],
+      "provenance": [
+        {
+          "arg": "operator",
+          "source": "text",
+          "evidence": "'minimum'"
+        },
+        {
+          "arg": "threshold",
+          "source": "text",
+          "evidence": "'54 inches (1370 mm)'"
+        },
+        {
+          "arg": "requirement",
+          "source": "text",
+          "evidence": "604.5.1"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "n6"
+  ]
+}

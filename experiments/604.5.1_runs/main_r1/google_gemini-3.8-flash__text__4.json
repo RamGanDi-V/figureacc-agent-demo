@@ -1,0 +1,445 @@
+{
+ "row": {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text",
+  "repeat": 4,
+  "ok": true,
+  "verdicts": "{\"GB-1\": true, \"GB-2\": true, \"GB-3\": true, \"GB-4\": true, \"GB-5\": false}",
+  "elem_acc": 0.8,
+  "tp": 1,
+  "fp": 0,
+  "fn": 1,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 1,
+  "viol_P": 1.0,
+  "viol_R": 0.5,
+  "viol_F1": 0.667,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": "overall",
+  "key_ok": false,
+  "threshold": 1065,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": false,
+  "key_source": "default",
+  "key_evidence": "overall length of grab bar",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > filter_by_attribute > measure_length > check_values",
+  "nodes": 4,
+  "explored": 12,
+  "tool_errors": 0,
+  "steps": 14,
+  "malformed_provenance": 0,
+  "input_tokens": 148774,
+  "output_tokens": 5802,
+  "figure_findings": "none",
+  "seconds": 62.2
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 2,
+    "default": 2,
+    "text": 4
+   },
+   "total": 8,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__604.5.1#r1",
+  "clause_title": "Side Wall",
+  "interpretation": "Select all grab bars (IfcRailing) and filter for side wall grab bars by PredefinedType ('Side wall grab bar'). Measure the overall length of each side wall grab bar in plan and verify that it is at least 1065 mm (42 inches).",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "ifc_class",
+      "evidence": "grab bars represented as IfcRailing"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "filter_by_attribute",
+    "args": {
+     "attribute": "PredefinedType",
+     "value": "Side wall grab bar",
+     "input": "n1",
+     "operator": "equals"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "evidence": "PredefinedType identifies grab bar type",
+      "source": "model_data",
+      "arg": "attribute"
+     },
+     {
+      "evidence": "exact match for side wall grab bar",
+      "source": "default",
+      "arg": "operator"
+     },
+     {
+      "source": "text",
+      "evidence": "The side wall grab bar",
+      "arg": "value"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_length",
+    "args": {
+     "input": "n2",
+     "between": "overall"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "evidence": "overall length of grab bar",
+      "source": "default",
+      "arg": "between"
+     }
+    ]
+   },
+   {
+    "id": "n12",
+    "tool": "check_values",
+    "args": {
+     "operator": ">=",
+     "requirement": "42 inches (1065 mm) long minimum",
+     "input": "n3",
+     "threshold": 1065
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "source": "text",
+      "arg": "operator",
+      "evidence": "minimum"
+     },
+     {
+      "arg": "threshold",
+      "evidence": "1065 mm",
+      "source": "text"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "42 inches (1065 mm) long minimum"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n12"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "google/gemini-3.8-flash",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__604.5.1#r1 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe side wall grab bar shall be 42 inches (1065 mm) long minimum\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 6,\n  \"examples\": [\n   \"GB-1\",\n   \"GB-2\",\n   \"GB-3\",\n   \"GB-4\",\n   \"GB-5\",\n   \"RB-1\"\n  ],\n  \"predefined_types\": [\n   \"Rear wall grab bar\",\n   \"Side wall grab bar\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-Rear\",\n   \"W-P0\",\n   \"W-P1\",\n   \"W-P2\",\n   \"W-P3\",\n   \"W-P4\"\n  ],\n  \"predefined_types\": [\n   \"PARTITIONING\",\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC-1\",\n   \"WC-2\",\n   \"WC-3\",\n   \"WC-4\",\n   \"WC-5\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC 1\",\n   \"WC 2\",\n   \"WC 3\",\n   \"WC 4\",\n   \"WC 5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "ifc_class",
+      "evidence": "grab bars represented as IfcRailing"
+     }
+    ]
+   },
+   "result": "6 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637, RB-1#685"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 257, \"guid\": \"3_d3ua0U53JhCV3M75NfJ9\", \"class\": \"IfcRailing\", \"name\": \"GB-1\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 352, \"guid\": \"2h4T3h1_v4A9qX401erYCT\", \"class\": \"IfcRailing\", \"name\": \"GB-2\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 447, \"guid\": \"1e8uy0EtrCOuwzm3hiXjkz\", \"class\": \"IfcRailing\", \"name\": \"GB-3\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 542, \"guid\": \"3Bn7pJVlP8EBAZ40XWfyAi\", \"class\": \"IfcRailing\", \"name\": \"GB-4\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 637, \"guid\": \"0yRN6HGXrESOAqiVW3Trfy\", \"class\": \"IfcRailing\", \"name\": \"GB-5\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 685, \"guid\": \"1DuECnC954QPLlBydAZN4w\", \"class\": \"IfcRailing\", \"name\": \"RB-1\", \"predefined_type\": \"Rear wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_attribute",
+   "args": {
+    "attribute": "PredefinedType",
+    "value": "Side wall grab bar",
+    "input": "n1",
+    "provenance": [
+     {
+      "evidence": "PredefinedType identifies grab bar type",
+      "source": "model_data",
+      "arg": "attribute"
+     },
+     {
+      "evidence": "exact match for side wall grab bar",
+      "source": "default",
+      "arg": "operator"
+     },
+     {
+      "source": "text",
+      "evidence": "The side wall grab bar",
+      "arg": "value"
+     }
+    ],
+    "operator": "equals"
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_length",
+   "args": {
+    "provenance": [
+     {
+      "evidence": "overall length of grab bar",
+      "source": "default",
+      "arg": "between"
+     }
+    ],
+    "input": "n2",
+    "between": "overall"
+   },
+   "result": "5 values: GB-1#257=1176.0 mm; GB-2#352=1116.0 mm; GB-3#447=1176.0 mm; GB-4#542=1176.0 mm; GB-5#637=836.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "measure_length",
+   "args": {
+    "provenance": [
+     {
+      "arg": "between",
+      "source": "default",
+      "evidence": "distance between supports"
+     }
+    ],
+    "input": "n2",
+    "between": "supports"
+   },
+   "result": "5 values: GB-1#257=1100.0 mm; GB-2#352=1040.0 mm; GB-3#447=1100.0 mm; GB-4#542=1100.0 mm; GB-5#637=760.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "select_by_class",
+   "args": {
+    "provenance": [
+     {
+      "evidence": "rear wall",
+      "source": "model_data",
+      "arg": "ifc_class"
+     }
+    ],
+    "ifc_class": "IfcWall"
+   },
+   "result": "7 elements: W-Rear#40, W-P0#61, W-P1#81, W-P2#101, W-P3#121, W-P4#141, W-P5#161"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "filter_by_attribute",
+   "args": {
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "name of rear wall",
+      "arg": "attribute"
+     },
+     {
+      "evidence": "exact match",
+      "source": "default",
+      "arg": "operator"
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "W-Rear"
+     }
+    ],
+    "value": "W-Rear",
+    "attribute": "Name",
+    "operator": "equals",
+    "input": "n5"
+   },
+   "result": "1 elements: W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "relate_nearest",
+   "args": {
+    "targets": "n6",
+    "sources": "n2",
+    "provenance": [
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "rear wall"
+     }
+    ],
+    "direction": "rear"
+   },
+   "result": "5 pairs: GB-1#257 -> W-Rear#40; GB-2#352 -> W-Rear#40; GB-3#447 -> W-Rear#40; GB-4#542 -> W-Rear#40; GB-5#637 -> W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_offset",
+   "args": {
+    "pairs": "n7",
+    "provenance": [
+     {
+      "evidence": "nearest point to rear wall",
+      "source": "default",
+      "arg": "point"
+     }
+    ],
+    "point": "nearest_point"
+   },
+   "result": "5 values: GB-1#257=242.0 mm; GB-2#352=262.0 mm; GB-3#447=292.0 mm; GB-4#542=212.0 mm; GB-5#637=412.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_offset",
+   "args": {
+    "point": "farthest_point",
+    "pairs": "n7",
+    "provenance": [
+     {
+      "arg": "point",
+      "evidence": "farthest point from rear wall",
+      "source": "default"
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1418.0 mm; GB-2#352=1378.0 mm; GB-3#447=1468.0 mm; GB-4#542=1388.0 mm; GB-5#637=1248.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "measure_offset",
+   "args": {
+    "provenance": [
+     {
+      "source": "default",
+      "arg": "point",
+      "evidence": "nearest support to rear wall"
+     }
+    ],
+    "point": "nearest_support",
+    "pairs": "n7"
+   },
+   "result": "5 values: GB-1#257=280.0 mm; GB-2#352=300.0 mm; GB-3#447=330.0 mm; GB-4#542=250.0 mm; GB-5#637=450.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "measure_offset",
+   "args": {
+    "provenance": [
+     {
+      "arg": "point",
+      "source": "default",
+      "evidence": "farthest support from rear wall"
+     }
+    ],
+    "point": "farthest_support",
+    "pairs": "n7"
+   },
+   "result": "5 values: GB-1#257=1380.0 mm; GB-2#352=1340.0 mm; GB-3#447=1430.0 mm; GB-4#542=1350.0 mm; GB-5#637=1210.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "check_values",
+   "args": {
+    "operator": ">=",
+    "requirement": "42 inches (1065 mm) long minimum",
+    "input": "n3",
+    "threshold": 1065,
+    "provenance": [
+     {
+      "source": "text",
+      "arg": "operator",
+      "evidence": "minimum"
+     },
+     {
+      "arg": "threshold",
+      "evidence": "1065 mm",
+      "source": "text"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "42 inches (1065 mm) long minimum"
+     }
+    ]
+   },
+   "result": "5 checked, 1 fail. GB-1#257: 1176.0 -> PASS; GB-2#352: 1116.0 -> PASS; GB-3#447: 1176.0 -> PASS; GB-4#542: 1176.0 -> PASS; GB-5#637: 836.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "limitations": "none",
+    "interpretation": "Select all grab bars (IfcRailing) and filter for side wall grab bars by PredefinedType ('Side wall grab bar'). Measure the overall length of each side wall grab bar in plan and verify that it is at least 1065 mm (42 inches).",
+    "outputs": [
+     "n12"
+    ],
+    "figure_findings": "none"
+   }
+  }
+ ],
+ "interpretation": "Select all grab bars (IfcRailing) and filter for side wall grab bars by PredefinedType ('Side wall grab bar'). Measure the overall length of each side wall grab bar in plan and verify that it is at least 1065 mm (42 inches).",
+ "figure_findings": "none",
+ "limitations": "none",
+ "trace_errors": {}
+}

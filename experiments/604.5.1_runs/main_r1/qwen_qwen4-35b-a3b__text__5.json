@@ -1,0 +1,248 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "repeat": 5,
+  "ok": true,
+  "verdicts": "{\"GB-1\": true, \"GB-2\": true, \"GB-3\": true, \"GB-4\": true, \"GB-5\": false}",
+  "elem_acc": 0.8,
+  "tp": 1,
+  "fp": 0,
+  "fn": 1,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 1,
+  "viol_P": 1.0,
+  "viol_R": 0.5,
+  "viol_F1": 0.667,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": "overall",
+  "key_ok": false,
+  "threshold": 1065,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": false,
+  "key_source": "text",
+  "key_evidence": "Length of the grab bar; requirement '42 inches (1065 mm) long minimum' applies to the bar's overall length in plan.",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > filter_by_attribute > measure_length > check_values",
+  "nodes": 4,
+  "explored": 4,
+  "tool_errors": 0,
+  "steps": 5,
+  "malformed_provenance": 0,
+  "input_tokens": 62937,
+  "output_tokens": 714,
+  "figure_findings": "none",
+  "seconds": 11.9
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 1,
+    "text": 3
+   },
+   "total": 4,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__604.5.1#r1",
+  "clause_title": "Side Wall",
+  "interpretation": "All grab bars classified as 'Side wall grab bar' (IfcRailing with that PredefinedType) must be at least 1065 mm (42 in) long. Their overall plan length was measured and compared with the 1065 mm minimum. Four bars pass (1116–1176 mm); GB-5 is 836 mm and fails.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory shows IfcRailing with predefined types 'Rear wall grab bar' and 'Side wall grab bar'."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n1",
+     "attribute": "PredefinedType",
+     "operator": "equals",
+     "value": "Side wall grab bar"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Clause 604.5.1 concerns the side wall grab bar; inventory lists PredefinedType 'Side wall grab bar'."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_length",
+    "args": {
+     "input": "n2",
+     "between": "overall"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "between",
+      "source": "text",
+      "evidence": "Length of the grab bar; requirement '42 inches (1065 mm) long minimum' applies to the bar's overall length in plan."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "check_values",
+    "args": {
+     "input": "n3",
+     "operator": ">=",
+     "threshold": 1065,
+     "requirement": "Side wall grab bar 42 inches (1065 mm) long minimum"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "'42 inches (1065 mm) long minimum'"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n4"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__604.5.1#r1 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe side wall grab bar shall be 42 inches (1065 mm) long minimum\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 6,\n  \"examples\": [\n   \"GB-1\",\n   \"GB-2\",\n   \"GB-3\",\n   \"GB-4\",\n   \"GB-5\",\n   \"RB-1\"\n  ],\n  \"predefined_types\": [\n   \"Rear wall grab bar\",\n   \"Side wall grab bar\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-Rear\",\n   \"W-P0\",\n   \"W-P1\",\n   \"W-P2\",\n   \"W-P3\",\n   \"W-P4\"\n  ],\n  \"predefined_types\": [\n   \"PARTITIONING\",\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC-1\",\n   \"WC-2\",\n   \"WC-3\",\n   \"WC-4\",\n   \"WC-5\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC 1\",\n   \"WC 2\",\n   \"WC 3\",\n   \"WC 4\",\n   \"WC 5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory shows IfcRailing with predefined types 'Rear wall grab bar' and 'Side wall grab bar'."
+     }
+    ]
+   },
+   "result": "6 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637, RB-1#685"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n1",
+    "attribute": "PredefinedType",
+    "operator": "equals",
+    "value": "Side wall grab bar",
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Clause 604.5.1 concerns the side wall grab bar; inventory lists PredefinedType 'Side wall grab bar'."
+     }
+    ]
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_length",
+   "args": {
+    "input": "n2",
+    "between": "overall",
+    "provenance": [
+     {
+      "arg": "between",
+      "source": "text",
+      "evidence": "Length of the grab bar; requirement '42 inches (1065 mm) long minimum' applies to the bar's overall length in plan."
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1176.0 mm; GB-2#352=1116.0 mm; GB-3#447=1176.0 mm; GB-4#542=1176.0 mm; GB-5#637=836.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "check_values",
+   "args": {
+    "input": "n3",
+    "operator": ">=",
+    "threshold": 1065,
+    "requirement": "Side wall grab bar 42 inches (1065 mm) long minimum",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "'42 inches (1065 mm) long minimum'"
+     }
+    ]
+   },
+   "result": "5 checked, 1 fail. GB-1#257: 1176.0 -> PASS; GB-2#352: 1116.0 -> PASS; GB-3#447: 1176.0 -> PASS; GB-4#542: 1176.0 -> PASS; GB-5#637: 836.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n4"
+    ],
+    "interpretation": "All grab bars classified as 'Side wall grab bar' (IfcRailing with that PredefinedType) must be at least 1065 mm (42 in) long. Their overall plan length was measured and compared with the 1065 mm minimum. Four bars pass (1116–1176 mm); GB-5 is 836 mm and fails.",
+    "figure_findings": "none",
+    "limitations": "No figure was provided, so the length was taken as the overall plan extent of the bar's minimum bounding rectangle; mounting height, position relative to the rear wall, and exceptions from the rest of the clause were not evaluated per the scope."
+   }
+  }
+ ],
+ "interpretation": "All grab bars classified as 'Side wall grab bar' (IfcRailing with that PredefinedType) must be at least 1065 mm (42 in) long. Their overall plan length was measured and compared with the 1065 mm minimum. Four bars pass (1116–1176 mm); GB-5 is 836 mm and fails.",
+ "figure_findings": "none",
+ "limitations": "No figure was provided, so the length was taken as the overall plan extent of the bar's minimum bounding rectangle; mounting height, position relative to the rear wall, and exceptions from the rest of the clause were not evaluated per the scope.",
+ "trace_errors": {}
+}

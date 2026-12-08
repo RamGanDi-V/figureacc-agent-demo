@@ -1,0 +1,343 @@
+reference: {'GB-1': True, 'GB-2': False, 'GB-3': True, 'GB-4': True, 'GB-5': False}
+[1/48] anthropic/claude-sonnet-5.5 text+figure 0 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[2/48] anthropic/claude-sonnet-5.5 text 0 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[3/48] openai/gpt-6.2-sol text+figure 0 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[4/48] openai/gpt-6.2-sol text 0 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[5/48] qwen/qwen4-35b-a3b text 0 {'all_correct': False, 'trap_correct': False, 'key_arg': None, 'threshold': None, 'error': '\'">="\''}
+[6/48] anthropic/claude-sonnet-5.5 text 1 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[7/48] openai/gpt-6.2-sol text 1 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[8/48] openai/gpt-6.2-sol text+figure 1 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[9/48] anthropic/claude-sonnet-5.5 text+figure 1 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[10/48] qwen/qwen4-35b-a3b text+figure 0 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[11/48] qwen/qwen4-35b-a3b text 1 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[12/48] openai/gpt-6.2-sol text 2 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[13/48] google/gemini-3.8-flash text+figure 0 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[14/48] qwen/qwen4-35b-a3b text+figure 1 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[15/48] anthropic/claude-sonnet-5.5 text 2 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[16/48] anthropic/claude-sonnet-5.5 text+figure 2 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[17/48] openai/gpt-6.2-sol text+figure 2 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[18/48] google/gemini-3.8-flash text+figure 2 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[19/48] google/gemini-3.8-flash text+figure 1 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[20/48] qwen/qwen4-35b-a3b text 2 {'all_correct': False, 'trap_correct': False, 'key_arg': None, 'threshold': None, 'error': '\'">="\''}
+[21/48] qwen/qwen4-35b-a3b text+figure 2 {'all_correct': False, 'trap_correct': False, 'key_arg': None, 'threshold': None, 'error': '\'">="\''}
+[22/48] google/gemini-3.8-flash text 1 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[23/48] openai/gpt-6.2-sol text 3 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[24/48] anthropic/claude-sonnet-5.5 text 3 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[25/48] google/gemini-3.8-flash text 2 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[26/48] anthropic/claude-sonnet-5.5 text+figure 3 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[27/48] openai/gpt-6.2-sol text+figure 3 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[28/48] qwen/qwen4-35b-a3b text 3 {'all_correct': False, 'trap_correct': False, 'key_arg': None, 'threshold': None, 'error': '\'">="\''}
+[29/48] openai/gpt-6.2-sol text 4 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[30/48] qwen/qwen4-35b-a3b text+figure 3 {'all_correct': False, 'trap_correct': False, 'key_arg': None, 'threshold': None, 'error': '\'">="\''}
+[31/48] anthropic/claude-sonnet-5.5 text 4 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[32/48] openai/gpt-6.2-sol text+figure 4 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[33/48] anthropic/claude-sonnet-5.5 text+figure 4 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[34/48] google/gemini-3.8-flash text+figure 4 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[35/48] google/gemini-3.8-flash text+figure 3 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[36/48] qwen/qwen4-35b-a3b text 4 {'all_correct': False, 'trap_correct': False, 'key_arg': None, 'threshold': None, 'error': '\'">="\''}
+[37/48] openai/gpt-6.2-sol text 5 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[38/48] openai/gpt-6.2-sol text+figure 5 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[39/48] anthropic/claude-sonnet-5.5 text 5 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[40/48] anthropic/claude-sonnet-5.5 text+figure 5 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[41/48] qwen/qwen4-35b-a3b text+figure 4 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[42/48] google/gemini-3.8-flash text 4 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[43/48] qwen/qwen4-35b-a3b text 5 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[44/48] google/gemini-3.8-flash text 0 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[45/48] qwen/qwen4-35b-a3b text+figure 5 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[46/48] google/gemini-3.8-flash text 3 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[47/48] google/gemini-3.8-flash text 5 {'all_correct': False, 'trap_correct': False, 'key_arg': 'overall', 'threshold': 1065, 'error': None}
+[48/48] google/gemini-3.8-flash text+figure 5 {'all_correct': True, 'trap_correct': True, 'key_arg': 'supports', 'threshold': 1065, 'error': None}
+[
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text",
+  "runs": 6,
+  "failed": 0,
+  "all_correct": "0/6",
+  "trap_correct": "0/6",
+  "elem_acc": 0.8,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 0.5,
+  "viol_F1_pooled": 0.667,
+  "false_compliance": 6,
+  "false_violation": 0,
+  "key_ok": "0/6",
+  "check_ok": "6/6",
+  "interp_ok": "0/6",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "tool_errors": 0,
+  "mean_in_tok": 104174.833,
+  "mean_out_tok": 991.0,
+  "key_args_used": "overall×6"
+ },
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text+figure",
+  "runs": 6,
+  "failed": 0,
+  "all_correct": "0/6",
+  "trap_correct": "0/6",
+  "elem_acc": 0.8,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 0.5,
+  "viol_F1_pooled": 0.667,
+  "false_compliance": 6,
+  "false_violation": 0,
+  "key_ok": "0/6",
+  "check_ok": "6/6",
+  "interp_ok": "0/6",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "tool_errors": 0,
+  "mean_in_tok": 87052.0,
+  "mean_out_tok": 970.5,
+  "key_args_used": "overall×6"
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text",
+  "runs": 6,
+  "failed": 0,
+  "all_correct": "0/6",
+  "trap_correct": "0/6",
+  "elem_acc": 0.8,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 0.5,
+  "viol_F1_pooled": 0.667,
+  "false_compliance": 6,
+  "false_violation": 0,
+  "key_ok": "0/6",
+  "check_ok": "6/6",
+  "interp_ok": "0/6",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "tool_errors": 0,
+  "mean_in_tok": 49006.167,
+  "mean_out_tok": 576.5,
+  "key_args_used": "overall×6"
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "runs": 6,
+  "failed": 0,
+  "all_correct": "6/6",
+  "trap_correct": "6/6",
+  "elem_acc": 1.0,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 1.0,
+  "viol_F1_pooled": 1.0,
+  "false_compliance": 0,
+  "false_violation": 0,
+  "key_ok": "6/6",
+  "check_ok": "6/6",
+  "interp_ok": "6/6",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "tool_errors": 0,
+  "mean_in_tok": 52362.667,
+  "mean_out_tok": 573.167,
+  "key_args_used": "supports×6"
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "runs": 6,
+  "failed": 4,
+  "all_correct": "0/6",
+  "trap_correct": "0/6",
+  "elem_acc": 0.8,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 0.5,
+  "viol_F1_pooled": 0.667,
+  "false_compliance": 2,
+  "false_violation": 0,
+  "key_ok": "0/6",
+  "check_ok": "2/6",
+  "interp_ok": "0/6",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "tool_errors": 0,
+  "mean_in_tok": 63040.0,
+  "mean_out_tok": 798.5,
+  "key_args_used": "None×4; overall×2"
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "runs": 6,
+  "failed": 2,
+  "all_correct": "0/6",
+  "trap_correct": "0/6",
+  "elem_acc": 0.8,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 0.5,
+  "viol_F1_pooled": 0.667,
+  "false_compliance": 4,
+  "false_violation": 0,
+  "key_ok": "0/6",
+  "check_ok": "4/6",
+  "interp_ok": "0/6",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "tool_errors": 0,
+  "mean_in_tok": 70506.5,
+  "mean_out_tok": 1000.75,
+  "key_args_used": "overall×4; None×2"
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text",
+  "runs": 6,
+  "failed": 0,
+  "all_correct": "4/6",
+  "trap_correct": "4/6",
+  "elem_acc": 0.933,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 0.833,
+  "viol_F1_pooled": 0.909,
+  "false_compliance": 2,
+  "false_violation": 0,
+  "key_ok": "4/6",
+  "check_ok": "6/6",
+  "interp_ok": "4/6",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "tool_errors": 0,
+  "mean_in_tok": 161504.5,
+  "mean_out_tok": 10883.333,
+  "key_args_used": "supports×4; overall×2"
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text+figure",
+  "runs": 6,
+  "failed": 0,
+  "all_correct": "5/6",
+  "trap_correct": "5/6",
+  "elem_acc": 0.967,
+  "viol_P_pooled": 1.0,
+  "viol_R_pooled": 0.917,
+  "viol_F1_pooled": 0.957,
+  "false_compliance": 1,
+  "false_violation": 0,
+  "key_ok": "5/6",
+  "check_ok": "6/6",
+  "interp_ok": "5/6",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "tool_errors": 0,
+  "mean_in_tok": 127958.167,
+  "mean_out_tok": 5066.333,
+  "key_args_used": "supports×5; overall×1"
+ }
+]
+[
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "metric": "trap_correct",
+  "text+figure": "0/6",
+  "text": "0/6",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "metric": "all_correct",
+  "text+figure": "0/6",
+  "text": "0/6",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "anthropic/claude-sonnet-5.5",
+  "metric": "key_ok",
+  "text+figure": "0/6",
+  "text": "0/6",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "metric": "trap_correct",
+  "text+figure": "6/6",
+  "text": "0/6",
+  "fisher_p_two_sided": 0.0022
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "metric": "all_correct",
+  "text+figure": "6/6",
+  "text": "0/6",
+  "fisher_p_two_sided": 0.0022
+ },
+ {
+  "model": "openai/gpt-6.2-sol",
+  "metric": "key_ok",
+  "text+figure": "6/6",
+  "text": "0/6",
+  "fisher_p_two_sided": 0.0022
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "metric": "trap_correct",
+  "text+figure": "0/6",
+  "text": "0/6",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "metric": "all_correct",
+  "text+figure": "0/6",
+  "text": "0/6",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "qwen/qwen4-35b-a3b",
+  "metric": "key_ok",
+  "text+figure": "0/6",
+  "text": "0/6",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "metric": "trap_correct",
+  "text+figure": "5/6",
+  "text": "4/6",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "metric": "all_correct",
+  "text+figure": "5/6",
+  "text": "4/6",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "google/gemini-3.8-flash",
+  "metric": "key_ok",
+  "text+figure": "5/6",
+  "text": "4/6",
+  "fisher_p_two_sided": 1.0
+ },
+ {
+  "model": "ALL",
+  "metric": "trap_correct",
+  "text+figure": "11/24",
+  "text": "4/24",
+  "fisher_p_two_sided": 0.0599
+ },
+ {
+  "model": "ALL",
+  "metric": "all_correct",
+  "text+figure": "11/24",
+  "text": "4/24",
+  "fisher_p_two_sided": 0.0599
+ },
+ {
+  "model": "ALL",
+  "metric": "key_ok",
+  "text+figure": "11/24",
+  "text": "4/24",
+  "fisher_p_two_sided": 0.0599
+ }
+]
+out: experiments\604.5.1_runs\main_r1

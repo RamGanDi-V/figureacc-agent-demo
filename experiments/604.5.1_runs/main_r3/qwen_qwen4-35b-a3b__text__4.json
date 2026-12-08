@@ -1,0 +1,533 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "repeat": 4,
+  "ok": true,
+  "verdicts": "{\"GB-1\": true, \"GB-2\": true, \"GB-3\": true, \"GB-4\": true, \"GB-5\": false}",
+  "elem_acc": 0.6,
+  "tp": 1,
+  "fp": 0,
+  "fn": 2,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 2,
+  "viol_P": 1.0,
+  "viol_R": 0.333,
+  "viol_F1": 0.5,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": "farthest_point",
+  "key_ok": false,
+  "threshold": 1370,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": false,
+  "key_source": "text+figure",
+  "key_evidence": "'extending 54 in minimum from the rear wall' = distance from rear wall to the far end (tip) of the bar",
+  "node_f1": 0.923,
+  "edge_f1": 0.727,
+  "chain": "select_by_class > select_by_class > filter_by_attribute > filter_by_attribute > relate_nearest > measure_offset > check_values",
+  "nodes": 7,
+  "explored": 11,
+  "tool_errors": 1,
+  "steps": 12,
+  "malformed_provenance": 0,
+  "input_tokens": 186174,
+  "output_tokens": 5439,
+  "figure_findings": "none - no figure was attached; all datums came from the clause text plus the model inventory (predefined types \"Side wall grab bar\"/\"Rear wall grab bar\" and the wall named \"W-Rear\").",
+  "seconds": 36.3
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 4,
+    "model_data": 6,
+    "default": 1,
+    "text+figure": 1
+   },
+   "total": 12,
+   "figure_share": 0.083
+  },
+  "clause_id": "ADA-Standards__604.5.1#r3",
+  "clause_title": "Side Wall",
+  "interpretation": "The check applies to every side wall grab bar (IfcRailing with PredefinedType \"Side wall grab bar\": GB-1..GB-5). For each bar the plan distance from the rear wall (the IfcWall named \"W-Rear\", the only element that is the rear wall of the water closets) to the farthest point of the bar in plan was measured - this is the bar's extension out from the rear wall. Each measured value is then compared with the 1370 mm (54 in) minimum: it passes where extension >= 1370 mm. Result: GB-1 1418, GB-2 1378, GB-3 1468 and GB-4 1388 mm pass; GB-5 at 1248 mm fails. The companion sub-requirements (42 in length, max 305 mm from the rear wall) were not checked here.",
+  "figure_findings": "none - no figure was attached; all datums came from the clause text plus the model inventory (predefined types \"Side wall grab bar\"/\"Rear wall grab bar\" and the wall named \"W-Rear\").",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "grab bars are modelled as IfcRailing per inventory"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "inventory lists IfcWall incl. W-Rear"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n1",
+     "attribute": "PredefinedType",
+     "operator": "equals",
+     "value": "Side wall grab bar"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "clause subject: 'The side wall grab bar ...'"
+     },
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "inspect shows predefined_type 'Side wall grab bar' on GB-1..GB-5"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "filter_by_attribute",
+    "args": {
+     "attribute": "Name",
+     "input": "n2",
+     "operator": "equals",
+     "value": "W-Rear"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "wall named 'W-Rear' in inventory is the rear wall referenced by 'from the rear wall'"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "relate_nearest",
+    "args": {
+     "direction": "any",
+     "sources": "n3",
+     "targets": "n5"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n3",
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "side wall grab bars GB-1..GB-5"
+     },
+     {
+      "arg": "targets",
+      "source": "text",
+      "evidence": "'extending 54 inches (1370 mm) minimum from the rear wall' - datum is W-Rear"
+     },
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "nearest hit towards the only candidate target, the rear wall"
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "measure_offset",
+    "args": {
+     "pairs": "n6",
+     "point": "farthest_point"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "pairs of side wall grab bars with the rear wall from n6"
+     },
+     {
+      "arg": "point",
+      "source": "text+figure",
+      "evidence": "'extending 54 in minimum from the rear wall' = distance from rear wall to the far end (tip) of the bar"
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "check_values",
+    "args": {
+     "input": "n7",
+     "operator": ">=",
+     "threshold": 1370,
+     "requirement": "side wall grab bar extending 54 in (1370 mm) minimum from the rear wall"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n7 = plan distance from rear wall (W-Rear) to far end of each side wall grab bar"
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "'extending 54 inches (1370 mm) minimum from the rear wall'"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n11"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__604.5.1#r3 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nextending 54 inches (1370 mm) minimum from the rear wall\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 6,\n  \"examples\": [\n   \"GB-1\",\n   \"GB-2\",\n   \"GB-3\",\n   \"GB-4\",\n   \"GB-5\",\n   \"RB-1\"\n  ],\n  \"predefined_types\": [\n   \"Rear wall grab bar\",\n   \"Side wall grab bar\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-Rear\",\n   \"W-P0\",\n   \"W-P1\",\n   \"W-P2\",\n   \"W-P3\",\n   \"W-P4\"\n  ],\n  \"predefined_types\": [\n   \"PARTITIONING\",\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC-1\",\n   \"WC-2\",\n   \"WC-3\",\n   \"WC-4\",\n   \"WC-5\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC 1\",\n   \"WC 2\",\n   \"WC 3\",\n   \"WC 4\",\n   \"WC 5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "grab bars are modelled as IfcRailing per inventory"
+     }
+    ]
+   },
+   "result": "6 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637, RB-1#685"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "inventory lists IfcWall incl. W-Rear"
+     }
+    ]
+   },
+   "result": "7 elements: W-Rear#40, W-P0#61, W-P1#81, W-P2#101, W-P3#121, W-P4#141, W-P5#161"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 257, \"guid\": \"3_d3ua0U53JhCV3M75NfJ9\", \"class\": \"IfcRailing\", \"name\": \"GB-1\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 352, \"guid\": \"2h4T3h1_v4A9qX401erYCT\", \"class\": \"IfcRailing\", \"name\": \"GB-2\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 447, \"guid\": \"1e8uy0EtrCOuwzm3hiXjkz\", \"class\": \"IfcRailing\", \"name\": \"GB-3\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 542, \"guid\": \"3Bn7pJVlP8EBAZ40XWfyAi\", \"class\": \"IfcRailing\", \"name\": \"GB-4\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 637, \"guid\": \"0yRN6HGXrESOAqiVW3Trfy\", \"class\": \"IfcRailing\", \"name\": \"GB-5\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 685, \"guid\": \"1DuECnC954QPLlBydAZN4w\", \"class\": \"IfcRailing\", \"name\": \"RB-1\", \"predefined_type\": \"Rear wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n1",
+    "attribute": "PredefinedType",
+    "operator": "equals",
+    "value": "Side wall grab bar",
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "clause subject: 'The side wall grab bar ...'"
+     },
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "inspect shows predefined_type 'Side wall grab bar' on GB-1..GB-5"
+     }
+    ]
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "relate_nearest",
+   "args": {
+    "sources": "n3",
+    "targets": "n2",
+    "direction": "rear",
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "side wall grab bars GB-1..GB-5"
+     },
+     {
+      "arg": "targets",
+      "source": "text",
+      "evidence": "'from the rear wall' - the wall behind the water closet; nearest wall overall (what the bar backs onto)"
+     },
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "'rear' picks the wall each bar backs onto, i.e. its rear wall"
+     }
+    ]
+   },
+   "result": "5 pairs: GB-1#257 -> W-P0#61; GB-2#352 -> W-P1#81; GB-3#447 -> W-P2#101; GB-4#542 -> W-P3#121; GB-5#637 -> W-P4#141"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n2"
+   },
+   "result": "[{\"id\": 40, \"guid\": \"2hAMK5rr99lv67$z8KZCWF\", \"class\": \"IfcWall\", \"name\": \"W-Rear\", \"predefined_type\": \"SOLIDWALL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 61, \"guid\": \"1W2zhWQvr60vfmR$w1rV11\", \"class\": \"IfcWall\", \"name\": \"W-P0\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 81, \"guid\": \"0IFc0wYl94AfJHaSjA4mDT\", \"class\": \"IfcWall\", \"name\": \"W-P1\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 101, \"guid\": \"0xLX7aBJf6JfMy4gXbn3Rq\", \"class\": \"IfcWall\", \"name\": \"W-P2\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 121, \"guid\": \"1IYu4xjx9B0OZv$Bu6pP6Z\", \"class\": \"IfcWall\", \"name\": \"W-P3\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 141, \"guid\": \"3qqMuyw$HB4AmrBKQBi28k\", \"class\": \"IfcWall\", \"name\": \"W-P4\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 161, \"guid\": \"0At7t0jQz9yfXxVrEOv4np\", \"class\": \"IfcWall\", \"name\": \"W-P5\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_attribute",
+   "args": {
+    "attribute": "Name",
+    "input": "n2",
+    "operator": "equals",
+    "value": "W-Rear",
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "wall named 'W-Rear' in inventory is the rear wall referenced by 'from the rear wall'"
+     }
+    ]
+   },
+   "result": "1 elements: W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "relate_nearest",
+   "args": {
+    "direction": "any",
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "side wall grab bars GB-1..GB-5"
+     },
+     {
+      "arg": "targets",
+      "source": "text",
+      "evidence": "'extending 54 inches (1370 mm) minimum from the rear wall' - datum is W-Rear"
+     },
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "nearest hit towards the only candidate target, the rear wall"
+     }
+    ],
+    "sources": "n3",
+    "targets": "n5"
+   },
+   "result": "5 pairs: GB-1#257 -> W-Rear#40; GB-2#352 -> W-Rear#40; GB-3#447 -> W-Rear#40; GB-4#542 -> W-Rear#40; GB-5#637 -> W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_offset",
+   "args": {
+    "pairs": "n6",
+    "point": "farthest_point",
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "pairs of side wall grab bars with the rear wall from n6"
+     },
+     {
+      "arg": "point",
+      "source": "text+figure",
+      "evidence": "'extending 54 in minimum from the rear wall' = distance from rear wall to the far end (tip) of the bar"
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1418.0 mm; GB-2#352=1378.0 mm; GB-3#447=1468.0 mm; GB-4#542=1388.0 mm; GB-5#637=1248.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_length",
+   "args": {
+    "between": "overall",
+    "input": "n3",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "side wall grab bars GB-1..GB-5"
+     },
+     {
+      "arg": "between",
+      "source": "default",
+      "evidence": "overall plan length as a cross-check of the extension"
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1176.0 mm; GB-2#352=1116.0 mm; GB-3#447=1176.0 mm; GB-4#542=1176.0 mm; GB-5#637=836.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_angle",
+   "args": {
+    "pairs": "n6",
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "side grab bar -> rear wall pairs (n6)"
+     },
+     {
+      "arg": "source_axis",
+      "source": "default",
+      "evidence": "long axis of the grab bar"
+     },
+     {
+      "arg": "target_axis",
+      "source": "default",
+      "evidence": "long axis of rear wall"
+     }
+    ],
+    "source_axis": "long_axis",
+    "target_axis": "long_axis"
+   },
+   "result": "5 values: GB-1#257=90.0 deg; GB-2#352=90.0 deg; GB-3#447=90.0 deg; GB-4#542=90.0 deg; GB-5#637=90.0 deg"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "check_values",
+   "args": {
+    "input": "n7",
+    "operator": ">=",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "'extending 54 inches (1370 mm) minimum from the rear wall'"
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n7 = plan distance from rear wall (W-Rear) to far end of each side wall grab bar"
+     }
+    ],
+    "requirement": "side wall grab bar extending 54 in (1370 mm) minimum from the rear wall"
+   },
+   "result": "ERROR: Bad arguments for check_values: check_values() missing 1 required positional argument: 'threshold'"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "check_values",
+   "args": {
+    "input": "n7",
+    "operator": ">=",
+    "threshold": 1370,
+    "requirement": "side wall grab bar extending 54 in (1370 mm) minimum from the rear wall",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n7 = plan distance from rear wall (W-Rear) to far end of each side wall grab bar"
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "'extending 54 inches (1370 mm) minimum from the rear wall'"
+     }
+    ]
+   },
+   "result": "5 checked, 1 fail. GB-1#257: 1418.0 -> PASS; GB-2#352: 1378.0 -> PASS; GB-3#447: 1468.0 -> PASS; GB-4#542: 1388.0 -> PASS; GB-5#637: 1248.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n11"
+    ],
+    "interpretation": "The check applies to every side wall grab bar (IfcRailing with PredefinedType \"Side wall grab bar\": GB-1..GB-5). For each bar the plan distance from the rear wall (the IfcWall named \"W-Rear\", the only element that is the rear wall of the water closets) to the farthest point of the bar in plan was measured - this is the bar's extension out from the rear wall. Each measured value is then compared with the 1370 mm (54 in) minimum: it passes where extension >= 1370 mm. Result: GB-1 1418, GB-2 1378, GB-3 1468 and GB-4 1388 mm pass; GB-5 at 1248 mm fails. The companion sub-requirements (42 in length, max 305 mm from the rear wall) were not checked here.",
+    "figure_findings": "none - no figure was attached; all datums came from the clause text plus the model inventory (predefined types \"Side wall grab bar\"/\"Rear wall grab bar\" and the wall named \"W-Rear\").",
+    "limitations": "No figure was available to confirm the exact measuring datum, so the extension was taken as the perpendicular plan distance from the rear wall face to the tip of the bar (bars verified to be at 90 degrees to the rear wall axis by measure_angle). The tool set has no direct \"extension beyond a reference plane\" datum, so relate_nearest + measure_offset(farthest_point) was used; this assumes the bar projects away from the rear wall along its long axis. Only one rear wall exists in the model, so if a compartment had several rear walls the pairing would need refining. Height/plane of measurement and any protruding-object limits are outside this sub-requirement."
+   }
+  }
+ ],
+ "interpretation": "The check applies to every side wall grab bar (IfcRailing with PredefinedType \"Side wall grab bar\": GB-1..GB-5). For each bar the plan distance from the rear wall (the IfcWall named \"W-Rear\", the only element that is the rear wall of the water closets) to the farthest point of the bar in plan was measured - this is the bar's extension out from the rear wall. Each measured value is then compared with the 1370 mm (54 in) minimum: it passes where extension >= 1370 mm. Result: GB-1 1418, GB-2 1378, GB-3 1468 and GB-4 1388 mm pass; GB-5 at 1248 mm fails. The companion sub-requirements (42 in length, max 305 mm from the rear wall) were not checked here.",
+ "figure_findings": "none - no figure was attached; all datums came from the clause text plus the model inventory (predefined types \"Side wall grab bar\"/\"Rear wall grab bar\" and the wall named \"W-Rear\").",
+ "limitations": "No figure was available to confirm the exact measuring datum, so the extension was taken as the perpendicular plan distance from the rear wall face to the tip of the bar (bars verified to be at 90 degrees to the rear wall axis by measure_angle). The tool set has no direct \"extension beyond a reference plane\" datum, so relate_nearest + measure_offset(farthest_point) was used; this assumes the bar projects away from the rear wall along its long axis. Only one rear wall exists in the model, so if a compartment had several rear walls the pairing would need refining. Height/plane of measurement and any protruding-object limits are outside this sub-requirement.",
+ "trace_errors": {
+  "n10": "Bad arguments for check_values: check_values() missing 1 required positional argument: 'threshold'"
+ }
+}

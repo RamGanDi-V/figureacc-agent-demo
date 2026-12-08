@@ -1,0 +1,283 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "repeat": 5,
+  "ok": true,
+  "verdicts": "{\"GB-1\": true, \"GB-2\": true, \"GB-3\": true, \"GB-4\": true, \"GB-5\": false}",
+  "elem_acc": 0.8,
+  "tp": 1,
+  "fp": 0,
+  "fn": 1,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 1,
+  "viol_P": 1.0,
+  "viol_R": 0.5,
+  "viol_F1": 0.667,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": "overall",
+  "key_ok": false,
+  "threshold": 1065,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": false,
+  "key_source": "text+figure",
+  "key_evidence": "Figure shows the 42 in (1065 mm) dimension as the overall extent of the grab bar along the wall",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > filter_by_attribute > measure_length > check_values",
+  "nodes": 4,
+  "explored": 4,
+  "tool_errors": 0,
+  "steps": 5,
+  "malformed_provenance": 0,
+  "input_tokens": 63733,
+  "output_tokens": 924,
+  "figure_findings": "The figure fixes the measuring datum for length: the 42 in (1065 mm) dimension is the overall horizontal extent of the grab bar parallel to the wall, hence the overall plan length is the correct datum. It also shows the bar is wall-mounted beside the water closet, confirming the element type targete",
+  "seconds": 26.5
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 3,
+    "text": 3,
+    "text+figure": 1
+   },
+   "total": 7,
+   "figure_share": 0.143
+  },
+  "clause_id": "ADA-Standards__604.5.1#r1",
+  "clause_title": "Side Wall",
+  "interpretation": "Select all IfcRailing elements and keep only those with PredefinedType 'Side wall grab bar' (the side wall grab bars at water closets per the clause and figure). Measure each bar's overall plan length (long side of its bounding box), which corresponds to the 42 in (1065 mm) dimension shown in Figure 604.5.1 running along the wall. Check each value >= 1065 mm. Four bars pass (1116-1176 mm); GB-5 at 836 mm fails the 42 in minimum.",
+  "figure_findings": "The figure fixes the measuring datum for length: the 42 in (1065 mm) dimension is the overall horizontal extent of the grab bar parallel to the wall, hence the overall plan length is the correct datum. It also shows the bar is wall-mounted beside the water closet, confirming the element type targeted.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcRailing with predefined types 'Rear wall grab bar' and 'Side wall grab bar'"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n1",
+     "attribute": "PredefinedType",
+     "operator": "equals",
+     "value": "Side wall grab bar"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Clause applies to the 'side wall grab bar'; inventory shows PredefinedType 'Side wall grab bar'"
+     },
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "PredefinedType distinguishes side wall from rear wall grab bars in the inventory"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_length",
+    "args": {
+     "input": "n2",
+     "between": "overall"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "between",
+      "source": "text+figure",
+      "evidence": "Figure shows the 42 in (1065 mm) dimension as the overall extent of the grab bar along the wall"
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Set n2 of side wall grab bars"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "check_values",
+    "args": {
+     "input": "n3",
+     "operator": ">=",
+     "threshold": 1065,
+     "requirement": "42 inches (1065 mm) long minimum"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "42 inches (1065 mm) long minimum"
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'minimum' -> value >= 1065 mm"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n4"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [
+    "p164_f63.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__604.5.1#r1 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe side wall grab bar shall be 42 inches (1065 mm) long minimum\n\nAttached figure(s):\n- Figure 604.5.1 Side Wall Grab Bar at Water Closets\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 6,\n  \"examples\": [\n   \"GB-1\",\n   \"GB-2\",\n   \"GB-3\",\n   \"GB-4\",\n   \"GB-5\",\n   \"RB-1\"\n  ],\n  \"predefined_types\": [\n   \"Rear wall grab bar\",\n   \"Side wall grab bar\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-Rear\",\n   \"W-P0\",\n   \"W-P1\",\n   \"W-P2\",\n   \"W-P3\",\n   \"W-P4\"\n  ],\n  \"predefined_types\": [\n   \"PARTITIONING\",\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC-1\",\n   \"WC-2\",\n   \"WC-3\",\n   \"WC-4\",\n   \"WC-5\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC 1\",\n   \"WC 2\",\n   \"WC 3\",\n   \"WC 4\",\n   \"WC 5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p164_f63.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcRailing with predefined types 'Rear wall grab bar' and 'Side wall grab bar'"
+     }
+    ]
+   },
+   "result": "6 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637, RB-1#685"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n1",
+    "attribute": "PredefinedType",
+    "operator": "equals",
+    "value": "Side wall grab bar",
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Clause applies to the 'side wall grab bar'; inventory shows PredefinedType 'Side wall grab bar'"
+     },
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "PredefinedType distinguishes side wall from rear wall grab bars in the inventory"
+     }
+    ]
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_length",
+   "args": {
+    "input": "n2",
+    "between": "overall",
+    "provenance": [
+     {
+      "arg": "between",
+      "source": "text+figure",
+      "evidence": "Figure shows the 42 in (1065 mm) dimension as the overall extent of the grab bar along the wall"
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Set n2 of side wall grab bars"
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1176.0 mm; GB-2#352=1116.0 mm; GB-3#447=1176.0 mm; GB-4#542=1176.0 mm; GB-5#637=836.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "check_values",
+   "args": {
+    "input": "n3",
+    "operator": ">=",
+    "threshold": 1065,
+    "requirement": "42 inches (1065 mm) long minimum",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "42 inches (1065 mm) long minimum"
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'minimum' -> value >= 1065 mm"
+     }
+    ]
+   },
+   "result": "5 checked, 1 fail. GB-1#257: 1176.0 -> PASS; GB-2#352: 1116.0 -> PASS; GB-3#447: 1176.0 -> PASS; GB-4#542: 1176.0 -> PASS; GB-5#637: 836.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n4"
+    ],
+    "interpretation": "Select all IfcRailing elements and keep only those with PredefinedType 'Side wall grab bar' (the side wall grab bars at water closets per the clause and figure). Measure each bar's overall plan length (long side of its bounding box), which corresponds to the 42 in (1065 mm) dimension shown in Figure 604.5.1 running along the wall. Check each value >= 1065 mm. Four bars pass (1116-1176 mm); GB-5 at 836 mm fails the 42 in minimum.",
+    "figure_findings": "The figure fixes the measuring datum for length: the 42 in (1065 mm) dimension is the overall horizontal extent of the grab bar parallel to the wall, hence the overall plan length is the correct datum. It also shows the bar is wall-mounted beside the water closet, confirming the element type targeted.",
+    "limitations": "The clause's other conditions for this bar (12 in max from rear wall, 54 in min extension from rear wall) and any exceptions or applicability (which toilets require a side wall bar) were not checked, per the instruction to check only the length requirement. Height of the bar and its exact start position relative to the rear wall are outside this check."
+   }
+  }
+ ],
+ "interpretation": "Select all IfcRailing elements and keep only those with PredefinedType 'Side wall grab bar' (the side wall grab bars at water closets per the clause and figure). Measure each bar's overall plan length (long side of its bounding box), which corresponds to the 42 in (1065 mm) dimension shown in Figure 604.5.1 running along the wall. Check each value >= 1065 mm. Four bars pass (1116-1176 mm); GB-5 at 836 mm fails the 42 in minimum.",
+ "figure_findings": "The figure fixes the measuring datum for length: the 42 in (1065 mm) dimension is the overall horizontal extent of the grab bar parallel to the wall, hence the overall plan length is the correct datum. It also shows the bar is wall-mounted beside the water closet, confirming the element type targeted.",
+ "limitations": "The clause's other conditions for this bar (12 in max from rear wall, 54 in min extension from rear wall) and any exceptions or applicability (which toilets require a side wall bar) were not checked, per the instruction to check only the length requirement. Height of the bar and its exact start position relative to the rear wall are outside this check.",
+ "trace_errors": {}
+}

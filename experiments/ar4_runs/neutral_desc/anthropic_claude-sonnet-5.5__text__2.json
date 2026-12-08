@@ -1,0 +1,768 @@
+{
+ "row": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text",
+  "repeat": 2,
+  "ok": true,
+  "verdicts": "{\"CP-1\": true, \"CP-2\": false, \"CT-3\": true, \"CP-4\": false}",
+  "elem_acc": 0.75,
+  "tp": 1,
+  "fp": 1,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 1,
+  "false_compliance": 0,
+  "viol_P": 0.5,
+  "viol_R": 1.0,
+  "viol_F1": 0.667,
+  "all_correct": false,
+  "trap_correct": false,
+  "layers": "pile|carpet",
+  "layers_ok": false,
+  "threshold": 13,
+  "threshold_ok": true,
+  "operator": "<=",
+  "operator_ok": true,
+  "interp_ok": false,
+  "layers_source": null,
+  "layers_evidence": "",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "chain": "select_by_class > filter_by_material > measure_layer_thickness > check_values",
+  "nodes": 4,
+  "explored": 4,
+  "tool_errors": 0,
+  "steps": 5,
+  "malformed_provenance": 104,
+  "input_tokens": 73046,
+  "output_tokens": 975,
+  "figure_findings": "none",
+  "seconds": 8.8
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 1,
+    "text": 2,
+    "malformed": 104
+   },
+   "total": 107,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__302.2#r4",
+  "clause_title": "Carpet",
+  "interpretation": "Selected IfcCovering elements, kept those with a carpet material, and took the thickness of the carpet/pile layer as the pile height. Checked that it is at most 13 mm.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcCovering"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "floor coverings CP-1.. in inventory"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "filter_by_material",
+    "args": {
+     "input": "n1",
+     "operator": "contains",
+     "value": "carpet"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Carpet"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_layer_thickness",
+    "args": {
+     "input": "n2",
+     "layers": "pile|carpet"
+    },
+    "stage": "measure",
+    "rationale": "Pile height is likely the layer thickness of the carpet layer.",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "["
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "{"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "g"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ">"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "l"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "y"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "s"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ","
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "s"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "o"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "u"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "c"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ":"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "m"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "o"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "d"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "l"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "_"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "d"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "t"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ","
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "v"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "i"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "d"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "n"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "c"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": ":"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "c"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "p"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "t"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "l"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "y"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "t"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "h"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "i"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "c"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "k"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "n"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "s"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "s"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "p"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "p"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "r"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "o"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "x"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "i"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "m"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "a"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "t"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "s"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "p"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "i"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "l"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": " "
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "h"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "e"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "i"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "g"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "h"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "t"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "\""
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "}"
+     },
+     {
+      "arg": "?",
+      "source": "malformed",
+      "evidence": "]"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "check_values",
+    "args": {
+     "input": "n3",
+     "operator": "<=",
+     "threshold": 13,
+     "requirement": "Pile height ½ in (13 mm) maximum"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "½ inch (13 mm) maximum"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n4"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.2#r4 - Carpet\n\n302.2 Carpet.  Carpet or carpet tile shall be securely attached and shall have a firm cushion, pad, or\nbacking or no cushion or pad.  Carpet or carpet tile shall have a level loop, textured loop, level cut pile, or\nlevel cut/uncut pile texture.  Pile height shall be ½ inch (13 mm) maximum.  Exposed edges of carpet\nshall be fastened to floor surfaces and shall have trim on the entire length of the exposed edge.  Carpet\nedge trim shall comply with 303.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nPile height shall be ½ inch (13 mm) maximum.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "floor coverings CP-1.. in inventory"
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 795, \"guid\": \"2bM3RrgRf7oPT4WKgYDZ$d\", \"class\": \"IfcCovering\", \"name\": \"CP-1\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 821, \"guid\": \"35haKC1x51Bw$TVmdDjxns\", \"class\": \"IfcCovering\", \"name\": \"CP-2\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 848, \"guid\": \"2EcWnY6WTAxguUV0oaQ_Il\", \"class\": \"IfcCovering\", \"name\": \"CT-3\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 874, \"guid\": \"1fRuZLfQX1qg601Ql3dahM\", \"class\": \"IfcCovering\", \"name\": \"CP-4\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 899, \"guid\": \"1acJG9HebDSxVcpHx9thSO\", \"class\": \"IfcCovering\", \"name\": \"VF-5\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_material",
+   "args": {
+    "input": "n1",
+    "operator": "contains",
+    "value": "carpet",
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Carpet"
+     }
+    ]
+   },
+   "result": "4 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874"
+  },
+  {
+   "role": "assistant",
+   "text": "Pile height is likely the layer thickness of the carpet layer."
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_layer_thickness",
+   "args": {
+    "input": "n2",
+    "layers": "pile|carpet",
+    "provenance": "[{\"arg\">layers\", \"source\": \"model_data\", \"evidence\": \"carpet layer thickness approximates pile height\"}]"
+   },
+   "result": "4 values: CP-1#795=11.0 mm; CP-2#821=16.0 mm; CT-3#848=11.0 mm; CP-4#874=17.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "check_values",
+   "args": {
+    "input": "n3",
+    "operator": "<=",
+    "threshold": 13,
+    "requirement": "Pile height ½ in (13 mm) maximum",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "½ inch (13 mm) maximum"
+     }
+    ]
+   },
+   "result": "4 checked, 2 fail. CP-1#795: 11.0 -> PASS; CP-2#821: 16.0 -> FAIL; CT-3#848: 11.0 -> PASS; CP-4#874: 17.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n4"
+    ],
+    "interpretation": "Selected IfcCovering elements, kept those with a carpet material, and took the thickness of the carpet/pile layer as the pile height. Checked that it is at most 13 mm.",
+    "figure_findings": "none",
+    "limitations": "The model has no explicit pile-height property. The carpet layer thickness is used as a proxy, and it may include the backing. The other requirements in the clause (attachment, texture, trim) were not checked."
+   }
+  }
+ ],
+ "interpretation": "Selected IfcCovering elements, kept those with a carpet material, and took the thickness of the carpet/pile layer as the pile height. Checked that it is at most 13 mm.",
+ "figure_findings": "none",
+ "limitations": "The model has no explicit pile-height property. The carpet layer thickness is used as a proxy, and it may include the backing. The other requirements in the clause (attachment, texture, trim) were not checked.",
+ "trace_errors": {}
+}

@@ -1,0 +1,113 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "clause_id": "ADA-Standards__604.5.1#r1",
+  "clause_title": "Side wall grab bar: length",
+  "interpretation": "Hand-written reference graph (expert baseline). Side wall grab bars (IfcRailing, ObjectType 'Side wall grab bar'); points on the bar are the centres of its end supports (flanges), as Figure 604.5.1 dimensions them; distances from the rear wall face.",
+  "figure_findings": "Figure 604.5.1: the 42 min, 12 max and 54 min dimension lines end at the centres of the end flanges; measuring to the bar's outer ends flips GB-2 (AR1, AR3), GB-3 (AR2) and GB-4 (AR3).",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcRailing"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "grab bars are IfcRailing"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "filter_by_attribute",
+      "args": {
+        "input": "n1",
+        "attribute": "ObjectType",
+        "operator": "contains",
+        "value": "Side wall"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "attribute",
+          "source": "model_data",
+          "evidence": "ObjectType"
+        },
+        {
+          "arg": "operator",
+          "source": "default",
+          "evidence": ""
+        },
+        {
+          "arg": "value",
+          "source": "text",
+          "evidence": "'The side wall grab bar'"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "measure_length",
+      "args": {
+        "input": "n2",
+        "between": "supports"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n2"
+      ],
+      "provenance": [
+        {
+          "arg": "between",
+          "source": "figure",
+          "evidence": "Figure 604.5.1: '42 min' runs between the centres of the end flanges"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "tool": "check_values",
+      "args": {
+        "input": "n3",
+        "operator": ">=",
+        "threshold": 1065,
+        "requirement": "Side wall grab bar 1065 mm long minimum (604.5.1)"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n3"
+      ],
+      "provenance": [
+        {
+          "arg": "operator",
+          "source": "text",
+          "evidence": "'minimum'"
+        },
+        {
+          "arg": "threshold",
+          "source": "text",
+          "evidence": "'42 inches (1065 mm)'"
+        },
+        {
+          "arg": "requirement",
+          "source": "text",
+          "evidence": "604.5.1"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "n4"
+  ]
+}

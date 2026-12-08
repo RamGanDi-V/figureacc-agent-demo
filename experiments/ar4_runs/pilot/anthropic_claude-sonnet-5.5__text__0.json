@@ -1,0 +1,13 @@
+{
+ "row": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text",
+  "repeat": 0,
+  "ok": false,
+  "all_correct": false,
+  "trap_correct": false,
+  "error": "string indices must be integers, not 'str'",
+  "seconds": 10.4
+ },
+ "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\experiments\\ar4_text_vs_figure.py\", line 172, in one\n    g = rule.to_json()\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\figacc\\graph.py\", line 67, in to_json\n    \"provenance_stats\": self.provenance_stats(),\n                        ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\figacc\\graph.py\", line 60, in provenance_stats\n    counts[p[\"source\"]] = counts.get(p[\"source\"], 0) + 1\n                                     ~^^^^^^^^^^\nTypeError: string indices must be integers, not 'str'\n"
+}

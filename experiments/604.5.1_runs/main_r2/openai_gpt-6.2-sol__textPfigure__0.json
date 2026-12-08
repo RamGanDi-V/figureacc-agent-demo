@@ -1,0 +1,429 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"GB-1\": true, \"GB-2\": true, \"GB-3\": false, \"GB-4\": true, \"GB-5\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "nearest_support",
+  "key_ok": true,
+  "threshold": 305,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "figure",
+  "key_evidence": "The 305 mm dimension runs from the inside face of the rear wall to the center of the grab bar’s near mounting point, not to the outside edge of the mounting plate.",
+  "node_f1": 0.923,
+  "edge_f1": 0.727,
+  "chain": "select_by_class > select_by_class > filter_by_attribute > filter_by_attribute > relate_nearest > measure_offset > check_values",
+  "nodes": 7,
+  "explored": 7,
+  "tool_errors": 0,
+  "steps": 6,
+  "malformed_provenance": 0,
+  "input_tokens": 53887,
+  "output_tokens": 798,
+  "figure_findings": "The 12 in (305 mm) dimension starts at the toilet-side face of the rear wall and ends at the centre of the nearer grab-bar mounting point, not the outer edge of the mounting plate.",
+  "seconds": 17.0
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 8,
+    "default": 1,
+    "figure": 1,
+    "text+figure": 2,
+    "text": 1
+   },
+   "total": 13,
+   "figure_share": 0.231
+  },
+  "clause_id": "ADA-Standards__604.5.1#r2",
+  "clause_title": "Side Wall",
+  "interpretation": "Select the five railings identified as side-wall grab bars and pair each with the model’s designated rear wall, W-Rear. Measure the perpendicular plan offset from the rear wall face to the centre of the nearer grab-bar support and check that it is no greater than 305 mm.",
+  "figure_findings": "The 12 in (305 mm) dimension starts at the toilet-side face of the rear wall and ends at the centre of the nearer grab-bar mounting point, not the outer edge of the mounting plate.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Side wall grab bars are represented as IfcRailing."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "The inventory lists the rear wall under IfcWall."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n1",
+     "attribute": "PredefinedType",
+     "operator": "equals",
+     "value": "Side wall grab bar"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inventory reports the grab-bar role as a predefined type."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Exact type label distinguishes side bars from rear bars."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "Inventory label ‘Side wall grab bar’ identifies the bars subject to the clause."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n2",
+     "attribute": "Name",
+     "operator": "equals",
+     "value": "W-Rear"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "The rear wall is identified by its model name."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Exact name identifies the single rear wall."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "The wall inventory names the rear wall W-Rear."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "relate_nearest",
+    "args": {
+     "sources": "n3",
+     "targets": "n4",
+     "direction": "any"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n3",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "Cast in all supported plan directions to match the designated rear wall without assuming a global axis."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "measure_offset",
+    "args": {
+     "pairs": "n5",
+     "point": "nearest_support"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "point",
+      "source": "figure",
+      "evidence": "The 305 mm dimension runs from the inside face of the rear wall to the center of the grab bar’s near mounting point, not to the outside edge of the mounting plate."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "check_values",
+    "args": {
+     "input": "n6",
+     "operator": "<=",
+     "threshold": 305,
+     "requirement": "Located 12 inches (305 mm) maximum from the rear wall."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "Both the clause and the figure state a maximum."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Both give 305 mm for the near-end offset."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "‘located 12 inches (305 mm) maximum from the rear wall’"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n7"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [
+    "p164_f63.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__604.5.1#r2 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nlocated 12 inches (305 mm) maximum from the rear wall\n\nAttached figure(s):\n- Figure 604.5.1 Side Wall Grab Bar at Water Closets\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 6,\n  \"examples\": [\n   \"GB-1\",\n   \"GB-2\",\n   \"GB-3\",\n   \"GB-4\",\n   \"GB-5\",\n   \"RB-1\"\n  ],\n  \"predefined_types\": [\n   \"Rear wall grab bar\",\n   \"Side wall grab bar\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-Rear\",\n   \"W-P0\",\n   \"W-P1\",\n   \"W-P2\",\n   \"W-P3\",\n   \"W-P4\"\n  ],\n  \"predefined_types\": [\n   \"PARTITIONING\",\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC-1\",\n   \"WC-2\",\n   \"WC-3\",\n   \"WC-4\",\n   \"WC-5\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC 1\",\n   \"WC 2\",\n   \"WC 3\",\n   \"WC 4\",\n   \"WC 5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p164_f63.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Side wall grab bars are represented as IfcRailing."
+     }
+    ]
+   },
+   "result": "6 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637, RB-1#685"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "The inventory lists the rear wall under IfcWall."
+     }
+    ]
+   },
+   "result": "7 elements: W-Rear#40, W-P0#61, W-P1#81, W-P2#101, W-P3#121, W-P4#141, W-P5#161"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n1",
+    "attribute": "PredefinedType",
+    "operator": "equals",
+    "value": "Side wall grab bar",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inventory reports the grab-bar role as a predefined type."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Exact type label distinguishes side bars from rear bars."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "Inventory label ‘Side wall grab bar’ identifies the bars subject to the clause."
+     }
+    ]
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n2",
+    "attribute": "Name",
+    "operator": "equals",
+    "value": "W-Rear",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "The rear wall is identified by its model name."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Exact name identifies the single rear wall."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "The wall inventory names the rear wall W-Rear."
+     }
+    ]
+   },
+   "result": "1 elements: W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "relate_nearest",
+   "args": {
+    "sources": "n3",
+    "targets": "n4",
+    "direction": "any",
+    "provenance": [
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "Cast in all supported plan directions to match the designated rear wall without assuming a global axis."
+     }
+    ]
+   },
+   "result": "5 pairs: GB-1#257 -> W-Rear#40; GB-2#352 -> W-Rear#40; GB-3#447 -> W-Rear#40; GB-4#542 -> W-Rear#40; GB-5#637 -> W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "measure_offset",
+   "args": {
+    "pairs": "n5",
+    "point": "nearest_support",
+    "provenance": [
+     {
+      "arg": "point",
+      "source": "figure",
+      "evidence": "The 305 mm dimension runs from the inside face of the rear wall to the center of the grab bar’s near mounting point, not to the outside edge of the mounting plate."
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=280.0 mm; GB-2#352=300.0 mm; GB-3#447=330.0 mm; GB-4#542=250.0 mm; GB-5#637=450.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "check_values",
+   "args": {
+    "input": "n6",
+    "operator": "<=",
+    "threshold": 305,
+    "requirement": "Located 12 inches (305 mm) maximum from the rear wall.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "Both the clause and the figure state a maximum."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Both give 305 mm for the near-end offset."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "‘located 12 inches (305 mm) maximum from the rear wall’"
+     }
+    ]
+   },
+   "result": "5 checked, 2 fail. GB-1#257: 280.0 -> PASS; GB-2#352: 300.0 -> PASS; GB-3#447: 330.0 -> FAIL; GB-4#542: 250.0 -> PASS; GB-5#637: 450.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n7"
+    ],
+    "interpretation": "Select the five railings identified as side-wall grab bars and pair each with the model’s designated rear wall, W-Rear. Measure the perpendicular plan offset from the rear wall face to the centre of the nearer grab-bar support and check that it is no greater than 305 mm.",
+    "figure_findings": "The 12 in (305 mm) dimension starts at the toilet-side face of the rear wall and ends at the centre of the nearer grab-bar mounting point, not the outer edge of the mounting plate.",
+    "limitations": "The check relies on the model’s side-wall grab-bar classification, named rear wall, and support geometry. It does not check the separate minimum bar length or minimum far-end extension requirements."
+   }
+  }
+ ],
+ "interpretation": "Select the five railings identified as side-wall grab bars and pair each with the model’s designated rear wall, W-Rear. Measure the perpendicular plan offset from the rear wall face to the centre of the nearer grab-bar support and check that it is no greater than 305 mm.",
+ "figure_findings": "The 12 in (305 mm) dimension starts at the toilet-side face of the rear wall and ends at the centre of the nearer grab-bar mounting point, not the outer edge of the mounting plate.",
+ "limitations": "The check relies on the model’s side-wall grab-bar classification, named rear wall, and support geometry. It does not check the separate minimum bar length or minimum far-end extension requirements.",
+ "trace_errors": {}
+}

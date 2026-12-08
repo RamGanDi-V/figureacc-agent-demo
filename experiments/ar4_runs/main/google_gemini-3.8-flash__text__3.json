@@ -1,0 +1,358 @@
+{
+ "row": {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text",
+  "repeat": 3,
+  "ok": true,
+  "verdicts": "{\"CP-1\": true, \"CP-2\": true, \"CT-3\": true, \"CP-4\": false}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "layers": "pile",
+  "layers_ok": true,
+  "threshold": 13,
+  "threshold_ok": true,
+  "operator": "<=",
+  "operator_ok": true,
+  "interp_ok": true,
+  "layers_source": "text",
+  "layers_evidence": "Pile height shall be 1/2 inch (13 mm) maximum",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "chain": "select_by_class > filter_by_material > measure_layer_thickness > check_values",
+  "nodes": 4,
+  "explored": 6,
+  "tool_errors": 0,
+  "steps": 8,
+  "malformed_provenance": 0,
+  "input_tokens": 63195,
+  "output_tokens": 1633,
+  "figure_findings": "none",
+  "seconds": 26.9
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 7,
+    "model_data": 3
+   },
+   "total": 10,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__302.2#r4",
+  "clause_title": "Carpet",
+  "interpretation": "Select all floor coverings (IfcCovering) and filter for those containing carpet material. Measure the thickness of the pile layer in each carpet's material layer set, and verify that the pile height does not exceed the maximum allowed threshold of 13 mm (1/2 inch).",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcCovering"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "Carpet or carpet tile flooring coverings",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "filter_by_material",
+    "args": {
+     "input": "n1",
+     "operator": "contains",
+     "value": "carpet"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "evidence": "All floor coverings",
+      "source": "model_data"
+     },
+     {
+      "evidence": "material name contains carpet",
+      "source": "text",
+      "arg": "operator"
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Carpet or carpet tile"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "measure_layer_thickness",
+    "args": {
+     "input": "n4",
+     "layers": "pile"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n4"
+    ],
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "input",
+      "evidence": "Carpet elements"
+     },
+     {
+      "evidence": "Pile height shall be 1/2 inch (13 mm) maximum",
+      "arg": "layers",
+      "source": "text"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "check_values",
+    "args": {
+     "input": "n5",
+     "operator": "<=",
+     "threshold": 13,
+     "requirement": "Pile height shall be 1/2 inch (13 mm) maximum"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n5"
+    ],
+    "provenance": [
+     {
+      "evidence": "Pile heights of carpets",
+      "arg": "input",
+      "source": "model_data"
+     },
+     {
+      "evidence": "maximum",
+      "arg": "operator",
+      "source": "text"
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "13 mm"
+     },
+     {
+      "arg": "requirement",
+      "evidence": "Pile height shall be 1/2 inch (13 mm) maximum",
+      "source": "text"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n6"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "google/gemini-3.8-flash",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.2#r4 - Carpet\n\n302.2 Carpet.  Carpet or carpet tile shall be securely attached and shall have a firm cushion, pad, or\nbacking or no cushion or pad.  Carpet or carpet tile shall have a level loop, textured loop, level cut pile, or\nlevel cut/uncut pile texture.  Pile height shall be ½ inch (13 mm) maximum.  Exposed edges of carpet\nshall be fastened to floor surfaces and shall have trim on the entire length of the exposed edge.  Carpet\nedge trim shall comply with 303.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nPile height shall be ½ inch (13 mm) maximum.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "Carpet or carpet tile flooring coverings",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 795, \"guid\": \"2bM3RrgRf7oPT4WKgYDZ$d\", \"class\": \"IfcCovering\", \"name\": \"CP-1\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 821, \"guid\": \"35haKC1x51Bw$TVmdDjxns\", \"class\": \"IfcCovering\", \"name\": \"CP-2\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 848, \"guid\": \"2EcWnY6WTAxguUV0oaQ_Il\", \"class\": \"IfcCovering\", \"name\": \"CT-3\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 874, \"guid\": \"1fRuZLfQX1qg601Ql3dahM\", \"class\": \"IfcCovering\", \"name\": \"CP-4\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 899, \"guid\": \"1acJG9HebDSxVcpHx9thSO\", \"class\": \"IfcCovering\", \"name\": \"VF-5\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "measure_layer_thickness",
+   "args": {
+    "input": "n1",
+    "provenance": [
+     {
+      "arg": "input",
+      "evidence": "All floor coverings",
+      "source": "model_data"
+     },
+     {
+      "source": "model_data",
+      "arg": "layers",
+      "evidence": "inspect all layers"
+     }
+    ],
+    "layers": ".*"
+   },
+   "result": "5 values: CP-1#795=11.0 mm; CP-2#821=16.0 mm; CT-3#848=11.0 mm; CP-4#874=17.0 mm; VF-5#899=3.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_layer_thickness",
+   "args": {
+    "provenance": [
+     {
+      "evidence": "Coverings with pile layers",
+      "arg": "input",
+      "source": "model_data"
+     },
+     {
+      "evidence": "Pile height",
+      "source": "text",
+      "arg": "layers"
+     }
+    ],
+    "input": "n1",
+    "layers": "pile"
+   },
+   "result": "5 values: CP-1#795=8.0 mm; CP-2#821=10.0 mm; CT-3#848=6.0 mm; CP-4#874=14.0 mm; VF-5#899=None mm"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "filter_by_material",
+   "args": {
+    "input": "n1",
+    "provenance": [
+     {
+      "arg": "input",
+      "evidence": "All floor coverings",
+      "source": "model_data"
+     },
+     {
+      "evidence": "material name contains carpet",
+      "source": "text",
+      "arg": "operator"
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Carpet or carpet tile"
+     }
+    ],
+    "operator": "contains",
+    "value": "carpet"
+   },
+   "result": "4 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "measure_layer_thickness",
+   "args": {
+    "input": "n4",
+    "layers": "pile",
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "input",
+      "evidence": "Carpet elements"
+     },
+     {
+      "evidence": "Pile height shall be 1/2 inch (13 mm) maximum",
+      "arg": "layers",
+      "source": "text"
+     }
+    ]
+   },
+   "result": "4 values: CP-1#795=8.0 mm; CP-2#821=10.0 mm; CT-3#848=6.0 mm; CP-4#874=14.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "check_values",
+   "args": {
+    "input": "n5",
+    "operator": "<=",
+    "provenance": [
+     {
+      "evidence": "Pile heights of carpets",
+      "arg": "input",
+      "source": "model_data"
+     },
+     {
+      "evidence": "maximum",
+      "arg": "operator",
+      "source": "text"
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "13 mm"
+     },
+     {
+      "arg": "requirement",
+      "evidence": "Pile height shall be 1/2 inch (13 mm) maximum",
+      "source": "text"
+     }
+    ],
+    "threshold": 13,
+    "requirement": "Pile height shall be 1/2 inch (13 mm) maximum"
+   },
+   "result": "4 checked, 1 fail. CP-1#795: 8.0 -> PASS; CP-2#821: 10.0 -> PASS; CT-3#848: 6.0 -> PASS; CP-4#874: 14.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "figure_findings": "none",
+    "interpretation": "Select all floor coverings (IfcCovering) and filter for those containing carpet material. Measure the thickness of the pile layer in each carpet's material layer set, and verify that the pile height does not exceed the maximum allowed threshold of 13 mm (1/2 inch).",
+    "limitations": "Attachment security, cushion firmness, pile texture classification, and edge fastening/trim were not checked.",
+    "outputs": [
+     "n6"
+    ]
+   }
+  }
+ ],
+ "interpretation": "Select all floor coverings (IfcCovering) and filter for those containing carpet material. Measure the thickness of the pile layer in each carpet's material layer set, and verify that the pile height does not exceed the maximum allowed threshold of 13 mm (1/2 inch).",
+ "figure_findings": "none",
+ "limitations": "Attachment security, cushion firmness, pile texture classification, and edge fastening/trim were not checked.",
+ "trace_errors": {}
+}

@@ -1,0 +1,254 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "repeat": 2,
+  "ok": true,
+  "verdicts": "{\"CP-1\": true, \"CP-2\": false, \"CT-3\": true, \"CP-4\": false}",
+  "elem_acc": 0.75,
+  "tp": 1,
+  "fp": 1,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 1,
+  "false_compliance": 0,
+  "viol_P": 0.5,
+  "viol_R": 1.0,
+  "viol_F1": 0.667,
+  "all_correct": false,
+  "trap_correct": false,
+  "layers": ".*",
+  "layers_ok": false,
+  "threshold": 13,
+  "threshold_ok": true,
+  "operator": "<=",
+  "operator_ok": true,
+  "interp_ok": false,
+  "layers_source": "default",
+  "layers_evidence": "Pile height is carried as the carpet covering's layer thickness; no explicit layer naming in clause or figure, so all layers of the carpet covering are summed.",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "chain": "select_by_class > filter_by_material > measure_layer_thickness > check_values",
+  "nodes": 4,
+  "explored": 4,
+  "tool_errors": 0,
+  "steps": 6,
+  "malformed_provenance": 0,
+  "input_tokens": 65855,
+  "output_tokens": 954,
+  "figure_findings": "none - no figure was attached; all values came from the clause text and the IFC model data.",
+  "seconds": 13.3
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 3,
+    "default": 1
+   },
+   "total": 4,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__302.2#r4",
+  "clause_title": "Carpet",
+  "interpretation": "The clause requirement checked is the pile-height limit for carpet. Carpet floor coverings were taken as the IfcCovering (PredefinedType FLOORING) elements whose material contains \"carpet\" (4 of 5; VF-5 vinyl is excluded). The pile height is represented in the model by the thickness of the carpet covering's material layer build-up, measured in plan-normal direction; each carpet covering's total thickness is compared with the 13 mm maximum. CP-2 (16 mm) and CP-4 (17 mm) exceed the limit and fail; CP-1 and CT-3 (11 mm) comply.",
+  "figure_findings": "none - no figure was attached; all values came from the clause text and the IFC model data.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcCovering"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause 302.2 applies to 'Carpet or carpet tile' - floor coverings, modelled as IfcCovering / FLOORING."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "filter_by_material",
+    "args": {
+     "input": "n1",
+     "operator": "contains",
+     "value": "carpet"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Clause 302.2 'Carpet or carpet tile' - select coverings whose material is carpet."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_layer_thickness",
+    "args": {
+     "input": "n2",
+     "layers": ".*"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "layers",
+      "source": "default",
+      "evidence": "Pile height is carried as the carpet covering's layer thickness; no explicit layer naming in clause or figure, so all layers of the carpet covering are summed."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "check_values",
+    "args": {
+     "input": "n3",
+     "operator": "<=",
+     "threshold": 13,
+     "requirement": "\"Pile height shall be 1/2 inch (13 mm) maximum.\" (ADA 302.2)"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Pile height shall be 1/2 inch (13 mm) maximum."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n4"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.2#r4 - Carpet\n\n302.2 Carpet.  Carpet or carpet tile shall be securely attached and shall have a firm cushion, pad, or\nbacking or no cushion or pad.  Carpet or carpet tile shall have a level loop, textured loop, level cut pile, or\nlevel cut/uncut pile texture.  Pile height shall be ½ inch (13 mm) maximum.  Exposed edges of carpet\nshall be fastened to floor surfaces and shall have trim on the entire length of the exposed edge.  Carpet\nedge trim shall comply with 303.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nPile height shall be ½ inch (13 mm) maximum.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause 302.2 applies to 'Carpet or carpet tile' - floor coverings, modelled as IfcCovering / FLOORING."
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 795, \"guid\": \"2bM3RrgRf7oPT4WKgYDZ$d\", \"class\": \"IfcCovering\", \"name\": \"CP-1\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 821, \"guid\": \"35haKC1x51Bw$TVmdDjxns\", \"class\": \"IfcCovering\", \"name\": \"CP-2\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 848, \"guid\": \"2EcWnY6WTAxguUV0oaQ_Il\", \"class\": \"IfcCovering\", \"name\": \"CT-3\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 874, \"guid\": \"1fRuZLfQX1qg601Ql3dahM\", \"class\": \"IfcCovering\", \"name\": \"CP-4\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 899, \"guid\": \"1acJG9HebDSxVcpHx9thSO\", \"class\": \"IfcCovering\", \"name\": \"VF-5\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_material",
+   "args": {
+    "input": "n1",
+    "operator": "contains",
+    "value": "carpet",
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Clause 302.2 'Carpet or carpet tile' - select coverings whose material is carpet."
+     }
+    ]
+   },
+   "result": "4 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_layer_thickness",
+   "args": {
+    "input": "n2",
+    "layers": ".*",
+    "provenance": [
+     {
+      "arg": "layers",
+      "source": "default",
+      "evidence": "Pile height is carried as the carpet covering's layer thickness; no explicit layer naming in clause or figure, so all layers of the carpet covering are summed."
+     }
+    ]
+   },
+   "result": "4 values: CP-1#795=11.0 mm; CP-2#821=16.0 mm; CT-3#848=11.0 mm; CP-4#874=17.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "check_values",
+   "args": {
+    "input": "n3",
+    "operator": "<=",
+    "threshold": 13,
+    "requirement": "\"Pile height shall be 1/2 inch (13 mm) maximum.\" (ADA 302.2)",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Pile height shall be 1/2 inch (13 mm) maximum."
+     }
+    ]
+   },
+   "result": "4 checked, 2 fail. CP-1#795: 11.0 -> PASS; CP-2#821: 16.0 -> FAIL; CT-3#848: 11.0 -> PASS; CP-4#874: 17.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n4"
+    ],
+    "interpretation": "The clause requirement checked is the pile-height limit for carpet. Carpet floor coverings were taken as the IfcCovering (PredefinedType FLOORING) elements whose material contains \"carpet\" (4 of 5; VF-5 vinyl is excluded). The pile height is represented in the model by the thickness of the carpet covering's material layer build-up, measured in plan-normal direction; each carpet covering's total thickness is compared with the 13 mm maximum. CP-2 (16 mm) and CP-4 (17 mm) exceed the limit and fail; CP-1 and CT-3 (11 mm) comply.",
+    "figure_findings": "none - no figure was attached; all values came from the clause text and the IFC model data.",
+    "limitations": "The IFC model carries no explicit \"pile height\" property, so the total thickness of the carpet covering (face weight plus pad/backing layers, if any) is used as the pile-height proxy; this can overstate pile height if pad or backing thickness is included. The clause also requires a firm cushion/pad or none, texture type, edge trim and attachment, none of which are modelled and hence not checked here."
+   }
+  }
+ ],
+ "interpretation": "The clause requirement checked is the pile-height limit for carpet. Carpet floor coverings were taken as the IfcCovering (PredefinedType FLOORING) elements whose material contains \"carpet\" (4 of 5; VF-5 vinyl is excluded). The pile height is represented in the model by the thickness of the carpet covering's material layer build-up, measured in plan-normal direction; each carpet covering's total thickness is compared with the 13 mm maximum. CP-2 (16 mm) and CP-4 (17 mm) exceed the limit and fail; CP-1 and CT-3 (11 mm) comply.",
+ "figure_findings": "none - no figure was attached; all values came from the clause text and the IFC model data.",
+ "limitations": "The IFC model carries no explicit \"pile height\" property, so the total thickness of the carpet covering (face weight plus pad/backing layers, if any) is used as the pile-height proxy; this can overstate pile height if pad or backing thickness is included. The clause also requires a firm cushion/pad or none, texture type, edge trim and attachment, none of which are modelled and hence not checked here.",
+ "trace_errors": {}
+}

@@ -1,0 +1,569 @@
+{
+ "row": {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text+figure",
+  "repeat": 2,
+  "ok": true,
+  "verdicts": "{\"GB-1\": true, \"GB-2\": true, \"GB-3\": true, \"GB-4\": true, \"GB-5\": false}",
+  "elem_acc": 0.8,
+  "tp": 1,
+  "fp": 0,
+  "fn": 1,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 1,
+  "viol_P": 1.0,
+  "viol_R": 0.5,
+  "viol_F1": 0.667,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": "nearest_point",
+  "key_ok": false,
+  "threshold": 305,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": false,
+  "key_source": "figure",
+  "key_evidence": "Figure 604.5.1 shows dimension measured to the nearest end of the grab bar",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > filter_by_attribute > select_by_class > relate_nearest > measure_offset > check_values",
+  "nodes": 6,
+  "explored": 14,
+  "tool_errors": 0,
+  "steps": 17,
+  "malformed_provenance": 0,
+  "input_tokens": 205167,
+  "output_tokens": 7839,
+  "figure_findings": "Figure 604.5.1 clarifies that the 12 in (305 mm) maximum dimension is measured from the finished face of the rear wall to the nearest end (near face) of the side wall grab bar.",
+  "seconds": 80.5
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 2,
+    "default": 4,
+    "text": 3,
+    "figure": 1,
+    "text+figure": 2
+   },
+   "total": 12,
+   "figure_share": 0.25
+  },
+  "clause_id": "ADA-Standards__604.5.1#r2",
+  "clause_title": "Side Wall",
+  "interpretation": "ADA 604.5.1 requires side wall grab bars at water closets to be located at most 12 inches (305 mm) from the rear wall. We select side wall grab bars (IfcRailing filtered by PredefinedType) and pair each with the nearest wall along its side direction (the rear wall behind the water closet). The plan distance is measured from the near face/end of the grab bar to the rear wall face and checked against the maximum threshold of 305 mm.",
+  "figure_findings": "Figure 604.5.1 clarifies that the 12 in (305 mm) maximum dimension is measured from the finished face of the rear wall to the nearest end (near face) of the side wall grab bar.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "evidence": "Grab bars are modelled as IfcRailing in the model inventory",
+      "source": "model_data",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "filter_by_attribute",
+    "args": {
+     "attribute": "PredefinedType",
+     "input": "n1",
+     "value": "Side wall grab bar",
+     "operator": "equals"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Filter for side wall grab bar type"
+     },
+     {
+      "source": "default",
+      "evidence": "Exact match for PredefinedType",
+      "arg": "operator"
+     },
+     {
+      "arg": "value",
+      "evidence": "The side wall grab bar shall be ...",
+      "source": "text"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "evidence": "Walls are modelled as IfcWall in IFC",
+      "source": "text"
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "relate_nearest",
+    "args": {
+     "targets": "n3",
+     "sources": "n2",
+     "direction": "side"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n2",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "direction",
+      "evidence": "Side direction from the grab bar towards the rear wall",
+      "source": "default"
+     }
+    ]
+   },
+   {
+    "id": "n10",
+    "tool": "measure_offset",
+    "args": {
+     "point": "nearest_point",
+     "pairs": "n9"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n9"
+    ],
+    "provenance": [
+     {
+      "evidence": "Grab bars paired with rear wall",
+      "arg": "pairs",
+      "source": "default"
+     },
+     {
+      "source": "figure",
+      "evidence": "Figure 604.5.1 shows dimension measured to the nearest end of the grab bar",
+      "arg": "point"
+     }
+    ]
+   },
+   {
+    "id": "n14",
+    "tool": "check_values",
+    "args": {
+     "requirement": "12 inches (305 mm) maximum from the rear wall",
+     "input": "n10",
+     "operator": "<=",
+     "threshold": 305
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n10"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "evidence": "Measured distance from grab bar to rear wall",
+      "source": "default"
+     },
+     {
+      "evidence": "located 12 inches (305 mm) maximum",
+      "source": "text",
+      "arg": "operator"
+     },
+     {
+      "evidence": "located 12 inches (305 mm) maximum from the rear wall",
+      "source": "text+figure",
+      "arg": "requirement"
+     },
+     {
+      "evidence": "12 inches (305 mm) maximum",
+      "arg": "threshold",
+      "source": "text+figure"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n14"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "google/gemini-3.8-flash",
+   "figures": [
+    "p164_f63.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__604.5.1#r2 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nlocated 12 inches (305 mm) maximum from the rear wall\n\nAttached figure(s):\n- Figure 604.5.1 Side Wall Grab Bar at Water Closets\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 6,\n  \"examples\": [\n   \"GB-1\",\n   \"GB-2\",\n   \"GB-3\",\n   \"GB-4\",\n   \"GB-5\",\n   \"RB-1\"\n  ],\n  \"predefined_types\": [\n   \"Rear wall grab bar\",\n   \"Side wall grab bar\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-Rear\",\n   \"W-P0\",\n   \"W-P1\",\n   \"W-P2\",\n   \"W-P3\",\n   \"W-P4\"\n  ],\n  \"predefined_types\": [\n   \"PARTITIONING\",\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC-1\",\n   \"WC-2\",\n   \"WC-3\",\n   \"WC-4\",\n   \"WC-5\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC 1\",\n   \"WC 2\",\n   \"WC 3\",\n   \"WC 4\",\n   \"WC 5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p164_f63.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "evidence": "Grab bars are modelled as IfcRailing in the model inventory",
+      "source": "model_data",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   "result": "6 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637, RB-1#685"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 257, \"guid\": \"3_d3ua0U53JhCV3M75NfJ9\", \"class\": \"IfcRailing\", \"name\": \"GB-1\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 352, \"guid\": \"2h4T3h1_v4A9qX401erYCT\", \"class\": \"IfcRailing\", \"name\": \"GB-2\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 447, \"guid\": \"1e8uy0EtrCOuwzm3hiXjkz\", \"class\": \"IfcRailing\", \"name\": \"GB-3\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 542, \"guid\": \"3Bn7pJVlP8EBAZ40XWfyAi\", \"class\": \"IfcRailing\", \"name\": \"GB-4\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 637, \"guid\": \"0yRN6HGXrESOAqiVW3Trfy\", \"class\": \"IfcRailing\", \"name\": \"GB-5\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 685, \"guid\": \"1DuECnC954QPLlBydAZN4w\", \"class\": \"IfcRailing\", \"name\": \"RB-1\", \"predefined_type\": \"Rear wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_attribute",
+   "args": {
+    "attribute": "PredefinedType",
+    "input": "n1",
+    "value": "Side wall grab bar",
+    "operator": "equals",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Filter for side wall grab bar type"
+     },
+     {
+      "source": "default",
+      "evidence": "Exact match for PredefinedType",
+      "arg": "operator"
+     },
+     {
+      "arg": "value",
+      "evidence": "The side wall grab bar shall be ...",
+      "source": "text"
+     }
+    ]
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "evidence": "Walls are modelled as IfcWall in IFC",
+      "source": "text"
+     }
+    ]
+   },
+   "result": "7 elements: W-Rear#40, W-P0#61, W-P1#81, W-P2#101, W-P3#121, W-P4#141, W-P5#161"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n3"
+   },
+   "result": "[{\"id\": 40, \"guid\": \"2hAMK5rr99lv67$z8KZCWF\", \"class\": \"IfcWall\", \"name\": \"W-Rear\", \"predefined_type\": \"SOLIDWALL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 61, \"guid\": \"1W2zhWQvr60vfmR$w1rV11\", \"class\": \"IfcWall\", \"name\": \"W-P0\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 81, \"guid\": \"0IFc0wYl94AfJHaSjA4mDT\", \"class\": \"IfcWall\", \"name\": \"W-P1\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 101, \"guid\": \"0xLX7aBJf6JfMy4gXbn3Rq\", \"class\": \"IfcWall\", \"name\": \"W-P2\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 121, \"guid\": \"1IYu4xjx9B0OZv$Bu6pP6Z\", \"class\": \"IfcWall\", \"name\": \"W-P3\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 141, \"guid\": \"3qqMuyw$HB4AmrBKQBi28k\", \"class\": \"IfcWall\", \"name\": \"W-P4\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 161, \"guid\": \"0At7t0jQz9yfXxVrEOv4np\", \"class\": \"IfcWall\", \"name\": \"W-P5\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "relate_nearest",
+   "args": {
+    "sources": "n2",
+    "targets": "n3",
+    "provenance": [
+     {
+      "evidence": "Find nearest wall",
+      "source": "default",
+      "arg": "direction"
+     }
+    ],
+    "direction": "any"
+   },
+   "result": "5 pairs: GB-1#257 -> W-P0#61; GB-2#352 -> W-P1#81; GB-3#447 -> W-P2#101; GB-4#542 -> W-P3#121; GB-5#637 -> W-P4#141"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_attribute",
+   "args": {
+    "attribute": "Name",
+    "input": "n3",
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "attribute",
+      "evidence": "Name of rear wall"
+     },
+     {
+      "arg": "operator",
+      "evidence": "rear wall name contains Rear",
+      "source": "model_data"
+     },
+     {
+      "source": "text",
+      "arg": "value",
+      "evidence": "rear wall"
+     }
+    ],
+    "value": "Rear",
+    "operator": "contains"
+   },
+   "result": "1 elements: W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "relate_nearest",
+   "args": {
+    "direction": "any",
+    "provenance": [
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "Find distance to rear wall in any direction"
+     }
+    ],
+    "targets": "n5",
+    "sources": "n2"
+   },
+   "result": "5 pairs: GB-1#257 -> W-Rear#40; GB-2#352 -> W-Rear#40; GB-3#447 -> W-Rear#40; GB-4#542 -> W-Rear#40; GB-5#637 -> W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "select_by_class",
+   "args": {
+    "provenance": [
+     {
+      "evidence": "Water closets are sanitary terminals",
+      "source": "text",
+      "arg": "ifc_class"
+     }
+    ],
+    "ifc_class": "IfcSanitaryTerminal"
+   },
+   "result": "5 elements: WC-1#209, WC-2#304, WC-3#399, WC-4#494, WC-5#589"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "relate_nearest",
+   "args": {
+    "targets": "n3",
+    "sources": "n7",
+    "provenance": [
+     {
+      "evidence": "Rear wall behind water closet",
+      "source": "text",
+      "arg": "direction"
+     }
+    ],
+    "direction": "rear"
+   },
+   "result": "5 pairs: WC-1#209 -> W-Rear#40; WC-2#304 -> W-Rear#40; WC-3#399 -> W-Rear#40; WC-4#494 -> W-Rear#40; WC-5#589 -> W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "relate_nearest",
+   "args": {
+    "provenance": [
+     {
+      "arg": "direction",
+      "evidence": "Side direction from the grab bar towards the rear wall",
+      "source": "default"
+     }
+    ],
+    "targets": "n3",
+    "sources": "n2",
+    "direction": "side"
+   },
+   "result": "5 pairs: GB-1#257 -> W-Rear#40; GB-2#352 -> W-Rear#40; GB-3#447 -> W-Rear#40; GB-4#542 -> W-Rear#40; GB-5#637 -> W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "measure_offset",
+   "args": {
+    "point": "nearest_point",
+    "provenance": [
+     {
+      "evidence": "Grab bars paired with rear wall",
+      "arg": "pairs",
+      "source": "default"
+     },
+     {
+      "source": "figure",
+      "evidence": "Figure 604.5.1 shows dimension measured to the nearest end of the grab bar",
+      "arg": "point"
+     }
+    ],
+    "pairs": "n9"
+   },
+   "result": "5 values: GB-1#257=242.0 mm; GB-2#352=262.0 mm; GB-3#447=292.0 mm; GB-4#542=212.0 mm; GB-5#637=412.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "measure_distance",
+   "args": {
+    "from_datum": "near_face",
+    "pairs": "n9",
+    "provenance": [
+     {
+      "source": "figure",
+      "arg": "from_datum",
+      "evidence": "Near face of grab bar to rear wall"
+     },
+     {
+      "source": "default",
+      "arg": "pairs",
+      "evidence": "Grab bar to wall pairs"
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=242.0 mm; GB-2#352=262.0 mm; GB-3#447=292.0 mm; GB-4#542=212.0 mm; GB-5#637=412.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "measure_offset",
+   "args": {
+    "point": "nearest_support",
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "default",
+      "evidence": "pairs"
+     },
+     {
+      "source": "default",
+      "arg": "point",
+      "evidence": "support"
+     }
+    ],
+    "pairs": "n9"
+   },
+   "result": "5 values: GB-1#257=280.0 mm; GB-2#352=300.0 mm; GB-3#447=330.0 mm; GB-4#542=250.0 mm; GB-5#637=450.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n13",
+   "name": "measure_length",
+   "args": {
+    "provenance": [
+     {
+      "source": "figure",
+      "arg": "between",
+      "evidence": "Overall length of grab bar"
+     },
+     {
+      "evidence": "Grab bars",
+      "source": "default",
+      "arg": "input"
+     }
+    ],
+    "input": "n2",
+    "between": "overall"
+   },
+   "result": "5 values: GB-1#257=1176.0 mm; GB-2#352=1116.0 mm; GB-3#447=1176.0 mm; GB-4#542=1176.0 mm; GB-5#637=836.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n14",
+   "name": "check_values",
+   "args": {
+    "requirement": "12 inches (305 mm) maximum from the rear wall",
+    "provenance": [
+     {
+      "arg": "input",
+      "evidence": "Measured distance from grab bar to rear wall",
+      "source": "default"
+     },
+     {
+      "evidence": "located 12 inches (305 mm) maximum",
+      "source": "text",
+      "arg": "operator"
+     },
+     {
+      "evidence": "located 12 inches (305 mm) maximum from the rear wall",
+      "source": "text+figure",
+      "arg": "requirement"
+     },
+     {
+      "evidence": "12 inches (305 mm) maximum",
+      "arg": "threshold",
+      "source": "text+figure"
+     }
+    ],
+    "input": "n10",
+    "operator": "<=",
+    "threshold": 305
+   },
+   "result": "5 checked, 1 fail. GB-1#257: 242.0 -> PASS; GB-2#352: 262.0 -> PASS; GB-3#447: 292.0 -> PASS; GB-4#542: 212.0 -> PASS; GB-5#637: 412.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "limitations": "None.",
+    "figure_findings": "Figure 604.5.1 clarifies that the 12 in (305 mm) maximum dimension is measured from the finished face of the rear wall to the nearest end (near face) of the side wall grab bar.",
+    "interpretation": "ADA 604.5.1 requires side wall grab bars at water closets to be located at most 12 inches (305 mm) from the rear wall. We select side wall grab bars (IfcRailing filtered by PredefinedType) and pair each with the nearest wall along its side direction (the rear wall behind the water closet). The plan distance is measured from the near face/end of the grab bar to the rear wall face and checked against the maximum threshold of 305 mm.",
+    "outputs": [
+     "n14"
+    ]
+   }
+  }
+ ],
+ "interpretation": "ADA 604.5.1 requires side wall grab bars at water closets to be located at most 12 inches (305 mm) from the rear wall. We select side wall grab bars (IfcRailing filtered by PredefinedType) and pair each with the nearest wall along its side direction (the rear wall behind the water closet). The plan distance is measured from the near face/end of the grab bar to the rear wall face and checked against the maximum threshold of 305 mm.",
+ "figure_findings": "Figure 604.5.1 clarifies that the 12 in (305 mm) maximum dimension is measured from the finished face of the rear wall to the nearest end (near face) of the side wall grab bar.",
+ "limitations": "None.",
+ "trace_errors": {}
+}

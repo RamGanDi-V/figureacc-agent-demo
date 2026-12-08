@@ -1,0 +1,323 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "repeat": 1,
+  "ok": true,
+  "verdicts": "{\"CP-1\": null, \"CP-2\": null, \"CT-3\": null, \"CP-4\": null, \"VF-5\": null, \"G-1\": true, \"G-2\": false, \"G-3\": true, \"FD-4\": false, \"FD-5\": true}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "short_side",
+  "key_ok": true,
+  "threshold": 13,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "Sphere passage is limited by the smallest dimension of an opening; the clause limits passage to spheres no more than 13 mm diameter, so the short side of each opening is the governing dimension.",
+  "node_f1": 0.75,
+  "edge_f1": 0.333,
+  "chain": "select_by_class > select_by_class > combine_sets > measure_openings > check_values",
+  "nodes": 5,
+  "explored": 5,
+  "tool_errors": 0,
+  "steps": 5,
+  "malformed_provenance": 0,
+  "input_tokens": 70703,
+  "output_tokens": 2906,
+  "figure_findings": "Figure 302.3 confirms the governing datum: the dimension across the narrow slot is annotated \"1/2 max / 13\", i.e. the short dimension of each opening is limited to 13 mm. The figure's elongation/perpendicular-orientation notes apply to the other sentence of the clause and were not checked here.",
+  "seconds": 17.3
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 6,
+    "text": 3
+   },
+   "total": 9,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__302.3#r1",
+  "clause_title": "Openings",
+  "interpretation": "The requirement was operationalised by selecting all floor/ground-surface elements (IfcWasteTerminal grates/traps and IfcCovering FLOORING), measuring the short side of every opening in each element's plan footprint (measure_openings, short_side), and checking that no opening's short side exceeds 13 mm, since the largest sphere an opening admits is bounded by its smallest dimension. Coverings have no openings (N/A). Three grates pass (12 mm, 12 mm, 12 mm); grate G-2 (15 mm) and floor drain FD-4 (13.9 mm) fail because a sphere larger than 13 mm can pass through them.",
+  "figure_findings": "Figure 302.3 confirms the governing datum: the dimension across the narrow slot is annotated \"1/2 max / 13\", i.e. the short dimension of each opening is limited to 13 mm. The figure's elongation/perpendicular-orientation notes apply to the other sentence of the clause and were not checked here.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcWasteTerminal (G-1..G-3 FLOORTRAP / FD-4..FD-5 FLOORWASTE) - grate-type floor surface elements that carry openings."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcCovering"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcCovering with predefined type FLOORING (CP-1, CP-2, CT-3, CP-4, VF-5) - the floor/ground surfaces themselves."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n1",
+     "b": "n2",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "Waste terminals (grates/traps) selected in n1"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "Flooring coverings selected in n2"
+     },
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "\"Openings in floor or ground surfaces\" - covers both grates and floor coverings."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n3",
+     "dimension": "short_side"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Floor/ground surface elements (grates + floor coverings) from n3."
+     },
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "Sphere passage is limited by the smallest dimension of an opening; the clause limits passage to spheres no more than 13 mm diameter, so the short side of each opening is the governing dimension."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "check_values",
+    "args": {
+     "input": "n4",
+     "operator": "<=",
+     "threshold": 13,
+     "requirement": "\"Openings in floor or ground surfaces shall not allow passage of a sphere more than 1/2 inch (13 mm) diameter\" - the largest sphere an opening admits is bounded by its short side, so each opening's short side must not exceed 13 mm."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Short-side opening measurements per element from n4 (coverings have no openings; grates G-1..G-3, FD-4, FD-5 do)."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "\"a sphere more than 1/2 inch (13 mm) diameter\" - figure 302.3 annotates the opening with '1/2 max / 13'."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n5"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [
+    "p104_f6.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r1 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nOpenings in floor or ground surfaces shall not allow passage of a sphere more than ½ inch (13 mm) diameter\n\nAttached figure(s):\n- Figure 302.3 Elongated Openings in Floor or Ground Surfaces\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p104_f6.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcWasteTerminal (G-1..G-3 FLOORTRAP / FD-4..FD-5 FLOORWASTE) - grate-type floor surface elements that carry openings."
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcCovering with predefined type FLOORING (CP-1, CP-2, CT-3, CP-4, VF-5) - the floor/ground surfaces themselves."
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "combine_sets",
+   "args": {
+    "a": "n1",
+    "b": "n2",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "Waste terminals (grates/traps) selected in n1"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "Flooring coverings selected in n2"
+     },
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "\"Openings in floor or ground surfaces\" - covers both grates and floor coverings."
+     }
+    ]
+   },
+   "result": "10 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899, G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "measure_openings",
+   "args": {
+    "input": "n3",
+    "dimension": "short_side",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Floor/ground surface elements (grates + floor coverings) from n3."
+     },
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "Sphere passage is limited by the smallest dimension of an opening; the clause limits passage to spheres no more than 13 mm diameter, so the short side of each opening is the governing dimension."
+     }
+    ]
+   },
+   "result": "10 values: CP-1#795=None mm; CP-2#821=None mm; CT-3#848=None mm; CP-4#874=None mm; VF-5#899=None mm; G-1#1023=12.0 mm; G-2#1143=15.0 mm; G-3#1263=12.0 mm; FD-4#1335=13.9 mm; FD-5#1455=12.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "check_values",
+   "args": {
+    "input": "n4",
+    "operator": "<=",
+    "threshold": 13,
+    "requirement": "\"Openings in floor or ground surfaces shall not allow passage of a sphere more than 1/2 inch (13 mm) diameter\" - the largest sphere an opening admits is bounded by its short side, so each opening's short side must not exceed 13 mm.",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Short-side opening measurements per element from n4 (coverings have no openings; grates G-1..G-3, FD-4, FD-5 do)."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "\"a sphere more than 1/2 inch (13 mm) diameter\" - figure 302.3 annotates the opening with '1/2 max / 13'."
+     }
+    ]
+   },
+   "result": "10 checked, 2 fail. CP-1#795: None -> N/A; CP-2#821: None -> N/A; CT-3#848: None -> N/A; CP-4#874: None -> N/A; VF-5#899: None -> N/A; G-1#1023: 12.0 -> PASS; G-2#1143: 15.0 -> FAIL; G-3#1263: 12.0 -> PASS; FD-4#1335: 13.9 -> FAIL; FD-5#1455: 12.0 -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n5"
+    ],
+    "interpretation": "The requirement was operationalised by selecting all floor/ground-surface elements (IfcWasteTerminal grates/traps and IfcCovering FLOORING), measuring the short side of every opening in each element's plan footprint (measure_openings, short_side), and checking that no opening's short side exceeds 13 mm, since the largest sphere an opening admits is bounded by its smallest dimension. Coverings have no openings (N/A). Three grates pass (12 mm, 12 mm, 12 mm); grate G-2 (15 mm) and floor drain FD-4 (13.9 mm) fail because a sphere larger than 13 mm can pass through them.",
+    "figure_findings": "Figure 302.3 confirms the governing datum: the dimension across the narrow slot is annotated \"1/2 max / 13\", i.e. the short dimension of each opening is limited to 13 mm. The figure's elongation/perpendicular-orientation notes apply to the other sentence of the clause and were not checked here.",
+    "limitations": "The exceptions cited in the clause (407.4.3, 409.4.3, 410.4, 810.5.3, 810.10) were not modelled, so grates/floor surfaces falling under those exceptions could be flagged incorrectly. The orientation requirement for elongated openings (second sentence) is deliberately excluded per the task scope. Elements without openings are reported N/A rather than pass, so the verdict rests only on the five elements that actually have openings."
+   }
+  }
+ ],
+ "interpretation": "The requirement was operationalised by selecting all floor/ground-surface elements (IfcWasteTerminal grates/traps and IfcCovering FLOORING), measuring the short side of every opening in each element's plan footprint (measure_openings, short_side), and checking that no opening's short side exceeds 13 mm, since the largest sphere an opening admits is bounded by its smallest dimension. Coverings have no openings (N/A). Three grates pass (12 mm, 12 mm, 12 mm); grate G-2 (15 mm) and floor drain FD-4 (13.9 mm) fail because a sphere larger than 13 mm can pass through them.",
+ "figure_findings": "Figure 302.3 confirms the governing datum: the dimension across the narrow slot is annotated \"1/2 max / 13\", i.e. the short dimension of each opening is limited to 13 mm. The figure's elongation/perpendicular-orientation notes apply to the other sentence of the clause and were not checked here.",
+ "limitations": "The exceptions cited in the clause (407.4.3, 409.4.3, 410.4, 810.5.3, 810.10) were not modelled, so grates/floor surfaces falling under those exceptions could be flagged incorrectly. The orientation requirement for elongated openings (second sentence) is deliberately excluded per the task scope. Elements without openings are reported N/A rather than pass, so the verdict rests only on the five elements that actually have openings.",
+ "trace_errors": {}
+}

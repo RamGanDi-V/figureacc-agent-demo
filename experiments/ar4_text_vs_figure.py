@@ -1,0 +1,311 @@
+"""ADA 302.2 r4 (carpet pile height): text only vs text + linked Figure 302.2.
+
+Question: does the agent get the measuring datum wrong with text only (counting backing / pad),
+or does it already know from prior knowledge that pile height excludes them?
+
+* Input unit: the atomic rule r4. The agent gets the clause text of 302.2 WITHOUT the Advisory
+  (the Advisory states the datum, so it is excluded from every condition), the task sentence of r4,
+  and in the text+figure condition Figure 302.2 (p103_f5).
+* Ground truth: rules/reference/ADA-Standards__302.2__r4.rule.json executed on the sample IFC.
+  CP-2 (pile 10 + backing 3 + pad 3) is the datum trap: pass if only the pile counts, fail if the
+  whole build-up counts.
+
+    python experiments/ar4_text_vs_figure.py --models google/gemini-3.8-flash openai/gpt-6.2-sol --repeats 5
+
+Writes experiments/ar4_runs/<stamp>/: one JSON per run (transcript, graph, metrics), results.csv,
+summary.csv, summary.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import re
+import sys
+import threading
+import time
+import traceback
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from dotenv import load_dotenv  # noqa: E402
+
+from figacc.agent import run_agent  # noqa: E402
+from figacc.experiment import verdicts  # noqa: E402
+from figacc.graph import RuleGraph  # noqa: E402
+from figacc.llm import make_backend  # noqa: E402
+from figacc.model import Model  # noqa: E402
+
+ATOMIC = ROOT / "rules" / "atomic" / "ADA-Standards__302.2.json"
+REF = ROOT / "rules" / "reference" / "ADA-Standards__302.2__r4.rule.json"
+FIG = ROOT / "webdata" / "docs" / "src-ada-standards-pymupdf" / "figures" / "p103_f5.png"
+CONDITIONS = {"text": "text", "text+figure": "text+figure"}
+TRAP = "CP-2"
+
+
+def clause_for_r4() -> dict:
+    d = json.loads(ATOMIC.read_text(encoding="utf-8"))
+    text = d["clause_text"]
+    text = text[: text.index("Advisory 302.2")].strip()  # Advisory excluded from all inputs
+    r4 = next(r for r in d["rules"] if r["id"] == "r4")
+    return {"id": "ADA-Standards__302.2#r4", "title": d["clause_title"], "text": text, "task": r4["obligation_quote"], "task_title": r4["title"],
+            "figures": [{"caption": "Figure 302.2 Carpet Pile Height"}], "figure_paths": [FIG]}
+
+
+# ----------------------------------------------------------------------------- metrics
+
+
+def element_metrics(ref: dict, got: dict) -> dict:
+    """Positive class = violation (fail). Missing verdicts on reference elements count as wrong;
+    verdicts on elements outside the reference set are 'extra' (a fail there is a false violation)."""
+    tp = fp = fn = tn = missing = 0
+    for k, v in ref.items():
+        g = got.get(k)
+        if g is None:
+            missing += 1
+            if v is False:
+                fn += 1
+            continue
+        if v is False and g is False:
+            tp += 1
+        elif v is False and g is True:
+            fn += 1
+        elif v is True and g is False:
+            fp += 1
+        else:
+            tn += 1
+    extra = {k: v for k, v in got.items() if k not in ref}
+    fp_extra = sum(1 for v in extra.values() if v is False)
+    correct = sum(1 for k, v in ref.items() if got.get(k) == v)
+    P = tp / (tp + fp + fp_extra) if (tp + fp + fp_extra) else None
+    R = tp / (tp + fn) if (tp + fn) else None
+    F1 = 2 * P * R / (P + R) if P and R else (0.0 if P is not None and R is not None else None)
+    return {"elem_acc": round(correct / len(ref), 3), "tp": tp, "fp": fp, "fn": fn, "tn": tn, "missing": missing, "extra": len(extra), "fp_extra": fp_extra,
+            "false_violation": fp + fp_extra, "false_compliance": sum(1 for k, v in ref.items() if v is False and got.get(k) is True),
+            "viol_P": None if P is None else round(P, 3), "viol_R": None if R is None else round(R, 3), "viol_F1": None if F1 is None else round(F1, 3),
+            "all_correct": got == ref, "trap_correct": got.get(TRAP) == ref.get(TRAP)}
+
+
+def layers_pile_only(rx: str | None) -> bool | None:
+    if rx is None:
+        return None
+    try:
+        r = re.compile(rx or ".*", re.I)
+    except re.error:
+        return False
+    names = {"pile": ["Pile Carpet pile (nylon cut)", "Pile Carpet tile pile"], "other": ["Backing Carpet backing", "Pad Carpet pad (foam)", "Backing Carpet tile backing"]}
+    return all(r.search(n) for n in names["pile"]) and not any(r.search(n) for n in names["other"])
+
+
+def interpretation(graph: dict) -> dict:
+    nodes = graph.get("nodes", [])
+    meas = [n for n in nodes if n["tool"] == "measure_layer_thickness"]
+    checks = [n for n in nodes if n["tool"].startswith("check")]
+    layers = meas[0]["args"].get("layers") if meas else None
+    thr = checks[0]["args"].get("threshold") if checks else None
+    op = checks[0]["args"].get("operator") if checks else None
+    lp = layers_pile_only(layers)
+    thr_ok = thr is not None and abs(float(thr) - 13) < 1e-6
+    op_ok = op == "<="
+    prov = next((p for p in (meas[0].get("provenance") or []) if p.get("arg") == "layers"), {}) if meas else {}
+    return {"layers": layers, "layers_ok": lp, "threshold": thr, "threshold_ok": thr_ok, "operator": op, "operator_ok": op_ok,
+            "interp_ok": bool(lp) and thr_ok and op_ok, "layers_source": prov.get("source"), "layers_evidence": (prov.get("evidence") or "")[:200]}
+
+
+def graph_f1(got: dict, ref: dict) -> dict:
+    def parts(g):
+        by = {n["id"]: n["tool"] for n in g.get("nodes", [])}
+        nodes = Counter(by.values())
+        edges = Counter((by[i], n["tool"]) for n in g.get("nodes", []) for i in n.get("inputs", []) if i in by)
+        return nodes, edges
+
+    def f1(a: Counter, b: Counter):
+        inter = sum((a & b).values())
+        p = inter / sum(a.values()) if a else 0.0
+        r = inter / sum(b.values()) if b else 0.0
+        return round(2 * p * r / (p + r), 3) if p + r else 0.0
+
+    gn, ge = parts(got)
+    rn, re_ = parts(ref)
+    return {"node_f1": f1(gn, rn), "edge_f1": f1(ge, re_)}
+
+
+def fisher_two_sided(a, b, c, d) -> float:
+    """2x2 [[a,b],[c,d]] two-sided Fisher exact p (sum of tables as or less likely)."""
+    n1, n2, k = a + b, c + d, a + c
+    N = n1 + n2
+
+    def p(x):
+        return math.comb(n1, x) * math.comb(n2, k - x) / math.comb(N, k)
+
+    p0 = p(a)
+    lo, hi = max(0, k - n2), min(k, n1)
+    return round(min(1.0, sum(p(x) for x in range(lo, hi + 1) if p(x) <= p0 * (1 + 1e-9))), 4)
+
+
+# ----------------------------------------------------------------------------- run
+
+
+def _sanitize(graph) -> int:
+    """Some models send provenance entries as plain strings; keep them as {'source': '?'} so the
+    graph serialises. Returns how many entries were malformed."""
+    bad = 0
+    for n in graph.nodes:
+        fixed = []
+        for p in n.provenance or []:
+            if isinstance(p, dict) and "source" in p:
+                fixed.append(p)
+            else:
+                bad += 1
+                fixed.append({"arg": "?", "source": "malformed", "evidence": str(p)[:200]})
+        n.provenance = fixed
+    return bad
+
+
+def neutralize_tool_description() -> None:
+    """Diagnostic: drop the carpet example ('only the pile ... versus pile + backing + pad') from the
+    measure_layer_thickness description, so the tool text gives no hint about the datum."""
+    from figacc.tools import REGISTRY
+
+    t = REGISTRY["measure_layer_thickness"]
+    t.description = ("Thickness in mm of an element's material layer set (walls, slabs, coverings), summed over the layers whose "
+                     "material or layer name matches the regular expression `layers` (case-insensitive); '.*' = whole build-up. "
+                     "Elements without a layer set, or with no matching layer, give no value. Details list every layer and whether it was counted.")
+    t.parameters["properties"]["layers"] = {"type": "string", "description": "Regex on material / layer names; '.*' = all layers."}
+
+
+_local = threading.local()
+
+
+def _model(ifc: str) -> Model:
+    if getattr(_local, "model", None) is None:
+        _local.model = Model(ifc)
+    return _local.model
+
+
+def one(ifc: str, clause: dict, cond: str, model_id: str, rep: int, ref: dict, ref_graph: dict, out: Path) -> dict:
+    m = _model(ifc)
+    tag = f"{model_id.replace('/', '_')}__{cond.replace('+', 'P')}__{rep}"
+    row = {"model": model_id, "condition": cond, "repeat": rep}
+    t0 = time.time()
+    rec = {"row": row}
+    try:
+        run = run_agent(m, clause, make_backend(f"openrouter:{model_id}"), log=lambda *_: None, inputs=CONDITIONS[cond], mode="interactive", max_steps=25)
+        bad_prov = _sanitize(run.graph)
+        rule = run.graph.prune()
+        g = rule.to_json()
+        got = verdicts(m, run.graph, run.trace)
+        row.update(ok=True, verdicts=json.dumps(got), **element_metrics(ref, got), **interpretation(g), **graph_f1(g, ref_graph),
+                   chain=" > ".join(n["tool"] for n in g["nodes"]), nodes=len(g["nodes"]), explored=len(run.graph.nodes), tool_errors=len(run.trace.errors),
+                   steps=len(run.usage), malformed_provenance=bad_prov, input_tokens=sum(u.get("input_tokens") or 0 for u in run.usage), output_tokens=sum(u.get("output_tokens") or 0 for u in run.usage),
+                   figure_findings=(run.graph.figure_findings or "")[:300])
+        rec.update(graph=g, transcript=run.transcript, interpretation=run.graph.interpretation, figure_findings=run.graph.figure_findings, limitations=run.limitations, trace_errors=run.trace.errors)
+    except Exception as e:
+        row.update(ok=False, all_correct=False, trap_correct=False, error=str(e)[:300])
+        rec["traceback"] = traceback.format_exc()
+    row["seconds"] = round(time.time() - t0, 1)
+    rec["row"] = row
+    (out / f"{tag}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    return row
+
+
+def summarize(rows: list[dict], out: Path) -> None:
+    def mean(rs, k):
+        v = [r[k] for r in rs if r.get(k) is not None and r.get("ok")]
+        return round(sum(float(x) for x in v) / len(v), 3) if v else None
+
+    def cnt(rs, k):
+        return sum(1 for r in rs if r.get(k) is True)
+
+    summ = []
+    for mid in dict.fromkeys(r["model"] for r in rows):
+        for c in CONDITIONS:
+            rs = [r for r in rows if r["model"] == mid and r["condition"] == c]
+            if not rs:
+                continue
+            ok = [r for r in rs if r.get("ok")]
+            tp, fp, fn = (sum(r.get(k, 0) for r in ok) for k in ("tp", "fp", "fn"))
+            fpx = sum(r.get("fp_extra", 0) for r in ok)
+            P = tp / (tp + fp + fpx) if tp + fp + fpx else None
+            R = tp / (tp + fn) if tp + fn else None
+            summ.append({"model": mid, "condition": c, "runs": len(rs), "failed": len(rs) - len(ok),
+                         "all_correct": f"{cnt(rs, 'all_correct')}/{len(rs)}", "trap_correct": f"{cnt(rs, 'trap_correct')}/{len(rs)}",
+                         "elem_acc": mean(rs, "elem_acc"), "viol_P_pooled": None if P is None else round(P, 3), "viol_R_pooled": None if R is None else round(R, 3),
+                         "viol_F1_pooled": round(2 * P * R / (P + R), 3) if P and R else (0.0 if P is not None and R is not None else None),
+                         "false_compliance": sum(r.get("false_compliance", 0) for r in ok), "false_violation": sum(r.get("false_violation", 0) for r in ok),
+                         "layers_ok": f"{cnt(rs, 'layers_ok')}/{len(rs)}", "threshold_ok": f"{cnt(rs, 'threshold_ok')}/{len(rs)}", "operator_ok": f"{cnt(rs, 'operator_ok')}/{len(rs)}",
+                         "interp_ok": f"{cnt(rs, 'interp_ok')}/{len(rs)}", "node_f1": mean(rs, "node_f1"), "edge_f1": mean(rs, "edge_f1"),
+                         "tool_errors": sum(r.get("tool_errors", 0) for r in ok), "mean_in_tok": mean(rs, "input_tokens"), "mean_out_tok": mean(rs, "output_tokens"),
+                         "layers_used": "; ".join(f"{k}×{v}" for k, v in Counter(str(r.get("layers")) for r in rs).most_common())})
+    tests = []
+    for mid in [*dict.fromkeys(r["model"] for r in rows), "ALL"]:
+        rs = [r for r in rows if mid == "ALL" or r["model"] == mid]
+        for k in ("trap_correct", "all_correct", "layers_ok"):
+            a = sum(1 for r in rs if r["condition"] == "text+figure" and r.get(k) is True)
+            n1 = sum(1 for r in rs if r["condition"] == "text+figure")
+            c = sum(1 for r in rs if r["condition"] == "text" and r.get(k) is True)
+            n2 = sum(1 for r in rs if r["condition"] == "text")
+            if n1 and n2:
+                tests.append({"model": mid, "metric": k, "text+figure": f"{a}/{n1}", "text": f"{c}/{n2}", "fisher_p_two_sided": fisher_two_sided(a, n1 - a, c, n2 - c)})
+    for name, data in (("summary.csv", summ), ("tests.csv", tests)):
+        with open(out / name, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(data[0]))
+            w.writeheader()
+            w.writerows(data)
+    print(json.dumps(summ, indent=1, ensure_ascii=False))
+    print(json.dumps(tests, indent=1))
+
+
+def main():
+    load_dotenv(ROOT / ".env")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ifc", default=str(ROOT / "samples" / "ada_pilot.ifc"))
+    ap.add_argument("--models", nargs="+", required=True)
+    ap.add_argument("--conditions", nargs="+", default=list(CONDITIONS))
+    ap.add_argument("--repeats", type=int, default=5)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--out", default=str(ROOT / "experiments" / "ar4_runs" / time.strftime("%Y%m%d-%H%M%S")))
+    ap.add_argument("--summarize", help="only re-summarize an existing run folder")
+    ap.add_argument("--neutral-desc", action="store_true", help="diagnostic: tool description without the carpet datum example")
+    a = ap.parse_args()
+    if a.summarize:
+        out = Path(a.summarize)
+        rows = [json.loads(p.read_text(encoding="utf-8"))["row"] for p in sorted(out.glob("*__*.json"))]
+        return summarize(rows, out)
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    if a.neutral_desc:
+        neutralize_tool_description()
+    clause = clause_for_r4()
+    ref_graph_obj = RuleGraph.load(REF)
+    ref = verdicts(Model(a.ifc), ref_graph_obj)
+    ref_graph = ref_graph_obj.to_json()
+    (out / "setup.json").write_text(json.dumps({"clause": {**clause, "figure_paths": [str(p) for p in clause["figure_paths"]]}, "reference_verdicts": ref, "models": a.models,
+                                                "conditions": a.conditions, "repeats": a.repeats, "neutral_desc": a.neutral_desc}, indent=1, ensure_ascii=False), encoding="utf-8")
+    print("reference:", ref)
+    jobs = [(c, mid, rep) for rep in range(a.repeats) for mid in a.models for c in a.conditions]
+    rows = []
+    with ThreadPoolExecutor(a.workers) as ex:
+        futs = {ex.submit(one, a.ifc, clause, c, mid, rep, ref, ref_graph, out): (c, mid, rep) for c, mid, rep in jobs}
+        for f in as_completed(futs):
+            r = f.result()
+            rows.append(r)
+            print(f"[{len(rows)}/{len(jobs)}]", r["model"], r["condition"], r["repeat"], {k: r.get(k) for k in ("all_correct", "trap_correct", "layers", "threshold", "error")}, flush=True)
+            with open(out / "results.csv", "w", newline="", encoding="utf-8") as fh:
+                keys = list(dict.fromkeys(k for x in rows for k in x))
+                w = csv.DictWriter(fh, fieldnames=keys)
+                w.writeheader()
+                w.writerows(rows)
+    summarize(rows, out)
+    print("out:", out)
+
+
+if __name__ == "__main__":
+    main()

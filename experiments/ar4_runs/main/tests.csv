@@ -1,0 +1,16 @@
+model,metric,text+figure,text,fisher_p_two_sided
+qwen/qwen4-35b-a3b,trap_correct,9/10,10/10,1.0
+qwen/qwen4-35b-a3b,all_correct,9/10,10/10,1.0
+qwen/qwen4-35b-a3b,layers_ok,9/10,10/10,1.0
+anthropic/claude-sonnet-5.5,trap_correct,10/10,10/10,1.0
+anthropic/claude-sonnet-5.5,all_correct,10/10,10/10,1.0
+anthropic/claude-sonnet-5.5,layers_ok,10/10,10/10,1.0
+openai/gpt-6.2-sol,trap_correct,10/10,10/10,1.0
+openai/gpt-6.2-sol,all_correct,10/10,10/10,1.0
+openai/gpt-6.2-sol,layers_ok,10/10,10/10,1.0
+google/gemini-3.8-flash,trap_correct,10/10,10/10,1.0
+google/gemini-3.8-flash,all_correct,10/10,10/10,1.0
+google/gemini-3.8-flash,layers_ok,10/10,10/10,1.0
+ALL,trap_correct,39/40,40/40,1.0
+ALL,all_correct,39/40,40/40,1.0
+ALL,layers_ok,39/40,40/40,1.0

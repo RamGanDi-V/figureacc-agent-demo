@@ -1,0 +1,34 @@
+{
+ "clause": {
+  "id": "ADA-Standards__302.2#r4",
+  "title": "Carpet",
+  "text": "302.2 Carpet.  Carpet or carpet tile shall be securely attached and shall have a firm cushion, pad, or\nbacking or no cushion or pad.  Carpet or carpet tile shall have a level loop, textured loop, level cut pile, or\nlevel cut/uncut pile texture.  Pile height shall be ½ inch (13 mm) maximum.  Exposed edges of carpet\nshall be fastened to floor surfaces and shall have trim on the entire length of the exposed edge.  Carpet\nedge trim shall comply with 303.",
+  "task": "Pile height shall be ½ inch (13 mm) maximum.",
+  "task_title": "Pile height",
+  "figures": [
+   {
+    "caption": "Figure 302.2 Carpet Pile Height"
+   }
+  ],
+  "figure_paths": [
+   "C:\\Users\\go82gov\\figureacc-agent-demo\\webdata\\docs\\src-ada-standards-pymupdf\\figures\\p103_f5.png"
+  ]
+ },
+ "reference_verdicts": {
+  "CP-1": true,
+  "CP-2": true,
+  "CT-3": true,
+  "CP-4": false
+ },
+ "models": [
+  "google/gemini-3.8-flash",
+  "openai/gpt-6.2-sol",
+  "anthropic/claude-sonnet-5.5",
+  "qwen/qwen4-35b-a3b"
+ ],
+ "conditions": [
+  "text",
+  "text+figure"
+ ],
+ "repeats": 1
+}

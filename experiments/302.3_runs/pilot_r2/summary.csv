@@ -1,0 +1,9 @@
+model,condition,runs,failed,all_correct,trap_correct,elem_acc,viol_P_pooled,viol_R_pooled,viol_F1_pooled,false_compliance,false_violation,key_ok,check_ok,interp_ok,node_f1,edge_f1,tool_errors,mean_in_tok,mean_out_tok,key_args_used
+anthropic/claude-sonnet-5.5,text,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1.0,1.0,0,118672.0,1848.0,opening_long_axis/long_axis×1
+anthropic/claude-sonnet-5.5,text+figure,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1.0,1.0,0,126606.0,1648.0,opening_long_axis/long_axis×1
+openai/gpt-6.2-sol,text,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1.0,1.0,0,62242.0,864.0,opening_long_axis/long_axis×1
+openai/gpt-6.2-sol,text+figure,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,0.933,0.769,0,80030.0,1144.0,opening_long_axis/long_axis×1
+qwen/qwen4-35b-a3b,text,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,0/1,0/1,1.0,1.0,0,90252.0,2726.0,opening_long_axis/long_axis×1
+qwen/qwen4-35b-a3b,text+figure,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,0/1,0/1,1.0,1.0,0,105281.0,3884.0,opening_long_axis/long_axis×1
+google/gemini-3.8-flash,text,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1.0,1.0,0,102665.0,3634.0,opening_long_axis/long_axis×1
+google/gemini-3.8-flash,text+figure,1,0,1/1,1/1,1.0,1.0,1.0,1.0,0,0,1/1,1/1,1/1,1.0,1.0,0,101289.0,2567.0,opening_long_axis/long_axis×1

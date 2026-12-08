@@ -1,0 +1,481 @@
+{
+ "row": {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text+figure",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"G-1\": true, \"G-2\": true, \"G-3\": false}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "opening_long_axis/long_axis",
+  "key_ok": true,
+  "threshold": 90,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text+figure",
+  "key_evidence": "Figure 302.3 and text: \"long dimension\" of elongated opening",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > measure_openings > select_by_class > filter_by_value > relate_container > measure_angle > check_values",
+  "nodes": 7,
+  "explored": 8,
+  "tool_errors": 0,
+  "steps": 10,
+  "malformed_provenance": 0,
+  "input_tokens": 101289,
+  "output_tokens": 2567,
+  "figure_findings": "Figure 302.3 illustrates the dominant direction of travel along a circulation path and clarifies that the long dimension of each elongated opening must be oriented perpendicular (at 90 degrees) to that direction.",
+  "seconds": 34.2
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 7,
+    "default": 1,
+    "text": 4,
+    "text+figure": 4
+   },
+   "total": 16,
+   "figure_share": 0.25
+  },
+  "clause_id": "ADA-Standards__302.3#r2",
+  "clause_title": "Openings",
+  "interpretation": "The clause requires elongated openings in floor/ground surfaces to have their long dimension oriented perpendicular to the dominant direction of travel. Floor waste terminals/grates are selected and measured for opening aspect ratio to identify elongated openings (aspect ratio > 1). These elements are paired with their containing space (such as a corridor), whose dominant direction of travel corresponds to its long axis. Finally, the angle between the opening's long axis and the space's long axis is measured and verified to be perpendicular (90 degrees).",
+  "figure_findings": "Figure 302.3 illustrates the dominant direction of travel along a circulation path and clarifies that the long dimension of each elongated opening must be oriented perpendicular (at 90 degrees) to that direction.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "Floor or ground surface openings, such as grates or floor drains",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n1",
+     "dimension": "aspect_ratio"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "evidence": "aspect ratio determines if an opening is elongated",
+      "source": "default"
+     },
+     {
+      "arg": "input",
+      "evidence": "waste terminals with openings",
+      "source": "model_data"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "Spaces containing the floor openings defining travel paths",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "filter_by_value",
+    "args": {
+     "operator": ">",
+     "input": "n2",
+     "threshold": 1
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "evidence": "opening aspect ratio",
+      "source": "model_data"
+     },
+     {
+      "source": "text",
+      "evidence": "elongated means length greater than width (aspect ratio > 1)",
+      "arg": "operator"
+     },
+     {
+      "source": "text",
+      "evidence": "aspect ratio of 1 is square/circular, elongated is > 1",
+      "arg": "threshold"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "relate_container",
+    "args": {
+     "targets": "n3",
+     "sources": "n5"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n5",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "elongated openings in floor or ground surfaces",
+      "arg": "sources"
+     },
+     {
+      "source": "model_data",
+      "arg": "targets",
+      "evidence": "spaces defining direction of travel"
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "measure_angle",
+    "args": {
+     "source_axis": "opening_long_axis",
+     "pairs": "n6",
+     "target_axis": "long_axis"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "evidence": "grates paired with their enclosing spaces",
+      "arg": "pairs",
+      "source": "model_data"
+     },
+     {
+      "evidence": "Figure 302.3 and text: \"long dimension\" of elongated opening",
+      "arg": "source_axis",
+      "source": "text+figure"
+     },
+     {
+      "evidence": "dominant direction of travel along the corridor length",
+      "source": "text+figure",
+      "arg": "target_axis"
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "check_values",
+    "args": {
+     "requirement": "long dimension perpendicular to dominant direction of travel (90 deg)",
+     "input": "n7",
+     "operator": ">=",
+     "threshold": 90
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "measured angle between opening long axis and travel direction",
+      "arg": "input"
+     },
+     {
+      "source": "text+figure",
+      "arg": "operator",
+      "evidence": "perpendicular to travel direction (90 degrees)"
+     },
+     {
+      "source": "text",
+      "arg": "requirement",
+      "evidence": "Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Figure 302.3 and text: perpendicular = 90 degrees"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n8"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "google/gemini-3.8-flash",
+   "figures": [
+    "p104_f6.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r2 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nElongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nAttached figure(s):\n- Figure 302.3 Elongated Openings in Floor or Ground Surfaces\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p104_f6.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "Floor or ground surface openings, such as grates or floor drains",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 1023, \"guid\": \"0lEQhPYlz1xBL90O5IkdhS\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-1\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1143, \"guid\": \"0ZOcCEMwjDV9KBaQ0G8SKI\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-2\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1263, \"guid\": \"0UaimHzmbDTeOWopWkFzQA\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-3\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1335, \"guid\": \"2AfQoverP6jfrucNSq3ulo\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-4\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1455, \"guid\": \"1wN1uLXTzEePUmSy3MN7ou\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-5\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "measure_openings",
+   "args": {
+    "input": "n1",
+    "dimension": "aspect_ratio",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "evidence": "aspect ratio determines if an opening is elongated",
+      "source": "default"
+     },
+     {
+      "arg": "input",
+      "evidence": "waste terminals with openings",
+      "source": "model_data"
+     }
+    ]
+   },
+   "result": "5 values: G-1#1023=5.0 ratio; G-2#1143=4.0 ratio; G-3#1263=5.0 ratio; FD-4#1335=1.0 ratio; FD-5#1455=1.0 ratio"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "Spaces containing the floor openings defining travel paths",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   "result": "4 elements: Corridor#274, Toilet A#298, Toilet B#321, Office#344"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "relate_container",
+   "args": {
+    "sources": "n1",
+    "targets": "n3",
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "waste terminals"
+     },
+     {
+      "arg": "targets",
+      "evidence": "spaces",
+      "source": "model_data"
+     }
+    ]
+   },
+   "result": "5 pairs: G-1#1023 -> Corridor#274; G-2#1143 -> Corridor#274; G-3#1263 -> Corridor#274; FD-4#1335 -> Corridor#274; FD-5#1455 -> Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_value",
+   "args": {
+    "operator": ">",
+    "provenance": [
+     {
+      "arg": "input",
+      "evidence": "opening aspect ratio",
+      "source": "model_data"
+     },
+     {
+      "source": "text",
+      "evidence": "elongated means length greater than width (aspect ratio > 1)",
+      "arg": "operator"
+     },
+     {
+      "source": "text",
+      "evidence": "aspect ratio of 1 is square/circular, elongated is > 1",
+      "arg": "threshold"
+     }
+    ],
+    "input": "n2",
+    "threshold": 1
+   },
+   "result": "3 elements: G-1#1023, G-2#1143, G-3#1263"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "relate_container",
+   "args": {
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "elongated openings in floor or ground surfaces",
+      "arg": "sources"
+     },
+     {
+      "source": "model_data",
+      "arg": "targets",
+      "evidence": "spaces defining direction of travel"
+     }
+    ],
+    "targets": "n3",
+    "sources": "n5"
+   },
+   "result": "3 pairs: G-1#1023 -> Corridor#274; G-2#1143 -> Corridor#274; G-3#1263 -> Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_angle",
+   "args": {
+    "source_axis": "opening_long_axis",
+    "pairs": "n6",
+    "provenance": [
+     {
+      "evidence": "grates paired with their enclosing spaces",
+      "arg": "pairs",
+      "source": "model_data"
+     },
+     {
+      "evidence": "Figure 302.3 and text: \"long dimension\" of elongated opening",
+      "arg": "source_axis",
+      "source": "text+figure"
+     },
+     {
+      "evidence": "dominant direction of travel along the corridor length",
+      "source": "text+figure",
+      "arg": "target_axis"
+     }
+    ],
+    "target_axis": "long_axis"
+   },
+   "result": "3 values: G-1#1023=90.0 deg; G-2#1143=90.0 deg; G-3#1263=0.0 deg"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "check_values",
+   "args": {
+    "requirement": "long dimension perpendicular to dominant direction of travel (90 deg)",
+    "input": "n7",
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "measured angle between opening long axis and travel direction",
+      "arg": "input"
+     },
+     {
+      "source": "text+figure",
+      "arg": "operator",
+      "evidence": "perpendicular to travel direction (90 degrees)"
+     },
+     {
+      "source": "text",
+      "arg": "requirement",
+      "evidence": "Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Figure 302.3 and text: perpendicular = 90 degrees"
+     }
+    ],
+    "operator": ">=",
+    "threshold": 90
+   },
+   "result": "3 checked, 1 fail. G-1#1023: 90.0 -> PASS; G-2#1143: 90.0 -> PASS; G-3#1263: 0.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "interpretation": "The clause requires elongated openings in floor/ground surfaces to have their long dimension oriented perpendicular to the dominant direction of travel. Floor waste terminals/grates are selected and measured for opening aspect ratio to identify elongated openings (aspect ratio > 1). These elements are paired with their containing space (such as a corridor), whose dominant direction of travel corresponds to its long axis. Finally, the angle between the opening's long axis and the space's long axis is measured and verified to be perpendicular (90 degrees).",
+    "outputs": [
+     "n8"
+    ],
+    "figure_findings": "Figure 302.3 illustrates the dominant direction of travel along a circulation path and clarifies that the long dimension of each elongated opening must be oriented perpendicular (at 90 degrees) to that direction.",
+    "limitations": "The dominant direction of travel is inferred from the enclosing circulation space's long axis, which holds for linear circulation elements like corridors but may require specific path geometry in large, open spaces."
+   }
+  }
+ ],
+ "interpretation": "The clause requires elongated openings in floor/ground surfaces to have their long dimension oriented perpendicular to the dominant direction of travel. Floor waste terminals/grates are selected and measured for opening aspect ratio to identify elongated openings (aspect ratio > 1). These elements are paired with their containing space (such as a corridor), whose dominant direction of travel corresponds to its long axis. Finally, the angle between the opening's long axis and the space's long axis is measured and verified to be perpendicular (90 degrees).",
+ "figure_findings": "Figure 302.3 illustrates the dominant direction of travel along a circulation path and clarifies that the long dimension of each elongated opening must be oriented perpendicular (at 90 degrees) to that direction.",
+ "limitations": "The dominant direction of travel is inferred from the enclosing circulation space's long axis, which holds for linear circulation elements like corridors but may require specific path geometry in large, open spaces.",
+ "trace_errors": {}
+}

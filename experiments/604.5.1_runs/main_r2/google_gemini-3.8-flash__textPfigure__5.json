@@ -1,0 +1,641 @@
+{
+ "row": {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text+figure",
+  "repeat": 5,
+  "ok": true,
+  "verdicts": "{\"GB-1\": true, \"GB-2\": true, \"GB-3\": false, \"GB-4\": true, \"GB-5\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "nearest_support",
+  "key_ok": true,
+  "threshold": 305,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "default",
+  "key_evidence": "nearest support",
+  "node_f1": 0.923,
+  "edge_f1": 0.727,
+  "chain": "select_by_class > filter_by_attribute > select_by_class > filter_by_attribute > relate_nearest > measure_offset > check_values",
+  "nodes": 7,
+  "explored": 14,
+  "tool_errors": 1,
+  "steps": 17,
+  "malformed_provenance": 0,
+  "input_tokens": 202387,
+  "output_tokens": 6763,
+  "figure_findings": "Figure 604.5.1 clarifies that the 12 inches (305 mm) maximum dimension is measured from the finished surface of the rear wall to the centerline of the grab bar's rear mounting support/flange (indicated by the dimension extension line passing through the flange center).",
+  "seconds": 78.2
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 5,
+    "text": 7,
+    "default": 4,
+    "text+figure": 1
+   },
+   "total": 17,
+   "figure_share": 0.059
+  },
+  "clause_id": "ADA-Standards__604.5.1#r2",
+  "clause_title": "Side Wall",
+  "interpretation": "Side wall grab bars (IfcRailing elements with PredefinedType 'Side wall grab bar') are identified and paired with the rear wall. The plan offset from the rear wall face to the grab bar's nearest support center is measured using measure_offset. Each measured offset is checked to ensure it does not exceed the required maximum threshold of 305 mm.",
+  "figure_findings": "Figure 604.5.1 clarifies that the 12 inches (305 mm) maximum dimension is measured from the finished surface of the rear wall to the centerline of the grab bar's rear mounting support/flange (indicated by the dimension extension line passing through the flange center).",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "grab bars in model are IfcRailing",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "filter_by_attribute",
+    "args": {
+     "value": "Side wall grab bar",
+     "attribute": "PredefinedType",
+     "operator": "equals",
+     "input": "n1"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "filter for side wall grab bars",
+      "arg": "attribute"
+     },
+     {
+      "source": "default",
+      "arg": "operator",
+      "evidence": "exact match"
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "The side wall grab bar"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "rear wall",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "filter_by_attribute",
+    "args": {
+     "value": "Rear",
+     "attribute": "Name",
+     "input": "n3",
+     "operator": "contains"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "Name of rear wall",
+      "arg": "attribute"
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "contains rear"
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "rear wall"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "relate_nearest",
+    "args": {
+     "direction": "any",
+     "targets": "n5",
+     "sources": "n2"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n2",
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "direction",
+      "evidence": "ray towards rear wall",
+      "source": "default"
+     },
+     {
+      "source": "model_data",
+      "evidence": "side wall grab bars",
+      "arg": "sources"
+     },
+     {
+      "evidence": "rear wall",
+      "arg": "targets",
+      "source": "text"
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "measure_offset",
+    "args": {
+     "pairs": "n6",
+     "point": "nearest_support"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "grab bar to rear wall pairs"
+     },
+     {
+      "arg": "point",
+      "source": "default",
+      "evidence": "nearest support"
+     }
+    ]
+   },
+   {
+    "id": "n14",
+    "tool": "check_values",
+    "args": {
+     "operator": "<=",
+     "threshold": 305,
+     "requirement": "located 12 inches (305 mm) maximum from the rear wall",
+     "input": "n9"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n9"
+    ],
+    "provenance": [
+     {
+      "evidence": "distance from rear wall to nearest support",
+      "source": "model_data",
+      "arg": "input"
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "maximum"
+     },
+     {
+      "arg": "requirement",
+      "evidence": "located 12 inches (305 mm) maximum from the rear wall",
+      "source": "text"
+     },
+     {
+      "arg": "threshold",
+      "evidence": "12 inches (305 mm) maximum",
+      "source": "text+figure"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n14"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "google/gemini-3.8-flash",
+   "figures": [
+    "p164_f63.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__604.5.1#r2 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nlocated 12 inches (305 mm) maximum from the rear wall\n\nAttached figure(s):\n- Figure 604.5.1 Side Wall Grab Bar at Water Closets\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 6,\n  \"examples\": [\n   \"GB-1\",\n   \"GB-2\",\n   \"GB-3\",\n   \"GB-4\",\n   \"GB-5\",\n   \"RB-1\"\n  ],\n  \"predefined_types\": [\n   \"Rear wall grab bar\",\n   \"Side wall grab bar\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-Rear\",\n   \"W-P0\",\n   \"W-P1\",\n   \"W-P2\",\n   \"W-P3\",\n   \"W-P4\"\n  ],\n  \"predefined_types\": [\n   \"PARTITIONING\",\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC-1\",\n   \"WC-2\",\n   \"WC-3\",\n   \"WC-4\",\n   \"WC-5\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC 1\",\n   \"WC 2\",\n   \"WC 3\",\n   \"WC 4\",\n   \"WC 5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p164_f63.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "grab bars in model are IfcRailing",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   "result": "6 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637, RB-1#685"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 257, \"guid\": \"3_d3ua0U53JhCV3M75NfJ9\", \"class\": \"IfcRailing\", \"name\": \"GB-1\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 352, \"guid\": \"2h4T3h1_v4A9qX401erYCT\", \"class\": \"IfcRailing\", \"name\": \"GB-2\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 447, \"guid\": \"1e8uy0EtrCOuwzm3hiXjkz\", \"class\": \"IfcRailing\", \"name\": \"GB-3\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 542, \"guid\": \"3Bn7pJVlP8EBAZ40XWfyAi\", \"class\": \"IfcRailing\", \"name\": \"GB-4\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 637, \"guid\": \"0yRN6HGXrESOAqiVW3Trfy\", \"class\": \"IfcRailing\", \"name\": \"GB-5\", \"predefined_type\": \"Side wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 685, \"guid\": \"1DuECnC954QPLlBydAZN4w\", \"class\": \"IfcRailing\", \"name\": \"RB-1\", \"predefined_type\": \"Rear wall grab bar\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_attribute",
+   "args": {
+    "value": "Side wall grab bar",
+    "attribute": "PredefinedType",
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "filter for side wall grab bars",
+      "arg": "attribute"
+     },
+     {
+      "source": "default",
+      "arg": "operator",
+      "evidence": "exact match"
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "The side wall grab bar"
+     }
+    ],
+    "operator": "equals",
+    "input": "n1"
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "rear wall",
+      "arg": "ifc_class"
+     }
+    ],
+    "ifc_class": "IfcWall"
+   },
+   "result": "7 elements: W-Rear#40, W-P0#61, W-P1#81, W-P2#101, W-P3#121, W-P4#141, W-P5#161"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n3"
+   },
+   "result": "[{\"id\": 40, \"guid\": \"2hAMK5rr99lv67$z8KZCWF\", \"class\": \"IfcWall\", \"name\": \"W-Rear\", \"predefined_type\": \"SOLIDWALL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 61, \"guid\": \"1W2zhWQvr60vfmR$w1rV11\", \"class\": \"IfcWall\", \"name\": \"W-P0\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 81, \"guid\": \"0IFc0wYl94AfJHaSjA4mDT\", \"class\": \"IfcWall\", \"name\": \"W-P1\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 101, \"guid\": \"0xLX7aBJf6JfMy4gXbn3Rq\", \"class\": \"IfcWall\", \"name\": \"W-P2\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 121, \"guid\": \"1IYu4xjx9B0OZv$Bu6pP6Z\", \"class\": \"IfcWall\", \"name\": \"W-P3\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 141, \"guid\": \"3qqMuyw$HB4AmrBKQBi28k\", \"class\": \"IfcWall\", \"name\": \"W-P4\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 161, \"guid\": \"0At7t0jQz9yfXxVrEOv4np\", \"class\": \"IfcWall\", \"name\": \"W-P5\", \"predefined_type\": \"PARTITIONING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "relate_nearest",
+   "args": {
+    "direction": "rear",
+    "targets": "n3",
+    "sources": "n2",
+    "provenance": [
+     {
+      "source": "default",
+      "arg": "direction",
+      "evidence": "rear wall"
+     },
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "side wall grab bars"
+     },
+     {
+      "arg": "targets",
+      "evidence": "walls",
+      "source": "model_data"
+     }
+    ]
+   },
+   "result": "5 pairs: GB-1#257 -> W-P0#61; GB-2#352 -> W-P1#81; GB-3#447 -> W-P2#101; GB-4#542 -> W-P3#121; GB-5#637 -> W-P4#141"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_attribute",
+   "args": {
+    "value": "Rear",
+    "attribute": "Name",
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "Name of rear wall",
+      "arg": "attribute"
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "contains rear"
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "rear wall"
+     }
+    ],
+    "input": "n3",
+    "operator": "contains"
+   },
+   "result": "1 elements: W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "relate_nearest",
+   "args": {
+    "provenance": [
+     {
+      "arg": "direction",
+      "evidence": "ray towards rear wall",
+      "source": "default"
+     },
+     {
+      "source": "model_data",
+      "evidence": "side wall grab bars",
+      "arg": "sources"
+     },
+     {
+      "evidence": "rear wall",
+      "arg": "targets",
+      "source": "text"
+     }
+    ],
+    "direction": "any",
+    "targets": "n5",
+    "sources": "n2"
+   },
+   "result": "5 pairs: GB-1#257 -> W-Rear#40; GB-2#352 -> W-Rear#40; GB-3#447 -> W-Rear#40; GB-4#542 -> W-Rear#40; GB-5#637 -> W-Rear#40"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_offset",
+   "args": {
+    "point": "nearest_point",
+    "id": "m_offset_np",
+    "pairs": "n6",
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "grab bar to rear wall pairs",
+      "arg": "pairs"
+     },
+     {
+      "arg": "point",
+      "source": "figure",
+      "evidence": "from rear wall to nearest point of grab bar"
+     }
+    ]
+   },
+   "result": "ERROR: Bad arguments for measure_offset: measure_offset() got an unexpected keyword argument 'id'"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_offset",
+   "args": {
+    "provenance": [
+     {
+      "evidence": "grab bar to rear wall pairs",
+      "source": "model_data",
+      "arg": "pairs"
+     },
+     {
+      "evidence": "from rear wall to nearest point of grab bar",
+      "source": "figure",
+      "arg": "point"
+     }
+    ],
+    "pairs": "n6",
+    "point": "nearest_point"
+   },
+   "result": "5 values: GB-1#257=242.0 mm; GB-2#352=262.0 mm; GB-3#447=292.0 mm; GB-4#542=212.0 mm; GB-5#637=412.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_offset",
+   "args": {
+    "pairs": "n6",
+    "point": "nearest_support",
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "grab bar to rear wall pairs"
+     },
+     {
+      "arg": "point",
+      "source": "default",
+      "evidence": "nearest support"
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=280.0 mm; GB-2#352=300.0 mm; GB-3#447=330.0 mm; GB-4#542=250.0 mm; GB-5#637=450.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "measure_distance",
+   "args": {
+    "provenance": [
+     {
+      "source": "default",
+      "arg": "from_datum",
+      "evidence": "near face of grab bar"
+     },
+     {
+      "source": "model_data",
+      "evidence": "grab bar to rear wall pairs",
+      "arg": "pairs"
+     }
+    ],
+    "from_datum": "near_face",
+    "pairs": "n6"
+   },
+   "result": "5 values: GB-1#257=242.0 mm; GB-2#352=262.0 mm; GB-3#447=292.0 mm; GB-4#542=212.0 mm; GB-5#637=412.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "measure_length",
+   "args": {
+    "input": "n2",
+    "between": "overall",
+    "provenance": [
+     {
+      "source": "default",
+      "evidence": "grab bar length",
+      "arg": "between"
+     },
+     {
+      "source": "model_data",
+      "arg": "input",
+      "evidence": "side wall grab bars"
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1176.0 mm; GB-2#352=1116.0 mm; GB-3#447=1176.0 mm; GB-4#542=1176.0 mm; GB-5#637=836.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "measure_length",
+   "args": {
+    "between": "supports",
+    "input": "n2",
+    "provenance": [
+     {
+      "arg": "between",
+      "evidence": "grab bar length between supports",
+      "source": "default"
+     },
+     {
+      "evidence": "side wall grab bars",
+      "source": "model_data",
+      "arg": "input"
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1100.0 mm; GB-2#352=1040.0 mm; GB-3#447=1100.0 mm; GB-4#542=1100.0 mm; GB-5#637=760.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n13",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "evidence": "spaces in model",
+      "source": "model_data",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   "result": "5 elements: WC 1#174, WC 2#270, WC 3#365, WC 4#460, WC 5#555"
+  },
+  {
+   "role": "tool",
+   "node": "n14",
+   "name": "check_values",
+   "args": {
+    "operator": "<=",
+    "threshold": 305,
+    "requirement": "located 12 inches (305 mm) maximum from the rear wall",
+    "input": "n9",
+    "provenance": [
+     {
+      "evidence": "distance from rear wall to nearest support",
+      "source": "model_data",
+      "arg": "input"
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "maximum"
+     },
+     {
+      "arg": "requirement",
+      "evidence": "located 12 inches (305 mm) maximum from the rear wall",
+      "source": "text"
+     },
+     {
+      "arg": "threshold",
+      "evidence": "12 inches (305 mm) maximum",
+      "source": "text+figure"
+     }
+    ]
+   },
+   "result": "5 checked, 2 fail. GB-1#257: 280.0 -> PASS; GB-2#352: 300.0 -> PASS; GB-3#447: 330.0 -> FAIL; GB-4#542: 250.0 -> PASS; GB-5#637: 450.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "interpretation": "Side wall grab bars (IfcRailing elements with PredefinedType 'Side wall grab bar') are identified and paired with the rear wall. The plan offset from the rear wall face to the grab bar's nearest support center is measured using measure_offset. Each measured offset is checked to ensure it does not exceed the required maximum threshold of 305 mm.",
+    "figure_findings": "Figure 604.5.1 clarifies that the 12 inches (305 mm) maximum dimension is measured from the finished surface of the rear wall to the centerline of the grab bar's rear mounting support/flange (indicated by the dimension extension line passing through the flange center).",
+    "limitations": "none",
+    "outputs": [
+     "n14"
+    ]
+   }
+  }
+ ],
+ "interpretation": "Side wall grab bars (IfcRailing elements with PredefinedType 'Side wall grab bar') are identified and paired with the rear wall. The plan offset from the rear wall face to the grab bar's nearest support center is measured using measure_offset. Each measured offset is checked to ensure it does not exceed the required maximum threshold of 305 mm.",
+ "figure_findings": "Figure 604.5.1 clarifies that the 12 inches (305 mm) maximum dimension is measured from the finished surface of the rear wall to the centerline of the grab bar's rear mounting support/flange (indicated by the dimension extension line passing through the flange center).",
+ "limitations": "none",
+ "trace_errors": {
+  "n7": "Bad arguments for measure_offset: measure_offset() got an unexpected keyword argument 'id'"
+ }
+}

@@ -1,0 +1,277 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"CP-1\": true, \"CP-2\": true, \"CT-3\": true, \"CP-4\": false}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "layers": "pile",
+  "layers_ok": true,
+  "threshold": 13,
+  "threshold_ok": true,
+  "operator": "<=",
+  "operator_ok": true,
+  "interp_ok": true,
+  "layers_source": "figure",
+  "layers_evidence": "Figure 302.2 dimensions the pile height from the top of the backing/sub-base to the top of the pile face - only the pile layer is measured.",
+  "node_f1": 0.889,
+  "edge_f1": 0.571,
+  "chain": "select_by_class > filter_by_material > measure_layer_thickness > check_values",
+  "nodes": 4,
+  "explored": 5,
+  "tool_errors": 0,
+  "steps": 6,
+  "malformed_provenance": 0,
+  "input_tokens": 68843,
+  "output_tokens": 1419,
+  "figure_findings": "Figure 302.2 shows the pile height dimension running from the top of the carpet backing/substrate to the top of the pile surface, with the limit labelled '½ max / 13'. This fixed the measurement datum to the pile layer alone, excluding pad and backing thickness.",
+  "seconds": 11.5
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 1,
+    "text": 1,
+    "figure": 1,
+    "text+figure": 1
+   },
+   "total": 4,
+   "figure_share": 0.5
+  },
+  "clause_id": "ADA-Standards__302.2#r4",
+  "clause_title": "Carpet",
+  "interpretation": "The clause limits carpet/tile pile height to 13 mm (½ inch). I selected all IfcCovering flooring elements (n1), kept only those whose material set contains carpet (n2: CP-1, CP-2, CT-3, CP-4; VF-5 vinyl excluded), and measured the thickness of the layer(s) named 'pile' in each carpet build-up (n4), matching the figure's datum: pile only, from the top of the backing to the top of the pile face, excluding the pad/backing and substrate. Each pile height is then compared with the 13 mm maximum (n5). Result: CP-1 (8 mm), CP-2 (10 mm) and CT-3 (6 mm) pass; CP-4 (14 mm) fails.",
+  "figure_findings": "Figure 302.2 shows the pile height dimension running from the top of the carpet backing/substrate to the top of the pile surface, with the limit labelled '½ max / 13'. This fixed the measurement datum to the pile layer alone, excluding pad and backing thickness.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcCovering"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcCovering elements (CP-1, CP-2, CT-3, CP-4, VF-5) with predefined type FLOORING - carpet would be modelled as a flooring covering."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "filter_by_material",
+    "args": {
+     "input": "n1",
+     "operator": "contains",
+     "value": "carpet"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Clause 302.2 applies to 'Carpet or carpet tile'."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "measure_layer_thickness",
+    "args": {
+     "input": "n2",
+     "layers": "pile"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "layers",
+      "source": "figure",
+      "evidence": "Figure 302.2 dimensions the pile height from the top of the backing/sub-base to the top of the pile face - only the pile layer is measured."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "check_values",
+    "args": {
+     "input": "n4",
+     "operator": "<=",
+     "threshold": 13,
+     "requirement": "\"Pile height shall be ½ inch (13 mm) maximum.\" (ADA 302.2)"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Text: 'Pile height shall be ½ inch (13 mm) maximum.' Figure 302.2 dimension line labelled '½ max / 13' across the pile."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n5"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [
+    "p103_f5.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.2#r4 - Carpet\n\n302.2 Carpet.  Carpet or carpet tile shall be securely attached and shall have a firm cushion, pad, or\nbacking or no cushion or pad.  Carpet or carpet tile shall have a level loop, textured loop, level cut pile, or\nlevel cut/uncut pile texture.  Pile height shall be ½ inch (13 mm) maximum.  Exposed edges of carpet\nshall be fastened to floor surfaces and shall have trim on the entire length of the exposed edge.  Carpet\nedge trim shall comply with 303.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nPile height shall be ½ inch (13 mm) maximum.\n\nAttached figure(s):\n- Figure 302.2 Carpet Pile Height\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p103_f5.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcCovering",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcCovering elements (CP-1, CP-2, CT-3, CP-4, VF-5) with predefined type FLOORING - carpet would be modelled as a flooring covering."
+     }
+    ]
+   },
+   "result": "5 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874, VF-5#899"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_material",
+   "args": {
+    "input": "n1",
+    "operator": "contains",
+    "value": "carpet",
+    "provenance": [
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "Clause 302.2 applies to 'Carpet or carpet tile'."
+     }
+    ]
+   },
+   "result": "4 elements: CP-1#795, CP-2#821, CT-3#848, CP-4#874"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 795, \"guid\": \"2bM3RrgRf7oPT4WKgYDZ$d\", \"class\": \"IfcCovering\", \"name\": \"CP-1\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 821, \"guid\": \"35haKC1x51Bw$TVmdDjxns\", \"class\": \"IfcCovering\", \"name\": \"CP-2\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 848, \"guid\": \"2EcWnY6WTAxguUV0oaQ_Il\", \"class\": \"IfcCovering\", \"name\": \"CT-3\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 874, \"guid\": \"1fRuZLfQX1qg601Ql3dahM\", \"class\": \"IfcCovering\", \"name\": \"CP-4\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 899, \"guid\": \"1acJG9HebDSxVcpHx9thSO\", \"class\": \"IfcCovering\", \"name\": \"VF-5\", \"predefined_type\": \"FLOORING\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_layer_thickness",
+   "args": {
+    "input": "n2",
+    "layers": ".*",
+    "provenance": [
+     {
+      "arg": "layers",
+      "source": "text+figure",
+      "evidence": "Figure 302.2 shows the dimension across the carpet pile only (from carpet backing/substrate to top of pile); the layer set regex selects the carpet build-up layers to expose the pile layer."
+     }
+    ]
+   },
+   "result": "4 values: CP-1#795=11.0 mm; CP-2#821=16.0 mm; CT-3#848=11.0 mm; CP-4#874=17.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "measure_layer_thickness",
+   "args": {
+    "input": "n2",
+    "layers": "pile",
+    "provenance": [
+     {
+      "arg": "layers",
+      "source": "figure",
+      "evidence": "Figure 302.2 dimensions the pile height from the top of the backing/sub-base to the top of the pile face - only the pile layer is measured."
+     }
+    ]
+   },
+   "result": "4 values: CP-1#795=8.0 mm; CP-2#821=10.0 mm; CT-3#848=6.0 mm; CP-4#874=14.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "check_values",
+   "args": {
+    "input": "n4",
+    "operator": "<=",
+    "threshold": 13,
+    "requirement": "\"Pile height shall be ½ inch (13 mm) maximum.\" (ADA 302.2)",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Text: 'Pile height shall be ½ inch (13 mm) maximum.' Figure 302.2 dimension line labelled '½ max / 13' across the pile."
+     }
+    ]
+   },
+   "result": "4 checked, 1 fail. CP-1#795: 8.0 -> PASS; CP-2#821: 10.0 -> PASS; CT-3#848: 6.0 -> PASS; CP-4#874: 14.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n5"
+    ],
+    "interpretation": "The clause limits carpet/tile pile height to 13 mm (½ inch). I selected all IfcCovering flooring elements (n1), kept only those whose material set contains carpet (n2: CP-1, CP-2, CT-3, CP-4; VF-5 vinyl excluded), and measured the thickness of the layer(s) named 'pile' in each carpet build-up (n4), matching the figure's datum: pile only, from the top of the backing to the top of the pile face, excluding the pad/backing and substrate. Each pile height is then compared with the 13 mm maximum (n5). Result: CP-1 (8 mm), CP-2 (10 mm) and CT-3 (6 mm) pass; CP-4 (14 mm) fails.",
+    "figure_findings": "Figure 302.2 shows the pile height dimension running from the top of the carpet backing/substrate to the top of the pile surface, with the limit labelled '½ max / 13'. This fixed the measurement datum to the pile layer alone, excluding pad and backing thickness.",
+    "limitations": "Pile height was taken from the layer-set thickness of layers whose name contains 'pile'; if the model stores the whole carpet as a single homogeneous covering without a named pile layer, the check could not isolate pile from backing. Texture requirements (level loop, etc.) and attachment/trim requirements of the rest of 302.2 are outside the scope of this check."
+   }
+  }
+ ],
+ "interpretation": "The clause limits carpet/tile pile height to 13 mm (½ inch). I selected all IfcCovering flooring elements (n1), kept only those whose material set contains carpet (n2: CP-1, CP-2, CT-3, CP-4; VF-5 vinyl excluded), and measured the thickness of the layer(s) named 'pile' in each carpet build-up (n4), matching the figure's datum: pile only, from the top of the backing to the top of the pile face, excluding the pad/backing and substrate. Each pile height is then compared with the 13 mm maximum (n5). Result: CP-1 (8 mm), CP-2 (10 mm) and CT-3 (6 mm) pass; CP-4 (14 mm) fails.",
+ "figure_findings": "Figure 302.2 shows the pile height dimension running from the top of the carpet backing/substrate to the top of the pile surface, with the limit labelled '½ max / 13'. This fixed the measurement datum to the pile layer alone, excluding pad and backing thickness.",
+ "limitations": "Pile height was taken from the layer-set thickness of layers whose name contains 'pile'; if the model stores the whole carpet as a single homogeneous covering without a named pile layer, the check could not isolate pile from backing. Texture requirements (level loop, etc.) and attachment/trim requirements of the rest of 302.2 are outside the scope of this check.",
+ "trace_errors": {}
+}

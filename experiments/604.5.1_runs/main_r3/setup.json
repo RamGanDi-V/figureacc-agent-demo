@@ -1,0 +1,37 @@
+{
+ "clause": {
+  "id": "ADA-Standards__604.5.1#r3",
+  "title": "Side Wall",
+  "text": "604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.",
+  "task": "extending 54 inches (1370 mm) minimum from the rear wall",
+  "task_title": "Extent from the rear wall",
+  "figures": [
+   {
+    "caption": "Figure 604.5.1 Side Wall Grab Bar at Water Closets"
+   }
+  ],
+  "figure_paths": [
+   "C:\\Users\\go82gov\\figureacc-agent-demo\\webdata\\docs\\src-ada-standards-pymupdf\\figures\\p164_f63.png"
+  ]
+ },
+ "reference_verdicts": {
+  "GB-1": true,
+  "GB-2": false,
+  "GB-3": true,
+  "GB-4": false,
+  "GB-5": false
+ },
+ "rule": "604.5.1#r3",
+ "models": [
+  "google/gemini-3.8-flash",
+  "openai/gpt-6.2-sol",
+  "anthropic/claude-sonnet-5.5",
+  "qwen/qwen4-35b-a3b"
+ ],
+ "conditions": [
+  "text",
+  "text+figure"
+ ],
+ "repeats": 6,
+ "neutral_desc": false
+}

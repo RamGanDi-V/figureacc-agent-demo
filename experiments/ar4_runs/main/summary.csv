@@ -1,0 +1,9 @@
+model,condition,runs,failed,all_correct,trap_correct,elem_acc,viol_P_pooled,viol_R_pooled,viol_F1_pooled,false_compliance,false_violation,layers_ok,threshold_ok,operator_ok,interp_ok,node_f1,edge_f1,tool_errors,mean_in_tok,mean_out_tok,layers_used
+qwen/qwen4-35b-a3b,text,10,0,10/10,10/10,1.0,1.0,1.0,1.0,0,0,10/10,10/10,10/10,10/10,0.889,0.571,0,65193.6,1058.7,pile×8; pile|nap|fiber|fibre×1; .*pile|pile×1
+qwen/qwen4-35b-a3b,text+figure,10,1,9/10,9/10,1.0,1.0,1.0,1.0,0,0,9/10,9/10,9/10,9/10,0.889,0.571,2,71581.778,1435.222,pile×9; None×1
+anthropic/claude-sonnet-5.5,text,10,0,10/10,10/10,1.0,1.0,1.0,1.0,0,0,10/10,10/10,10/10,10/10,0.889,0.571,0,89068.6,1011.6,pile×10
+anthropic/claude-sonnet-5.5,text+figure,10,0,10/10,10/10,1.0,1.0,1.0,1.0,0,0,10/10,10/10,10/10,10/10,0.889,0.571,0,92668.3,1155.9,pile×10
+openai/gpt-6.2-sol,text,10,0,10/10,10/10,1.0,1.0,1.0,1.0,0,0,10/10,10/10,10/10,10/10,0.889,0.571,0,43884.8,459.9,pile×9; \bpile\b×1
+openai/gpt-6.2-sol,text+figure,10,0,10/10,10/10,1.0,1.0,1.0,1.0,0,0,10/10,10/10,10/10,10/10,0.889,0.571,0,43226.6,500.1,pile×8; \bpile\b×2
+google/gemini-3.8-flash,text,10,0,10/10,10/10,1.0,1.0,1.0,1.0,0,0,10/10,10/10,10/10,10/10,0.889,0.571,0,48299.9,1226.5,pile×10
+google/gemini-3.8-flash,text+figure,10,0,10/10,10/10,1.0,1.0,1.0,1.0,0,0,10/10,10/10,10/10,10/10,0.889,0.571,0,52670.8,1375.8,pile×10

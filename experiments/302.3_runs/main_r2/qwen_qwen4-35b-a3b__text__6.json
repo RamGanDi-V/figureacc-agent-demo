@@ -1,0 +1,521 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "repeat": 6,
+  "ok": true,
+  "verdicts": "{\"G-1\": true, \"G-2\": true, \"G-3\": false}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "opening_long_axis/long_axis",
+  "key_ok": true,
+  "threshold": 85,
+  "operator": "between",
+  "check_ok": false,
+  "interp_ok": false,
+  "key_source": "text",
+  "key_evidence": "'the long dimension' of the elongated opening.",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > select_by_class > measure_openings > filter_by_value > relate_container > measure_angle > check_values",
+  "nodes": 7,
+  "explored": 10,
+  "tool_errors": 1,
+  "steps": 10,
+  "malformed_provenance": 0,
+  "input_tokens": 146047,
+  "output_tokens": 4359,
+  "figure_findings": "none",
+  "seconds": 32.4
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 5,
+    "model_data": 5,
+    "default": 5
+   },
+   "total": 15,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__302.3#r2",
+  "clause_title": "Openings",
+  "interpretation": "The requirement applies to elongated openings in floor or ground surfaces, modelled here as the openings of the floor waste terminals (grates G-1..G-3, FD-4, FD-5). An opening is treated as elongated when the aspect ratio of its plan bounding rectangle exceeds 1.25 (G-1=5.0, G-2=4.0, G-3=5.0; FD-4 and FD-5 are square at 1.0 and are therefore exempt from the orientation rule). For each elongated opening the angle between the long axis of its largest opening and the long axis of the space containing it (the Corridor, used as the dominant direction of travel) must be 90 degrees; a +/-5 degree band (85-90) is allowed for modelling deviation. G-1 and G-2 pass at 90 degrees; G-3 fails at 0 degrees, its long dimension running parallel to the dominant direction of travel.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWasteTerminal"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause concerns openings in floor or ground surfaces; the floor grates/waste terminals (G-1..G-3 FLOORTRAP, FD-4/FD-5 FLOORWASTE) carry the openings in the model inventory."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Spaces (Corridor, Toilet A, Toilet B, Office) are needed to establish the dominant direction of travel of the floor each opening sits in."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_openings",
+    "args": {
+     "input": "n1",
+     "dimension": "aspect_ratio"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "'Elongated openings shall be placed...' - elongation judged by the ratio of the opening's bounding-rectangle long side to short side."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "filter_by_value",
+    "args": {
+     "input": "n3",
+     "operator": ">",
+     "threshold": 1.25
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Aspect-ratio values from measure node n3 (G-1=5.0, G-2=4.0, G-3=5.0 elongated; FD-4/FD-5=1.0 square)."
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'Elongated openings' - only openings clearly elongated are subject to the orientation rule."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Clause sets no numeric elongation threshold; 1.25 chosen to separate the 4-5 ratio openings from square ones."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "relate_container",
+    "args": {
+     "sources": "n7",
+     "targets": "n2"
+    },
+    "stage": "relate",
+    "rationale": "",
+    "inputs": [
+     "n7",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "Elongated floor openings G-1, G-2, G-3 (filtered node n7)."
+     },
+     {
+      "arg": "targets",
+      "source": "default",
+      "evidence": "Containing space used as proxy for the dominant direction of travel."
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "measure_angle",
+    "args": {
+     "pairs": "n8",
+     "source_axis": "opening_long_axis",
+     "target_axis": "long_axis"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n8"
+    ],
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "Pairs n8: each elongated grate paired with its containing space."
+     },
+     {
+      "arg": "source_axis",
+      "source": "text",
+      "evidence": "'the long dimension' of the elongated opening."
+     },
+     {
+      "arg": "target_axis",
+      "source": "default",
+      "evidence": "Dominant direction of travel taken as the long axis of the containing space (Corridor)."
+     }
+    ]
+   },
+   {
+    "id": "n10",
+    "tool": "check_values",
+    "args": {
+     "input": "n9",
+     "operator": "between",
+     "threshold": 85,
+     "threshold_max": 90,
+     "requirement": "\"Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\" (90 deg +/- 5 deg tolerance)"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n9"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Angle values from n9: G-1=90.0, G-2=90.0, G-3=0.0 deg."
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'perpendicular to the dominant direction of travel' = 90 deg between opening long dimension and travel direction."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Clause gives no angular tolerance; +/-5 deg (85-90) allowed for modelling deviation."
+     },
+     {
+      "arg": "threshold_max",
+      "source": "default",
+      "evidence": "Upper bound of the 90 deg perpendicularity band."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n10"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__302.3#r2 - Openings\n\n302.3 Openings.  Openings in floor or ground surfaces shall not allow passage of a sphere more than ½\ninch (13 mm) diameter except as allowed in 407.4.3, 409.4.3, 410.4, 810.5.3 and 810.10.  Elongated\nopenings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nElongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBuildingElementProxy\": {\n  \"count\": 3,\n  \"examples\": [\n   \"Closer-A\",\n   \"Rail-B\",\n   \"Sign-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR_CLOSER\",\n   \"HANDRAIL\",\n   \"SIGN\"\n  ]\n },\n \"IfcCovering\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CP-1\",\n   \"CP-2\",\n   \"CT-3\",\n   \"CP-4\",\n   \"VF-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORING\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 3,\n  \"examples\": [\n   \"D-A\",\n   \"D-B\",\n   \"D-C\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 12,\n  \"examples\": [\n   \"W-S\",\n   \"W-N\",\n   \"W-W\",\n   \"W-E\",\n   \"W-AB\",\n   \"W-BC\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 4,\n  \"examples\": [\n   \"WC-A\",\n   \"WC-B\",\n   \"Vanity-A\",\n   \"Lavatory-B\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\",\n   \"WASHHANDBASIN\"\n  ]\n },\n \"IfcWasteTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"G-1\",\n   \"G-2\",\n   \"G-3\",\n   \"FD-4\",\n   \"FD-5\"\n  ],\n  \"predefined_types\": [\n   \"FLOORTRAP\",\n   \"FLOORWASTE\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 4,\n  \"examples\": [\n   \"Corridor\",\n   \"Toilet A\",\n   \"Toilet B\",\n   \"Office\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWasteTerminal",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause concerns openings in floor or ground surfaces; the floor grates/waste terminals (G-1..G-3 FLOORTRAP, FD-4/FD-5 FLOORWASTE) carry the openings in the model inventory."
+     }
+    ]
+   },
+   "result": "5 elements: G-1#1023, G-2#1143, G-3#1263, FD-4#1335, FD-5#1455"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Spaces (Corridor, Toilet A, Toilet B, Office) are needed to establish the dominant direction of travel of the floor each opening sits in."
+     }
+    ]
+   },
+   "result": "4 elements: Corridor#274, Toilet A#298, Toilet B#321, Office#344"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 1023, \"guid\": \"0lEQhPYlz1xBL90O5IkdhS\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-1\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1143, \"guid\": \"0ZOcCEMwjDV9KBaQ0G8SKI\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-2\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1263, \"guid\": \"0UaimHzmbDTeOWopWkFzQA\", \"class\": \"IfcWasteTerminal\", \"name\": \"G-3\", \"predefined_type\": \"FLOORWASTE\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1335, \"guid\": \"2AfQoverP6jfrucNSq3ulo\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-4\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 1455, \"guid\": \"1wN1uLXTzEePUmSy3MN7ou\", \"class\": \"IfcWasteTerminal\", \"name\": \"FD-5\", \"predefined_type\": \"FLOORTRAP\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_openings",
+   "args": {
+    "input": "n1",
+    "dimension": "aspect_ratio",
+    "provenance": [
+     {
+      "arg": "dimension",
+      "source": "text",
+      "evidence": "'Elongated openings shall be placed...' - elongation judged by the ratio of the opening's bounding-rectangle long side to short side."
+     }
+    ]
+   },
+   "result": "5 values: G-1#1023=5.0 ratio; G-2#1143=4.0 ratio; G-3#1263=5.0 ratio; FD-4#1335=1.0 ratio; FD-5#1455=1.0 ratio"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "relate_container",
+   "args": {
+    "sources": "n1",
+    "targets": "n2",
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "Floor openings (grates) selected from inventory."
+     },
+     {
+      "arg": "targets",
+      "source": "default",
+      "evidence": "No clause text or figure names the spaces; the containing space is used to read the dominant direction of travel."
+     }
+    ]
+   },
+   "result": "5 pairs: G-1#1023 -> Corridor#274; G-2#1143 -> Corridor#274; G-3#1263 -> Corridor#274; FD-4#1335 -> Corridor#274; FD-5#1455 -> Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_value",
+   "args": {
+    "input": "n4",
+    "operator": ">",
+    "threshold": 1.25,
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "The clause does not define a numeric elongation threshold; ratio > 1.25 separates clearly elongated openings (G-1/G-2/G-3 at 4-5) from square ones (FD-4/FD-5 at 1.0)."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Pairs node n4; aspect-ratio values taken from measure node n3 (G-1=5.0, G-2=4.0, G-3=5.0, FD-4=1.0, FD-5=1.0)."
+     }
+    ]
+   },
+   "result": "ERROR: Node 'n4' holds pairs, but this argument needs values."
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "measure_angle",
+   "args": {
+    "pairs": "n4",
+    "source_axis": "opening_long_axis",
+    "target_axis": "long_axis",
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "Relate node n4 pairs each floor grate with its containing space (all in Corridor)."
+     },
+     {
+      "arg": "source_axis",
+      "source": "text",
+      "evidence": "'the long dimension' of the elongated opening."
+     },
+     {
+      "arg": "target_axis",
+      "source": "default",
+      "evidence": "Dominant direction of travel taken as the long axis of the containing space (the corridor), which is the main travel route."
+     }
+    ]
+   },
+   "result": "5 values: G-1#1023=90.0 deg; G-2#1143=90.0 deg; G-3#1263=0.0 deg; FD-4#1335=27.7 deg; FD-5#1455=0.0 deg"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "filter_by_value",
+   "args": {
+    "input": "n3",
+    "operator": ">",
+    "threshold": 1.25,
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Aspect-ratio values from measure node n3 (G-1=5.0, G-2=4.0, G-3=5.0 elongated; FD-4/FD-5=1.0 square)."
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'Elongated openings' - only openings clearly elongated are subject to the orientation rule."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Clause sets no numeric elongation threshold; 1.25 chosen to separate the 4-5 ratio openings from square ones."
+     }
+    ]
+   },
+   "result": "3 elements: G-1#1023, G-2#1143, G-3#1263"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "relate_container",
+   "args": {
+    "sources": "n7",
+    "targets": "n2",
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "Elongated floor openings G-1, G-2, G-3 (filtered node n7)."
+     },
+     {
+      "arg": "targets",
+      "source": "default",
+      "evidence": "Containing space used as proxy for the dominant direction of travel."
+     }
+    ]
+   },
+   "result": "3 pairs: G-1#1023 -> Corridor#274; G-2#1143 -> Corridor#274; G-3#1263 -> Corridor#274"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_angle",
+   "args": {
+    "pairs": "n8",
+    "source_axis": "opening_long_axis",
+    "target_axis": "long_axis",
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "Pairs n8: each elongated grate paired with its containing space."
+     },
+     {
+      "arg": "source_axis",
+      "source": "text",
+      "evidence": "'the long dimension' of the elongated opening."
+     },
+     {
+      "arg": "target_axis",
+      "source": "default",
+      "evidence": "Dominant direction of travel taken as the long axis of the containing space (Corridor)."
+     }
+    ]
+   },
+   "result": "3 values: G-1#1023=90.0 deg; G-2#1143=90.0 deg; G-3#1263=0.0 deg"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "check_values",
+   "args": {
+    "input": "n9",
+    "operator": "between",
+    "threshold": 85,
+    "threshold_max": 90,
+    "requirement": "\"Elongated openings shall be placed so that the long dimension is perpendicular to the dominant direction of travel.\" (90 deg +/- 5 deg tolerance)",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Angle values from n9: G-1=90.0, G-2=90.0, G-3=0.0 deg."
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'perpendicular to the dominant direction of travel' = 90 deg between opening long dimension and travel direction."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Clause gives no angular tolerance; +/-5 deg (85-90) allowed for modelling deviation."
+     },
+     {
+      "arg": "threshold_max",
+      "source": "default",
+      "evidence": "Upper bound of the 90 deg perpendicularity band."
+     }
+    ]
+   },
+   "result": "3 checked, 1 fail. G-1#1023: 90.0 -> PASS; G-2#1143: 90.0 -> PASS; G-3#1263: 0.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n10"
+    ],
+    "interpretation": "The requirement applies to elongated openings in floor or ground surfaces, modelled here as the openings of the floor waste terminals (grates G-1..G-3, FD-4, FD-5). An opening is treated as elongated when the aspect ratio of its plan bounding rectangle exceeds 1.25 (G-1=5.0, G-2=4.0, G-3=5.0; FD-4 and FD-5 are square at 1.0 and are therefore exempt from the orientation rule). For each elongated opening the angle between the long axis of its largest opening and the long axis of the space containing it (the Corridor, used as the dominant direction of travel) must be 90 degrees; a +/-5 degree band (85-90) is allowed for modelling deviation. G-1 and G-2 pass at 90 degrees; G-3 fails at 0 degrees, its long dimension running parallel to the dominant direction of travel.",
+    "figure_findings": "none",
+    "limitations": "No figure is attached, so the 'dominant direction of travel' is not given explicitly; it is inferred as the long axis of the containing space (all grates sit in the Corridor). The clause sets no numeric threshold for what counts as 'elongated' (1.25 aspect ratio used) and no angular tolerance (+/-5 deg used). The 13 mm sphere-passage limit in the first sentence of 302.3 is outside the checked requirement and was not evaluated."
+   }
+  }
+ ],
+ "interpretation": "The requirement applies to elongated openings in floor or ground surfaces, modelled here as the openings of the floor waste terminals (grates G-1..G-3, FD-4, FD-5). An opening is treated as elongated when the aspect ratio of its plan bounding rectangle exceeds 1.25 (G-1=5.0, G-2=4.0, G-3=5.0; FD-4 and FD-5 are square at 1.0 and are therefore exempt from the orientation rule). For each elongated opening the angle between the long axis of its largest opening and the long axis of the space containing it (the Corridor, used as the dominant direction of travel) must be 90 degrees; a +/-5 degree band (85-90) is allowed for modelling deviation. G-1 and G-2 pass at 90 degrees; G-3 fails at 0 degrees, its long dimension running parallel to the dominant direction of travel.",
+ "figure_findings": "none",
+ "limitations": "No figure is attached, so the 'dominant direction of travel' is not given explicitly; it is inferred as the long axis of the containing space (all grates sit in the Corridor). The clause sets no numeric threshold for what counts as 'elongated' (1.25 aspect ratio used) and no angular tolerance (+/-5 deg used). The 13 mm sphere-passage limit in the first sentence of 302.3 is outside the checked requirement and was not evaluated.",
+ "trace_errors": {
+  "n5": "Node 'n4' holds pairs, but this argument needs values."
+ }
+}

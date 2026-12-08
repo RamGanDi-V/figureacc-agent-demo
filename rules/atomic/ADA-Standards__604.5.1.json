@@ -1,0 +1,161 @@
+{
+  "format": "figureacc.atomicrules/v3",
+  "doc": "ADA-Standards.pdf",
+  "clause_id": "604.5.1",
+  "clause_title": "Side Wall",
+  "clause_text": "604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.",
+  "figures_available": [
+    "p164_f63"
+  ],
+  "status": "draft",
+  "made_by": {
+    "backend": "hand",
+    "model": "Claude (session draft for the 604.5.1 pilot, datum confirmed by the user 2026-12-08)"
+  },
+  "sentences": [
+    {
+      "quote": "604.5.1 Side Wall.",
+      "tag": "N-C-S",
+      "rules": [],
+      "note": "Heading.",
+      "found": true
+    },
+    {
+      "quote": "The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 inches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the rear wall.",
+      "tag": "N-A",
+      "rules": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "note": "Three AND-joined duties: split.",
+      "found": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "title": "Grab bar length",
+      "obligation_quote": "The side wall grab bar shall be 42 inches (1065 mm) long minimum",
+      "target": "side wall grab bar",
+      "property": "length",
+      "comparison": {
+        "operator": ">=",
+        "threshold": 1065,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "Between the centres of the end supports (flanges), as the 42 min dimension in Figure 604.5.1.",
+        "applies_to": "side wall grab bar",
+        "source": "figure"
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [
+        {
+          "figure": "p164_f63",
+          "panel": "elevation",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Dimension lines run to the centres of the end flanges (the supports), from the rear wall face.",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CG-D-D",
+        "reason": "Distance along the bar / from the rear wall; the figure fixes the points (support centres).",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    },
+    {
+      "id": "r2",
+      "title": "Distance from the rear wall",
+      "obligation_quote": "located 12 inches (305 mm) maximum from the rear wall",
+      "target": "side wall grab bar",
+      "property": "distance of the near end from the rear wall",
+      "comparison": {
+        "operator": "<=",
+        "threshold": 305,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "From the rear wall face to the centre of the nearer end support.",
+        "applies_to": "side wall grab bar",
+        "source": "figure"
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [
+        {
+          "figure": "p164_f63",
+          "panel": "elevation",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Dimension lines run to the centres of the end flanges (the supports), from the rear wall face.",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CG-D-D",
+        "reason": "Distance along the bar / from the rear wall; the figure fixes the points (support centres).",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    },
+    {
+      "id": "r3",
+      "title": "Extent from the rear wall",
+      "obligation_quote": "extending 54 inches (1370 mm) minimum from the rear wall",
+      "target": "side wall grab bar",
+      "property": "distance of the far end from the rear wall",
+      "comparison": {
+        "operator": ">=",
+        "threshold": 1370,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "From the rear wall face to the centre of the farther end support.",
+        "applies_to": "side wall grab bar",
+        "source": "figure"
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [
+        {
+          "figure": "p164_f63",
+          "panel": "elevation",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "Dimension lines run to the centres of the end flanges (the supports), from the rear wall face.",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CG-D-D",
+        "reason": "Distance along the bar / from the rear wall; the figure fixes the points (support centres).",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    }
+  ],
+  "non_rules": []
+}

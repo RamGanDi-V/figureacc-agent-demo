@@ -1,0 +1,318 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text",
+  "repeat": 4,
+  "ok": true,
+  "verdicts": "{\"GB-1\": true, \"GB-2\": true, \"GB-3\": true, \"GB-4\": true, \"GB-5\": false}",
+  "elem_acc": 0.8,
+  "tp": 1,
+  "fp": 0,
+  "fn": 1,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 1,
+  "viol_P": 1.0,
+  "viol_R": 0.5,
+  "viol_F1": 0.667,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": "overall",
+  "key_ok": false,
+  "threshold": 1065,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": false,
+  "key_source": "text",
+  "key_evidence": "“42 inches (1065 mm) long minimum” refers to the bar's length, not the distance between supports.",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > filter_by_attribute > measure_length > check_values",
+  "nodes": 4,
+  "explored": 5,
+  "tool_errors": 0,
+  "steps": 6,
+  "malformed_provenance": 0,
+  "input_tokens": 50380,
+  "output_tokens": 559,
+  "figure_findings": "none",
+  "seconds": 12.8
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 2,
+    "default": 1,
+    "text": 5
+   },
+   "total": 8,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__604.5.1#r1",
+  "clause_title": "Side Wall",
+  "interpretation": "Select IfcRailing elements classified in the model as side-wall grab bars, excluding rear-wall grab bars. Measure each bar's overall end-to-end extent in plan using the long side of its minimum bounding rectangle and require at least 1065 mm. The separate rear-wall offset and extension requirements are not checked.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists grab bars as IfcRailing."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n1",
+     "attribute": "PredefinedType",
+     "operator": "equals",
+     "value": "Side wall grab bar"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "The inventory lists grab-bar roles as predefined types."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Use an exact match to the modeled role."
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "The clause specifies the “side wall grab bar.”"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "measure_length",
+    "args": {
+     "input": "n3",
+     "between": "overall"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "between",
+      "source": "text",
+      "evidence": "“42 inches (1065 mm) long minimum” refers to the bar's length, not the distance between supports."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "check_values",
+    "args": {
+     "input": "n4",
+     "operator": ">=",
+     "threshold": 1065,
+     "requirement": "42 inches (1065 mm) long minimum"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "“minimum” includes equality."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "“1065 mm”"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "“42 inches (1065 mm) long minimum”"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n5"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__604.5.1#r1 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe side wall grab bar shall be 42 inches (1065 mm) long minimum\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 6,\n  \"examples\": [\n   \"GB-1\",\n   \"GB-2\",\n   \"GB-3\",\n   \"GB-4\",\n   \"GB-5\",\n   \"RB-1\"\n  ],\n  \"predefined_types\": [\n   \"Rear wall grab bar\",\n   \"Side wall grab bar\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-Rear\",\n   \"W-P0\",\n   \"W-P1\",\n   \"W-P2\",\n   \"W-P3\",\n   \"W-P4\"\n  ],\n  \"predefined_types\": [\n   \"PARTITIONING\",\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSanitaryTerminal\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC-1\",\n   \"WC-2\",\n   \"WC-3\",\n   \"WC-4\",\n   \"WC-5\"\n  ],\n  \"predefined_types\": [\n   \"TOILETPAN\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"WC 1\",\n   \"WC 2\",\n   \"WC 3\",\n   \"WC 4\",\n   \"WC 5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists grab bars as IfcRailing."
+     }
+    ]
+   },
+   "result": "6 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637, RB-1#685"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n1",
+    "attribute": "PredefinedType",
+    "operator": "equals",
+    "value": "Side wall grab bar",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inventory lists grab-bar roles under predefined types."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Exact match to the modeled role."
+     },
+     {
+      "arg": "value",
+      "source": "text+figure",
+      "evidence": "The clause names the side wall grab bar."
+     }
+    ]
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n1",
+    "attribute": "PredefinedType",
+    "operator": "equals",
+    "value": "Side wall grab bar",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "The inventory lists grab-bar roles as predefined types."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Use an exact match to the modeled role."
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "The clause specifies the “side wall grab bar.”"
+     }
+    ]
+   },
+   "result": "5 elements: GB-1#257, GB-2#352, GB-3#447, GB-4#542, GB-5#637"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "measure_length",
+   "args": {
+    "input": "n3",
+    "between": "overall",
+    "provenance": [
+     {
+      "arg": "between",
+      "source": "text",
+      "evidence": "“42 inches (1065 mm) long minimum” refers to the bar's length, not the distance between supports."
+     }
+    ]
+   },
+   "result": "5 values: GB-1#257=1176.0 mm; GB-2#352=1116.0 mm; GB-3#447=1176.0 mm; GB-4#542=1176.0 mm; GB-5#637=836.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "check_values",
+   "args": {
+    "input": "n4",
+    "operator": ">=",
+    "threshold": 1065,
+    "requirement": "42 inches (1065 mm) long minimum",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "“minimum” includes equality."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "“1065 mm”"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "“42 inches (1065 mm) long minimum”"
+     }
+    ]
+   },
+   "result": "5 checked, 1 fail. GB-1#257: 1176.0 -> PASS; GB-2#352: 1116.0 -> PASS; GB-3#447: 1176.0 -> PASS; GB-4#542: 1176.0 -> PASS; GB-5#637: 836.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n5"
+    ],
+    "interpretation": "Select IfcRailing elements classified in the model as side-wall grab bars, excluding rear-wall grab bars. Measure each bar's overall end-to-end extent in plan using the long side of its minimum bounding rectangle and require at least 1065 mm. The separate rear-wall offset and extension requirements are not checked.",
+    "figure_findings": "none",
+    "limitations": "Scope relies on modeled grab-bar classifications; the check does not identify missing or mislabeled side-wall grab bars."
+   }
+  }
+ ],
+ "interpretation": "Select IfcRailing elements classified in the model as side-wall grab bars, excluding rear-wall grab bars. Measure each bar's overall end-to-end extent in plan using the long side of its minimum bounding rectangle and require at least 1065 mm. The separate rear-wall offset and extension requirements are not checked.",
+ "figure_findings": "none",
+ "limitations": "Scope relies on modeled grab-bar classifications; the check does not identify missing or mislabeled side-wall grab bars.",
+ "trace_errors": {}
+}
