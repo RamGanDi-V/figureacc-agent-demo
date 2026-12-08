@@ -326,7 +326,7 @@ function paint(st={},hl=null){S.repaint=()=>paint(st,hl);DV.style(id=>{const m=S
   if(st[id]===true){col=0x1f9d55;op=0.9}else if(st[id]===false){col=0xd64545;op=0.95}
   if(hl&&hl.has(Number(id))){if(st[id]===undefined)col=0xf0b400;op=Math.max(op,sp?0.35:0.9)}return{color:col,opacity:op}});}
 const L=(x,y,z=0)=>[x/1000+DV.off.x,y/1000+DV.off.y,z+DV.off.z]; // tool output (IFC mm) -> scene metres
-function drawRegions(regs){if(!regs)return;for(const g of Object.values(regs)){if(!g)continue;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+function drawRegions(regs){if(!regs)return;for(const [k,g] of Object.entries(regs)){if(!g||isNaN(Number(k)))continue;/* local shapes (construct_shape) have no place in the model */const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
  for(const poly of polys){const ring=poly[0];const pts=ring.map(([x,y])=>new THREE.Vector3(...L(x,y,0.03)));overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x2a9fd6})));
   const sh=new THREE.Shape(ring.map(([x,y])=>new THREE.Vector2(...L(x,y))));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x2a9fd6,transparent:true,opacity:0.22,side:THREE.DoubleSide,depthWrite:false}));m.position.z=0.025+DV.off.z;overlay.add(m);}}}
 function drawViz(res){overlay.clear();touch();if(!res)return;drawRegions(res.regions);if(!res.viz)return;for(const v of Object.values(res.viz)){

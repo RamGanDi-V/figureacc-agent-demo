@@ -77,11 +77,11 @@ agent transcript with token usage.
 |---|---|---|
 | 1. Select | `select_by_class` | rare |
 | 2. Filter | `filter_by_attribute`, `filter_by_property`, `filter_by_material`, `filter_by_value`, `filter_by_relation`, `combine_sets` | applicability conditions (e.g. "openings more than 610 mm deep") |
-| 3. Relate | `relate_nearest` | which neighbour (rear / side wall) |
-| 4. Measure | `measure_width`, `measure_depth`, `measure_distance`, `measure_height`, `measure_area`, `measure_projection`, `measure_layer_thickness` | **datum**: which faces or lines a dimension runs between, or which material layers count (carpet pile only vs whole build-up, ADA 302.2) |
-| 5. Construct | `construct_free_area`, `construct_turning_space`, `construct_clear_space`, `construct_clear_opening` | **shape, size and placement** of virtual spaces |
+| 3. Relate | `relate_nearest`, `relate_container` | which neighbour (rear / side wall) |
+| 4. Measure | `measure_width`, `measure_depth`, `measure_distance`, `measure_height`, `measure_area`, `measure_projection`, `measure_layer_thickness`, `measure_openings`, `measure_angle`, `measure_offset`, `measure_length`, `measure_open_edge` | **datum**: which faces or lines a dimension runs between, or which material layers count (carpet pile only vs whole build-up, ADA 302.2) |
+| 5. Construct | `construct_free_area`, `construct_turning_space`, `construct_clear_space`, `construct_clear_opening`, `construct_door_rect`, `construct_headroom_region`, `construct_shape`, `place_shape` | **shape, size and placement** of virtual spaces |
 | 6. Aggregate | `aggregate` | rare |
-| 7. Check | `check_values`, `check_exists`, `check_region_clear` | thresholds shown only in the figure |
+| 7. Check | `check_values`, `check_exists`, `check_region_clear`, `combine_checks` | thresholds shown only in the figure |
 
 No tool encodes a clause. Every argument the agent sets carries a **provenance** tag
 (`figure`, `text`, `text+figure`, `model_data`, `default`) with a short evidence quote; the
@@ -221,3 +221,20 @@ the reference graphs and writes `results.csv` (agreement, figure share of argume
 ```bash
 pytest -q   # reference graphs + agent loop with a scripted backend, no API key needed
 ```
+
+## Figure ablation pilots
+
+`experiments/text_vs_figure.py --rule <clause>#<rule>` runs one atomic rule, text only vs text + linked figure,
+for several models and repeats, against the reference graph on the rule's sample IFC (Advisory text excluded).
+Pilots so far, each with a `REPORT.md` under `experiments/<clause>_runs/`:
+
+| clause | sample | figure effect |
+|---|---|---|
+| ADA 302.2 r4 carpet pile | `ada_pilot.ifc` | ceiling (`experiments/ar4_runs`) |
+| ADA 302.3 openings | `ada_pilot.ifc` | ceiling |
+| ADA 604.5.1 side wall grab bar | `ada_grabbars.ifc` | datum (flange centres): 0/24 → 10–12/24 |
+| ADA 307.4 vertical clearance | `ada_headroom_*.ifc` | AR3 leading edge: 18/24 → 24/24 |
+| ADA 304.3.2 T-shaped turning space | `ada_turning.ifc` | ceiling |
+| ADA 404.2.4.1 door maneuvering clearances | `ada_doors.ifc` | ceiling |
+
+The experiment design diagram is in `experiments/design/` (`build_design.js` → `experiment-design.pptx`).
