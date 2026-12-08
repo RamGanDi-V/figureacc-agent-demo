@@ -1,0 +1,522 @@
+{
+ "row": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text",
+  "repeat": 1,
+  "ok": true,
+  "verdicts": "{\"D-1\": true, \"D-2\": false, \"D-3\": true, \"D-4\": true, \"D-5\": true, \"D-6\": true}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 5,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "swing/hinge_jamb/0/latch_jamb/915/1525",
+  "key_ok": true,
+  "threshold": null,
+  "threshold_max": null,
+  "operator": null,
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "pull side",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > select_by_class > construct_door_rect > construct_door_rect > select_by_class > combine_sets > check_region_clear > check_region_clear > combine_checks",
+  "nodes": 9,
+  "explored": 9,
+  "tool_errors": 0,
+  "steps": 8,
+  "malformed_provenance": 0,
+  "input_tokens": 183218,
+  "output_tokens": 2768,
+  "figure_findings": "none (no figure attached)",
+  "seconds": 20.7
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 8,
+    "model_data": 2,
+    "default": 5
+   },
+   "total": 15,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__404.2.4.1#r2",
+  "clause_title": "Swinging Doors and Gates",
+  "interpretation": "For every door, I built two rectangles on the pull (swing) side, starting at the hinge-side jamb and running to the latch-side jamb plus the parallel distance. One is 1525 mm deep and extends 915 mm past the latch jamb. The other is 1370 mm deep and extends 1065 mm past it. Each rectangle is checked for overlap with walls and cabinets, using a 1000 mm² tolerance. A door passes if either rectangle is clear. The two options are alternatives, so I combined them with 'any'.",
+  "figure_findings": "none (no figure attached)",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDoor"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Swinging doors"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcFurniture"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "cabinets as obstacles"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "construct_door_rect",
+    "args": {
+     "anchors": "n1",
+     "side": "swing",
+     "from_ref": "hinge_jamb",
+     "from_mm": 0,
+     "to_ref": "latch_jamb",
+     "to_mm": 915,
+     "depth_mm": 1525
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "pull side"
+     },
+     {
+      "arg": "to_mm",
+      "source": "text",
+      "evidence": "36 in parallel beyond latch side"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "60 in perpendicular"
+     },
+     {
+      "arg": "from_mm",
+      "source": "default",
+      "evidence": "starts at hinge jamb"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "construct_door_rect",
+    "args": {
+     "anchors": "n1",
+     "side": "swing",
+     "from_ref": "hinge_jamb",
+     "from_mm": 0,
+     "to_ref": "latch_jamb",
+     "to_mm": 1065,
+     "depth_mm": 1370
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "pull side"
+     },
+     {
+      "arg": "to_mm",
+      "source": "text",
+      "evidence": "42 in parallel"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "54 in perpendicular"
+     },
+     {
+      "arg": "from_mm",
+      "source": "default",
+      "evidence": "starts at hinge jamb"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "walls obstruct"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n2",
+     "b": "n5",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2",
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "default",
+      "evidence": "all obstacles"
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "check_region_clear",
+    "args": {
+     "regions": "n3",
+     "obstacles": "n6",
+     "requirement": "60 in x 36 in clear",
+     "tolerance_mm2": 1000
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n3",
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "small tolerance"
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "check_region_clear",
+    "args": {
+     "regions": "n4",
+     "obstacles": "n6",
+     "requirement": "54 in x 42 in clear",
+     "tolerance_mm2": 1000
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n4",
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "small tolerance"
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "combine_checks",
+    "args": {
+     "a": "n7",
+     "b": "n8",
+     "op": "any"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7",
+     "n8"
+    ],
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "either 60x36 or 54x42"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n9"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__404.2.4.1#r2 - Swinging Doors and Gates\n\n404.2.4.1 Swinging Doors and Gates.  Swinging doors and gates shall have maneuvering clearances complying with Table 404.2.4.1.\nTable 404.2.4.1 Maneuvering Clearances at Manual Swinging Doors and Gates\nColumns: Approach Direction | Door or Gate Side | Minimum Maneuvering Clearance Perpendicular to Doorway | Minimum Maneuvering Clearance Parallel to Doorway (beyond latch side unless noted)\nFrom front | Pull | 60 inches (1525 mm) | 18 inches (455 mm)\nFrom front | Push | 48 inches (1220 mm) | 0 inches (0 mm) (1)\nFrom hinge side | Pull | 60 inches (1525 mm) | 36 inches (915 mm)\nFrom hinge side | Pull | 54 inches (1370 mm) | 42 inches (1065 mm)\nFrom hinge side | Push | 42 inches (1065 mm) (2) | 22 inches (560 mm) (3)\nFrom latch side | Pull | 48 inches (1220 mm) (4) | 24 inches (610 mm)\nFrom latch side | Push | 42 inches (1065 mm) (4) | 24 inches (610 mm)\n1. Add 12 inches (305 mm) if closer and latch are provided.\n2. Add 6 inches (150 mm) if closer and latch are provided.\n3. Beyond hinge side.\n4. Add 6 inches (150 mm) if closer is provided.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nManeuvering clearance for a hinge-side approach to the pull side of the door: 60 inches (1525 mm) perpendicular and 36 inches (915 mm) parallel to the doorway, or 54 inches (1370 mm) perpendicular and 42 inches (1065 mm) parallel to the doorway (Table 404.2.4.1).\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcDoor\": {\n  \"count\": 6,\n  \"examples\": [\n   \"D-1\",\n   \"D-2\",\n   \"D-3\",\n   \"D-4\",\n   \"D-5\",\n   \"D-6\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-1\",\n   \"W-2\",\n   \"W-3\",\n   \"W-4\",\n   \"W-5\",\n   \"W-6\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcFurniture\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CB-2\",\n   \"CB-3\",\n   \"CB-4\",\n   \"CB-5\",\n   \"CB-6\"\n  ],\n  \"predefined_types\": [\n   \"Cabinet\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 2,\n  \"examples\": [\n   \"Room-N\",\n   \"Corr-S\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDoor",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Swinging doors"
+     }
+    ]
+   },
+   "result": "6 elements: D-1#291, D-2#380, D-3#488, D-4#596, D-5#704, D-6#812"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcFurniture",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "cabinets as obstacles"
+     }
+    ]
+   },
+   "result": "5 elements: CB-2#402, CB-3#510, CB-4#618, CB-5#726, CB-6#834"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 291, \"guid\": \"2ErapBDeb56PMPLHdIghLF\", \"class\": \"IfcDoor\", \"name\": \"D-1\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": false}}}, {\"id\": 380, \"guid\": \"3Rxz63bkzDDBrvdQm4FYDk\", \"class\": \"IfcDoor\", \"name\": \"D-2\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": false}}}, {\"id\": 488, \"guid\": \"1_htV5$FLEhR1kcXC4f9Qt\", \"class\": \"IfcDoor\", \"name\": \"D-3\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": false}}}, {\"id\": 596, \"guid\": \"0s3cGaej93vBeSepFv9iJx\", \"class\": \"IfcDoor\", \"name\": \"D-4\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": false}}}, {\"id\": 704, \"guid\": \"1XlPExAEz4TvwCTcyrgs27\", \"class\": \"IfcDoor\", \"name\": \"D-5\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": true}}}, {\"id\": 812, \"guid\": \"1a4ipEBi90JP4iuM4LtDaD\", \"class\": \"IfcDoor\", \"name\": \"D-6\", \"predefined_type\": \"DOOR\", \"container\": \"Gro"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "construct_door_rect",
+   "args": {
+    "anchors": "n1",
+    "side": "swing",
+    "from_ref": "hinge_jamb",
+    "from_mm": 0,
+    "to_ref": "latch_jamb",
+    "to_mm": 915,
+    "depth_mm": 1525,
+    "provenance": [
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "pull side"
+     },
+     {
+      "arg": "to_mm",
+      "source": "text",
+      "evidence": "36 in parallel beyond latch side"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "60 in perpendicular"
+     },
+     {
+      "arg": "from_mm",
+      "source": "default",
+      "evidence": "starts at hinge jamb"
+     }
+    ]
+   },
+   "result": "6 regions: D-1#291: 2.87 m2 {'side': 'swing', 'length_mm': 1880.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-2#380: 2.87 m2 {'side': 'swing', 'length_mm': 1880.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-3#488: 2.87 m2 {'side': 'swing', 'length_mm': 1880.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-4#596: 2.87 m2 {'side': 'swing', 'length_mm': 1880.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-5#704: 2.87 m2 {'side': 'swing', 'length_mm': 1880.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-6#812: 2.87 m2 {'side': 'swing', 'length_mm': 1880.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "construct_door_rect",
+   "args": {
+    "anchors": "n1",
+    "side": "swing",
+    "from_ref": "hinge_jamb",
+    "from_mm": 0,
+    "to_ref": "latch_jamb",
+    "to_mm": 1065,
+    "depth_mm": 1370,
+    "provenance": [
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "pull side"
+     },
+     {
+      "arg": "to_mm",
+      "source": "text",
+      "evidence": "42 in parallel"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "54 in perpendicular"
+     },
+     {
+      "arg": "from_mm",
+      "source": "default",
+      "evidence": "starts at hinge jamb"
+     }
+    ]
+   },
+   "result": "6 regions: D-1#291: 2.78 m2 {'side': 'swing', 'length_mm': 2030.0, 'depth_mm': 1370, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-2#380: 2.78 m2 {'side': 'swing', 'length_mm': 2030.0, 'depth_mm': 1370, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-3#488: 2.78 m2 {'side': 'swing', 'length_mm': 2030.0, 'depth_mm': 1370, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-4#596: 2.78 m2 {'side': 'swing', 'length_mm': 2030.0, 'depth_mm': 1370, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-5#704: 2.78 m2 {'side': 'swing', 'length_mm': 2030.0, 'depth_mm': 1370, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-6#812: 2.78 m2 {'side': 'swing', 'length_mm': 2030.0, 'depth_mm': 1370, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "walls obstruct"
+     }
+    ]
+   },
+   "result": "7 elements: W-1#81, W-2#102, W-3#122, W-4#142, W-5#162, W-6#182, W-7#202"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "combine_sets",
+   "args": {
+    "a": "n2",
+    "b": "n5",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "default",
+      "evidence": "all obstacles"
+     }
+    ]
+   },
+   "result": "12 elements: W-1#81, W-2#102, W-3#122, W-4#142, W-5#162, W-6#182, W-7#202, CB-2#402, CB-3#510, CB-4#618, CB-5#726, CB-6#834"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "check_region_clear",
+   "args": {
+    "regions": "n3",
+    "obstacles": "n6",
+    "requirement": "60 in x 36 in clear",
+    "tolerance_mm2": 1000,
+    "provenance": [
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "small tolerance"
+     }
+    ]
+   },
+   "result": "6 checked, 2 fail. D-1#291: clear -> PASS; D-2#380: CB-2 -> FAIL; D-3#488: clear -> PASS; D-4#596: CB-4 -> FAIL; D-5#704: clear -> PASS; D-6#812: clear -> PASS"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "check_region_clear",
+   "args": {
+    "regions": "n4",
+    "obstacles": "n6",
+    "requirement": "54 in x 42 in clear",
+    "tolerance_mm2": 1000,
+    "provenance": [
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "small tolerance"
+     }
+    ]
+   },
+   "result": "6 checked, 1 fail. D-1#291: clear -> PASS; D-2#380: CB-2 -> FAIL; D-3#488: clear -> PASS; D-4#596: clear -> PASS; D-5#704: clear -> PASS; D-6#812: clear -> PASS"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "combine_checks",
+   "args": {
+    "a": "n7",
+    "b": "n8",
+    "op": "any",
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "either 60x36 or 54x42"
+     }
+    ]
+   },
+   "result": "6 checked, 1 fail. D-1#291: clear | clear -> PASS; D-2#380: CB-2 | CB-2 -> FAIL; D-3#488: clear | clear -> PASS; D-4#596: CB-4 | clear -> PASS; D-5#704: clear | clear -> PASS; D-6#812: clear | clear -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n9"
+    ],
+    "interpretation": "For every door, I built two rectangles on the pull (swing) side, starting at the hinge-side jamb and running to the latch-side jamb plus the parallel distance. One is 1525 mm deep and extends 915 mm past the latch jamb. The other is 1370 mm deep and extends 1065 mm past it. Each rectangle is checked for overlap with walls and cabinets, using a 1000 mm² tolerance. A door passes if either rectangle is clear. The two options are alternatives, so I combined them with 'any'.",
+    "figure_findings": "none (no figure attached)",
+    "limitations": "The clearance is treated as starting at the hinge jamb, because no figure shows any extension beyond the hinge side. Door hardware, door leaves and floor level changes are not checked. Applying the rule to every door assumes each door is approached from the hinge side on its pull side. The tools do not detect which approach direction actually applies to each door. I did not use the closer and latch add-ons, because they apply to other rows of the table. Walls count as obstacles, so a wall that cuts into the region fails it."
+   }
+  }
+ ],
+ "interpretation": "For every door, I built two rectangles on the pull (swing) side, starting at the hinge-side jamb and running to the latch-side jamb plus the parallel distance. One is 1525 mm deep and extends 915 mm past the latch jamb. The other is 1370 mm deep and extends 1065 mm past it. Each rectangle is checked for overlap with walls and cabinets, using a 1000 mm² tolerance. A door passes if either rectangle is clear. The two options are alternatives, so I combined them with 'any'.",
+ "figure_findings": "none (no figure attached)",
+ "limitations": "The clearance is treated as starting at the hinge jamb, because no figure shows any extension beyond the hinge side. Door hardware, door leaves and floor level changes are not checked. Applying the rule to every door assumes each door is approached from the hinge side on its pull side. The tools do not detect which approach direction actually applies to each door. I did not use the closer and latch add-ons, because they apply to other rows of the table. Walls count as obstacles, so a wall that cuts into the region fails it.",
+ "trace_errors": {}
+}

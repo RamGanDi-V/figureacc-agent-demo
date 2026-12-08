@@ -1,0 +1,39 @@
+{
+ "clause": {
+  "id": "ADA-Standards__404.2.4.1#r2",
+  "title": "Swinging Doors and Gates",
+  "text": "404.2.4.1 Swinging Doors and Gates.  Swinging doors and gates shall have maneuvering clearances complying with Table 404.2.4.1.\nTable 404.2.4.1 Maneuvering Clearances at Manual Swinging Doors and Gates\nColumns: Approach Direction | Door or Gate Side | Minimum Maneuvering Clearance Perpendicular to Doorway | Minimum Maneuvering Clearance Parallel to Doorway (beyond latch side unless noted)\nFrom front | Pull | 60 inches (1525 mm) | 18 inches (455 mm)\nFrom front | Push | 48 inches (1220 mm) | 0 inches (0 mm) (1)\nFrom hinge side | Pull | 60 inches (1525 mm) | 36 inches (915 mm)\nFrom hinge side | Pull | 54 inches (1370 mm) | 42 inches (1065 mm)\nFrom hinge side | Push | 42 inches (1065 mm) (2) | 22 inches (560 mm) (3)\nFrom latch side | Pull | 48 inches (1220 mm) (4) | 24 inches (610 mm)\nFrom latch side | Push | 42 inches (1065 mm) (4) | 24 inches (610 mm)\n1. Add 12 inches (305 mm) if closer and latch are provided.\n2. Add 6 inches (150 mm) if closer and latch are provided.\n3. Beyond hinge side.\n4. Add 6 inches (150 mm) if closer is provided.",
+  "task": "Maneuvering clearance for a hinge-side approach to the pull side of the door: 60 inches (1525 mm) perpendicular and 36 inches (915 mm) parallel to the doorway, or 54 inches (1370 mm) perpendicular and 42 inches (1065 mm) parallel to the doorway (Table 404.2.4.1).",
+  "task_title": "Hinge approach, pull side",
+  "figures": [
+   {
+    "caption": "Figure 404.2.4.1 Maneuvering Clearances at Manual Swinging Doors and Gates"
+   }
+  ],
+  "figure_paths": [
+   "C:\\Users\\go82gov\\figureacc-agent-demo\\webdata\\docs\\src-ada-standards-pymupdf\\figures\\p120_f26.png",
+   "C:\\Users\\go82gov\\figureacc-agent-demo\\webdata\\docs\\src-ada-standards-pymupdf\\figures\\p121_f27.png"
+  ]
+ },
+ "reference_verdicts": {
+  "D-1": true,
+  "D-2": false,
+  "D-3": true,
+  "D-4": true,
+  "D-5": true,
+  "D-6": true
+ },
+ "rule": "404.2.4.1#r2",
+ "models": [
+  "google/gemini-3.8-flash",
+  "openai/gpt-6.2-sol",
+  "anthropic/claude-sonnet-5.5",
+  "qwen/qwen4-35b-a3b"
+ ],
+ "conditions": [
+  "text",
+  "text+figure"
+ ],
+ "repeats": 6,
+ "neutral_desc": false
+}

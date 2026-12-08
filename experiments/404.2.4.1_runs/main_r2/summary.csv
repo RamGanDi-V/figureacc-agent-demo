@@ -1,0 +1,9 @@
+model,condition,runs,failed,all_correct,trap_correct,elem_acc,viol_P_pooled,viol_R_pooled,viol_F1_pooled,false_compliance,false_violation,key_ok,check_ok,interp_ok,node_f1,edge_f1,tool_errors,mean_in_tok,mean_out_tok,key_args_used
+anthropic/claude-sonnet-5.5,text,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,0.917,0.778,0,150546.0,2555.833,swing/hinge_jamb/0/latch_jamb/915/1525×6
+anthropic/claude-sonnet-5.5,text+figure,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,1.0,1.0,0,176091.333,2803.167,swing/hinge_jamb/0/latch_jamb/915/1525×6
+openai/gpt-6.2-sol,text,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,0.947,0.762,0,93142.167,1441.833,swing/hinge_jamb/0/latch_jamb/915/1525×6
+openai/gpt-6.2-sol,text+figure,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,0.991,0.96,0,93406.167,1303.0,swing/hinge_jamb/0/latch_jamb/915/1525×6
+qwen/qwen4-35b-a3b,text,6,0,5/6,6/6,0.972,0.857,1.0,0.923,0,1,5/6,6/6,5/6,1.0,1.0,0,139643.833,6479.0,swing/hinge_jamb/0/latch_jamb/915/1525×5; swing/hinge_jamb/0/hinge_jamb/915/1525×1
+qwen/qwen4-35b-a3b,text+figure,6,0,5/6,6/6,0.972,0.857,1.0,0.923,0,1,6/6,6/6,6/6,0.979,0.945,0,133183.667,5466.5,swing/hinge_jamb/0/latch_jamb/915/1525×6
+google/gemini-3.8-flash,text,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,1.0,1.0,0,142635.0,4442.0,swing/hinge_jamb/0/latch_jamb/915/1525×6
+google/gemini-3.8-flash,text+figure,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,1.0,1.0,0,158524.167,3930.0,swing/hinge_jamb/0/latch_jamb/915/1525×6

@@ -897,6 +897,58 @@ def construct_clear_space(model: Model, results, anchors, side, depth_mm, beyond
 
 
 @tool(
+    "construct_door_rect",
+    "construct",
+    "Rectangular floor region on one side of each door, placed in the door's own frame. Along the doorway (axis u, "
+    "running from the hinge-side jamb toward the latch-side jamb) it runs from from_ref + from_mm to to_ref + to_mm, "
+    "where a ref is the hinge-side or the latch-side jamb (edge of the door opening) and an offset is along u "
+    "(negative = toward / past the hinge side, positive = toward / past the latch side). Across the doorway it "
+    "starts at the wall face on the given side and runs depth_mm away from the wall. side 'swing' = the side the "
+    "leaf opens toward (pull side), 'non_swing' = the push side. Hinge and latch sides come from the door's "
+    "OperationType.",
+    {
+        "anchors": NODE,
+        "side": {"type": "string", "enum": ["swing", "non_swing"]},
+        "from_ref": {"type": "string", "enum": ["hinge_jamb", "latch_jamb"]},
+        "from_mm": {"type": "number"},
+        "to_ref": {"type": "string", "enum": ["hinge_jamb", "latch_jamb"]},
+        "to_mm": {"type": "number"},
+        "depth_mm": {"type": "number"},
+    },
+    ["anchors", "side", "from_ref", "from_mm", "to_ref", "to_mm", "depth_mm"],
+    node_inputs=("anchors",),
+    output="regions, keyed by door",
+)
+def construct_door_rect(model: Model, results, anchors, side, from_ref, from_mm, to_ref, to_mm, depth_mm) -> Result:
+    out, det = {}, {}
+    for i in _ids(results, anchors):
+        el, g = model.element(i), model.geometry(i)
+        if g is None or el.ObjectPlacement is None or not el.is_a("IfcDoor"):
+            raise ToolError(f"construct_door_rect needs doors; element {i} is {el.is_a()}.")
+        o, ex, ey = _local_frame(model, el)
+        loc = (g.verts[:, :2] - o) @ np.vstack([ex, ey]).T
+        x0, x1 = float(loc[:, 0].min()), float(loc[:, 0].max())
+        optype = str(getattr(el, "OperationType", None) or getattr(uel.get_type(el), "OperationType", None) or "SINGLE_SWING_LEFT")
+        hinge_low = "RIGHT" not in optype  # SINGLE_SWING_LEFT: hinge at local -X
+        sign = 1.0 if hinge_low else -1.0  # local x per unit of u
+        jamb = {"hinge_jamb": x0 if hinge_low else x1, "latch_jamb": x1 if hinge_low else x0}
+        a = jamb[from_ref] + sign * float(from_mm)
+        b = jamb[to_ref] + sign * float(to_mm)
+        _, d = _opening_depth(model, el, i)
+        if "v_min" in d:
+            vf = d["v_max"] if side == "swing" else d["v_min"]
+        else:
+            vf = float(loc[:, 1].max()) if side == "swing" else float(loc[:, 1].min())
+        v2 = vf + (depth_mm if side == "swing" else -depth_mm)
+        lo, hi = min(a, b), max(a, b)
+        if hi - lo < 1.0:
+            raise ToolError("The rectangle has no length along the doorway (from and to coincide).")
+        out[i] = Polygon([tuple(o + p * ex + q * ey) for p, q in [(lo, vf), (hi, vf), (hi, v2), (lo, v2)]])
+        det[i] = {"side": side, "length_mm": round(hi - lo, 1), "depth_mm": depth_mm, "doorway_mm": round(x1 - x0, 1), "operation": optype}
+    return _regions(out, det)
+
+
+@tool(
     "construct_clear_opening",
     "construct",
     "The clear opening of each door as a region: in plan, across the door between two datums (as in measure_width: "
@@ -931,6 +983,82 @@ def construct_clear_opening(model: Model, results, doors, datum, z_min_mm, z_max
         o, ex, ey = _local_frame(model, el)
         out[i] = Polygon([tuple(o + a * ex + b * ey) for a, b in [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]])
         det[i] = {"datum": datum, "width_mm": round(u1 - u0, 1), "depth_mm": round(v1 - v0, 1), "z_min_mm": z_min_mm, "z_max_mm": z_max_mm, "axis": [float(ex[0]), float(ex[1])], "origin": [float(o[0]), float(o[1])], "u0": round(u0, 1), "u1": round(u1, 1)}
+    return _regions(out, det)
+
+
+@tool(
+    "construct_shape",
+    "construct",
+    "A plan shape (polygon) in its own local coordinates, in mm, from its corner points in order, e.g. "
+    "[[0,0],[1000,0],[1000,500],[0,500]]. Use it to build a required clear space of any form; place it with "
+    "place_shape.",
+    {"vertices_mm": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "minItems": 3}},
+    ["vertices_mm"],
+    output="regions: one local shape, keyed 'shape'",
+)
+def construct_shape(model: Model, results, vertices_mm) -> Result:
+    try:
+        poly = Polygon([(float(x), float(y)) for x, y in vertices_mm])
+    except (TypeError, ValueError) as e:
+        raise ToolError(f"vertices_mm must be a list of [x, y] pairs: {e}") from e
+    if not poly.is_valid or poly.area < 1.0:
+        raise ToolError("The vertices do not form a valid polygon (give the corners in order, without self-crossing).")
+    minx, miny, maxx, maxy = poly.bounds
+    return _regions({"shape": poly}, {"shape": {"local": True, "area_m2": round(poly.area / 1e6, 3), "bbox_mm": [round(maxx - minx, 1), round(maxy - miny, 1)], "vertices": len(poly.exterior.coords) - 1}})
+
+
+@tool(
+    "place_shape",
+    "construct",
+    "Try to place a local shape (from construct_shape) inside each region (e.g. free floor areas), searching "
+    "positions on a grid of step_mm and rotations in steps of rotation_step_deg. The region is empty where the "
+    "shape does not fit anywhere; otherwise it is the placed shape.",
+    {"regions": NODE, "shape": NODE, "rotation_step_deg": {"type": "number"}, "step_mm": {"type": "number"}},
+    ["regions", "shape"],
+    node_inputs=("regions", "shape"),
+    output="regions (placed shape or empty), keyed like the input regions",
+)
+def place_shape(model: Model, results, regions, shape, rotation_step_deg=90.0, step_mm=25.0) -> Result:
+    import shapely.affinity as aff
+
+    src = _get(results, regions, "regions")
+    shp = _get(results, shape, "regions")
+    if len(shp["regions"]) != 1:
+        raise ToolError("shape must be a node holding one shape (construct_shape).")
+    local = globals()["shape"](next(iter(shp["regions"].values())))
+    step = max(5.0, float(step_mm))
+    rstep = float(rotation_step_deg) if rotation_step_deg else 360.0
+    angles = [a for a in np.arange(0.0, 360.0, max(1.0, rstep))]
+    out, det = {}, {}
+    for k, gj in src["regions"].items():
+        if not gj:
+            out[k], det[k] = None, {"fits": False}
+            continue
+        free = globals()["shape"](gj)
+        fprep = free.buffer(1.0)
+        shapely.prepare(fprep)
+        fx0, fy0, fx1, fy1 = free.bounds
+        found = None
+        for a in angles:
+            rot = aff.rotate(local, a, origin=(0, 0))
+            rx0, ry0, rx1, ry1 = rot.bounds
+            w, h = rx1 - rx0, ry1 - ry0
+            if w > fx1 - fx0 + 1 or h > fy1 - fy0 + 1:
+                continue
+            xs = sorted(set(np.arange(fx0, fx1 - w + 1e-6, step).tolist() + [fx1 - w]))
+            ys = sorted(set(np.arange(fy0, fy1 - h + 1e-6, step).tolist() + [fy1 - h]))
+            for x in xs:
+                for y in ys:
+                    cand = aff.translate(rot, x - rx0, y - ry0)
+                    if fprep.contains(cand):
+                        found = (cand, a)
+                        break
+                if found:
+                    break
+            if found:
+                break
+        out[k] = found[0] if found else None
+        det[k] = {"fits": bool(found), "rotation_deg": float(found[1]) if found else None}
     return _regions(out, det)
 
 
@@ -1173,6 +1301,27 @@ def check_exists(model: Model, results, input, requirement) -> Result:
 
 
 @tool(
+    "combine_checks",
+    "check",
+    "Combine two check results per key: 'all' = pass only where both pass, 'any' = pass where at least one "
+    "passes (alternative ways to comply).",
+    {"a": NODE, "b": NODE, "op": {"type": "string", "enum": ["all", "any"]}, "requirement": {"type": "string"}},
+    ["a", "b", "op"],
+    node_inputs=("a", "b"),
+    output="checks (pass/fail per key)",
+)
+def combine_checks(model: Model, results, a, b, op, requirement="") -> Result:
+    ra, rb = _get(results, a, "checks")["results"], _get(results, b, "checks")["results"]
+    out = {}
+    for k in dict.fromkeys(list(ra) + list(rb)):
+        pa, pb = (ra.get(k) or {}).get("pass"), (rb.get(k) or {}).get("pass")
+        vals = [p for p in (pa, pb) if p is not None]
+        ok = (all(vals) if op == "all" else any(vals)) if vals else None
+        out[k] = {"value": f"{(ra.get(k) or {}).get('value')} | {(rb.get(k) or {}).get('value')}", "pass": ok}
+    return {"kind": "checks", "results": out, "requirement": requirement, "operator": op, "threshold": None, "threshold_max": None, "unit": ""}
+
+
+@tool(
     "check_region_clear",
     "check",
     "Pass where a region is not obstructed: no obstacle footprint overlaps it by more than tolerance_mm2.",
@@ -1214,6 +1363,8 @@ INPUT_KINDS: dict[str, dict[str, list[str]]] = {
     "check_region_clear": {"regions": ["regions"], "obstacles": ["elements"]},
     "measure_projection": {"regions": ["regions"], "obstacles": ["elements"]},
     "measure_open_edge": {"regions": ["regions"], "obstacles": ["elements"]},
+    "place_shape": {"regions": ["regions"], "shape": ["regions"]},
+    "combine_checks": {"a": ["checks"], "b": ["checks"]},
     "filter_by_value": {"input": ["values"]},
 }
 

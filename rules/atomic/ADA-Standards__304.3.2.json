@@ -1,0 +1,84 @@
+{
+  "format": "figureacc.atomicrules/v3",
+  "doc": "ADA-Standards.pdf",
+  "clause_id": "304.3.2",
+  "clause_title": "T-Shaped Space",
+  "clause_text": "304.3.2 T-Shaped Space.  The turning space shall be a T-shaped space within a 60 inch (1525 mm) \nsquare minimum with arms and base 36 inches (915 mm) wide minimum.  Each arm of the T shall be \nclear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of \nobstructions 24 inches (610 mm) minimum.  The space shall be permitted to include knee and toe \nclearance complying with 306 only at the end of either the base or one arm.",
+  "figures_available": [
+    "p106_f9"
+  ],
+  "status": "draft",
+  "made_by": {
+    "backend": "hand",
+    "model": "Claude (session draft for the 304.3.2 pilot, approved by the user 2026-12-08)"
+  },
+  "sentences": [
+    {
+      "quote": "304.3.2 T-Shaped Space.",
+      "tag": "N-C-S",
+      "rules": [],
+      "note": "Heading.",
+      "found": true
+    },
+    {
+      "quote": "The turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum. Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.",
+      "tag": "N-A",
+      "rules": [
+        "r1"
+      ],
+      "note": "One shape: the five dimensions are edges of the T.",
+      "found": true
+    },
+    {
+      "quote": "The space shall be permitted to include knee and toe clearance complying with 306 only at the end of either the base or one arm.",
+      "tag": "N-E",
+      "rules": [],
+      "note": "Permission; not part of this pilot.",
+      "found": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "title": "T-shaped turning space",
+      "obligation_quote": "The turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum. Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.",
+      "target": "turning space (room)",
+      "property": "T-shaped clear floor space fits",
+      "comparison": {
+        "operator": "exists",
+        "threshold": null,
+        "unit": ""
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "T within a 1525 square: arms = full-width band 915 deep; base 915 wide, centred, 610 long below the arms (arms overhang the base 305 each side). Placed anywhere in the room, any orientation, clear of obstructions.",
+        "applies_to": "room",
+        "source": "figure"
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [
+        {
+          "figure": "p106_f9",
+          "panel": "plan",
+          "slot": "measurement",
+          "role": "F2",
+          "note": "Assigns 36/12/24/60 to the edges of the T.",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CG-D-S",
+        "reason": "Shape construction and fit in the free floor area.",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    }
+  ],
+  "non_rules": []
+}

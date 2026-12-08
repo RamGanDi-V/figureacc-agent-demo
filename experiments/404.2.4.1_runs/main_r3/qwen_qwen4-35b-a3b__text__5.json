@@ -1,0 +1,755 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "repeat": 5,
+  "ok": true,
+  "verdicts": "{\"D-1\": true, \"D-2\": true, \"D-3\": true, \"D-4\": true, \"D-6\": false, \"D-5\": true}",
+  "elem_acc": 0.833,
+  "tp": 1,
+  "fp": 0,
+  "fn": 1,
+  "tn": 4,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 1,
+  "viol_P": 1.0,
+  "viol_R": 0.5,
+  "viol_F1": 0.667,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": "non_swing/latch_jamb/0/latch_jamb/610/1065",
+  "key_ok": false,
+  "threshold": null,
+  "threshold_max": null,
+  "operator": null,
+  "check_ok": true,
+  "interp_ok": false,
+  "key_source": "text",
+  "key_evidence": "'approach to the push side of the door' -> non_swing = push side",
+  "node_f1": 0.952,
+  "edge_f1": 0.917,
+  "chain": "select_by_class > select_by_class > filter_by_property > select_by_class > combine_sets > construct_door_rect > construct_door_rect > combine_sets > check_region_clear > check_region_clear > combine_checks",
+  "nodes": 11,
+  "explored": 11,
+  "tool_errors": 0,
+  "steps": 9,
+  "malformed_provenance": 0,
+  "input_tokens": 170002,
+  "output_tokens": 5705,
+  "figure_findings": "none - no figure was attached; the geometry (push side, latch-side jamb, clearances) came from the clause text and the model.",
+  "seconds": 31.3
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 12,
+    "model_data": 16,
+    "default": 3
+   },
+   "total": 31,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__404.2.4.1#r3",
+  "clause_title": "Swinging Doors and Gates",
+  "interpretation": "All six swinging doors were taken from the model (all SINGLE_SWING_LEFT) and split by closer provision using Pset_DoorCommon/SelfClosing (only D-5 = true). For each door the required maneuvering clearance for a latch-side approach to the push side was built as a rectangle on the non-swing (push) side of the doorway, starting at the latch-side jamb and running 610 mm parallel to the doorway beyond the latch side, and 1065 mm perpendicular to the doorway from the wall face (1220 mm for the door with a closer, D-5). Each region was then tested for obstruction against all walls and cabinets; a door passes where its rectangle is clear. Result: D-1, D-2, D-3, D-4 and D-5 pass; D-6 fails because cabinet CB-6 stands in its required 1065 x 610 mm clearance.",
+  "figure_findings": "none - no figure was attached; the geometry (push side, latch-side jamb, clearances) came from the clause text and the model.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDoor"
+    },
+    "stage": "select",
+    "rationale": "I'll start by selecting the doors and inspecting them to find swing direction and closer information.",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "clause applies to 'Swinging doors and gates'"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcFurniture"
+    },
+    "stage": "select",
+    "rationale": "I'll start by selecting the doors and inspecting them to find swing direction and closer information.",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IfcFurniture (cabinets) are the only floor obstacles listed in the inventory"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "filter_by_property",
+    "args": {
+     "input": "n1",
+     "pset": "Pset_DoorCommon",
+     "property": "SelfClosing",
+     "operator": "equals",
+     "value": "true"
+    },
+    "stage": "filter",
+    "rationale": "All doors are swinging; only D-5 has a closer (SelfClosing = true). Let me split the doors accordingly and select walls as additional obstacles.",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "pset",
+      "source": "model_data",
+      "evidence": "Pset_DoorCommon/SelfClosing carries the closer information"
+     },
+     {
+      "arg": "property",
+      "source": "model_data",
+      "evidence": "SelfClosing"
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "'48 inches (1220 mm) where the door has a closer'"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "All doors are swinging; only D-5 has a closer (SelfClosing = true). Let me split the doors accordingly and select walls as additional obstacles.",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Walls bound the maneuvering clearance region on the doorway sides"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n1",
+     "b": "n3",
+     "op": "difference"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "all swinging doors D-1..D-6"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "D-5 has SelfClosing = true"
+     },
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "closer changes the perpendicular clearance to 48 in, so doors with and without a closer are treated separately"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "construct_door_rect",
+    "args": {
+     "anchors": "n5",
+     "side": "non_swing",
+     "from_ref": "latch_jamb",
+     "from_mm": 0,
+     "to_ref": "latch_jamb",
+     "to_mm": 610,
+     "depth_mm": 1065
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "anchors",
+      "source": "model_data",
+      "evidence": "swinging doors without a closer"
+     },
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "'approach to the push side of the door' -> non_swing = push side"
+     },
+     {
+      "arg": "from_ref/from_mm",
+      "source": "text",
+      "evidence": "parallel clearance measured 'beyond latch side', so it starts at the latch-side jamb"
+     },
+     {
+      "arg": "to_ref/to_mm",
+      "source": "text",
+      "evidence": "'24 inches (610 mm) parallel to the doorway'"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "'42 inches (1065 mm) perpendicular to the doorway'"
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "construct_door_rect",
+    "args": {
+     "anchors": "n3",
+     "side": "non_swing",
+     "from_ref": "latch_jamb",
+     "from_mm": 0,
+     "to_ref": "latch_jamb",
+     "to_mm": 610,
+     "depth_mm": 1220
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "anchors",
+      "source": "model_data",
+      "evidence": "D-5 has SelfClosing = true (closer)"
+     },
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "'push side of the door'"
+     },
+     {
+      "arg": "from_ref/from_mm",
+      "source": "text",
+      "evidence": "beyond latch side"
+     },
+     {
+      "arg": "to_ref/to_mm",
+      "source": "text",
+      "evidence": "'24 inches (610 mm) parallel to the doorway'"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "'48 inches (1220 mm) where the door has a closer'"
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n2",
+     "b": "n4",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "cabinets are floor-standing obstacles"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "walls bound the clearance region"
+     },
+     {
+      "arg": "op",
+      "source": "default",
+      "evidence": "obstacle set = all floor-standing obstructions"
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "check_region_clear",
+    "args": {
+     "regions": "n6",
+     "obstacles": "n8",
+     "requirement": "Latch-side approach to push side: 1065 mm perpendicular x 610 mm parallel clear (doors without closer)",
+     "tolerance_mm2": 100
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n6",
+     "n8"
+    ],
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "constructed 1065 x 610 mm regions for the five doors without a closer"
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "walls and cabinets"
+     },
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "small tolerance for rounding"
+     }
+    ]
+   },
+   {
+    "id": "n10",
+    "tool": "check_region_clear",
+    "args": {
+     "regions": "n7",
+     "obstacles": "n8",
+     "requirement": "Latch-side approach to push side with closer: 1220 mm perpendicular x 610 mm parallel clear",
+     "tolerance_mm2": 100
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7",
+     "n8"
+    ],
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "constructed 1220 x 610 mm region for D-5 (SelfClosing)"
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "walls and cabinets"
+     },
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "small tolerance for rounding"
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "combine_checks",
+    "args": {
+     "a": "n9",
+     "b": "n10",
+     "op": "all",
+     "requirement": "Maneuvering clearance at latch-side approach to push side: 1065 mm (1220 mm with closer) perpendicular, 610 mm parallel"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n9",
+     "n10"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "checks for the five doors without a closer"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "check for D-5 with closer"
+     },
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "every door must satisfy its applicable clearance"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n11"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__404.2.4.1#r3 - Swinging Doors and Gates\n\n404.2.4.1 Swinging Doors and Gates.  Swinging doors and gates shall have maneuvering clearances complying with Table 404.2.4.1.\nTable 404.2.4.1 Maneuvering Clearances at Manual Swinging Doors and Gates\nColumns: Approach Direction | Door or Gate Side | Minimum Maneuvering Clearance Perpendicular to Doorway | Minimum Maneuvering Clearance Parallel to Doorway (beyond latch side unless noted)\nFrom front | Pull | 60 inches (1525 mm) | 18 inches (455 mm)\nFrom front | Push | 48 inches (1220 mm) | 0 inches (0 mm) (1)\nFrom hinge side | Pull | 60 inches (1525 mm) | 36 inches (915 mm)\nFrom hinge side | Pull | 54 inches (1370 mm) | 42 inches (1065 mm)\nFrom hinge side | Push | 42 inches (1065 mm) (2) | 22 inches (560 mm) (3)\nFrom latch side | Pull | 48 inches (1220 mm) (4) | 24 inches (610 mm)\nFrom latch side | Push | 42 inches (1065 mm) (4) | 24 inches (610 mm)\n1. Add 12 inches (305 mm) if closer and latch are provided.\n2. Add 6 inches (150 mm) if closer and latch are provided.\n3. Beyond hinge side.\n4. Add 6 inches (150 mm) if closer is provided.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nManeuvering clearance for a latch-side approach to the push side of the door: 42 inches (1065 mm) perpendicular to the doorway, 48 inches (1220 mm) where the door has a closer, and 24 inches (610 mm) parallel to the doorway (Table 404.2.4.1).\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcDoor\": {\n  \"count\": 6,\n  \"examples\": [\n   \"D-1\",\n   \"D-2\",\n   \"D-3\",\n   \"D-4\",\n   \"D-5\",\n   \"D-6\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-1\",\n   \"W-2\",\n   \"W-3\",\n   \"W-4\",\n   \"W-5\",\n   \"W-6\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcFurniture\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CB-2\",\n   \"CB-3\",\n   \"CB-4\",\n   \"CB-5\",\n   \"CB-6\"\n  ],\n  \"predefined_types\": [\n   \"Cabinet\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 2,\n  \"examples\": [\n   \"Room-N\",\n   \"Corr-S\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "assistant",
+   "text": "I'll start by selecting the doors and inspecting them to find swing direction and closer information."
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDoor",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "clause applies to 'Swinging doors and gates'"
+     }
+    ]
+   },
+   "result": "6 elements: D-1#291, D-2#380, D-3#488, D-4#596, D-5#704, D-6#812"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcFurniture",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IfcFurniture (cabinets) are the only floor obstacles listed in the inventory"
+     }
+    ]
+   },
+   "result": "5 elements: CB-2#402, CB-3#510, CB-4#618, CB-5#726, CB-6#834"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 291, \"guid\": \"2ErapBDeb56PMPLHdIghLF\", \"class\": \"IfcDoor\", \"name\": \"D-1\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": false}}}, {\"id\": 380, \"guid\": \"3Rxz63bkzDDBrvdQm4FYDk\", \"class\": \"IfcDoor\", \"name\": \"D-2\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": false}}}, {\"id\": 488, \"guid\": \"1_htV5$FLEhR1kcXC4f9Qt\", \"class\": \"IfcDoor\", \"name\": \"D-3\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": false}}}, {\"id\": 596, \"guid\": \"0s3cGaej93vBeSepFv9iJx\", \"class\": \"IfcDoor\", \"name\": \"D-4\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": false}}}, {\"id\": 704, \"guid\": \"1XlPExAEz4TvwCTcyrgs27\", \"class\": \"IfcDoor\", \"name\": \"D-5\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {\"lining\": {\"LiningDepth\": 150.0, \"LiningThickness\": 50.0}, \"panel\": {\"PanelDepth\": 40.0, \"PanelOperation\": \"SWINGING\", \"PanelWidth\": 1.0, \"PanelPosition\": \"LEFT\"}, \"Pset_DoorCommon\": {\"SelfClosing\": true}}}, {\"id\": 812, \"guid\": \"1a4ipEBi90JP4iuM4LtDaD\", \"class\": \"IfcDoor\", \"name\": \"D-6\", \"predefined_type\": \"DOOR\", \"container\": \"Gro"
+  },
+  {
+   "role": "assistant",
+   "text": "All doors are swinging; only D-5 has a closer (SelfClosing = true). Let me split the doors accordingly and select walls as additional obstacles."
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "filter_by_property",
+   "args": {
+    "input": "n1",
+    "pset": "Pset_DoorCommon",
+    "property": "SelfClosing",
+    "operator": "equals",
+    "value": "true",
+    "provenance": [
+     {
+      "arg": "pset",
+      "source": "model_data",
+      "evidence": "Pset_DoorCommon/SelfClosing carries the closer information"
+     },
+     {
+      "arg": "property",
+      "source": "model_data",
+      "evidence": "SelfClosing"
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "'48 inches (1220 mm) where the door has a closer'"
+     }
+    ]
+   },
+   "result": "1 elements: D-5#704"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Walls bound the maneuvering clearance region on the doorway sides"
+     }
+    ]
+   },
+   "result": "7 elements: W-1#81, W-2#102, W-3#122, W-4#142, W-5#162, W-6#182, W-7#202"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "combine_sets",
+   "args": {
+    "a": "n1",
+    "b": "n3",
+    "op": "difference",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "all swinging doors D-1..D-6"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "D-5 has SelfClosing = true"
+     },
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "closer changes the perpendicular clearance to 48 in, so doors with and without a closer are treated separately"
+     }
+    ]
+   },
+   "result": "5 elements: D-1#291, D-2#380, D-3#488, D-4#596, D-6#812"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "construct_door_rect",
+   "args": {
+    "anchors": "n5",
+    "side": "non_swing",
+    "from_ref": "latch_jamb",
+    "from_mm": 0,
+    "to_ref": "latch_jamb",
+    "to_mm": 610,
+    "depth_mm": 1065,
+    "provenance": [
+     {
+      "arg": "anchors",
+      "source": "model_data",
+      "evidence": "swinging doors without a closer"
+     },
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "'approach to the push side of the door' -> non_swing = push side"
+     },
+     {
+      "arg": "from_ref/from_mm",
+      "source": "text",
+      "evidence": "parallel clearance measured 'beyond latch side', so it starts at the latch-side jamb"
+     },
+     {
+      "arg": "to_ref/to_mm",
+      "source": "text",
+      "evidence": "'24 inches (610 mm) parallel to the doorway'"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "'42 inches (1065 mm) perpendicular to the doorway'"
+     }
+    ]
+   },
+   "result": "5 regions: D-1#291: 0.65 m2 {'side': 'non_swing', 'length_mm': 610.0, 'depth_mm': 1065, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-2#380: 0.65 m2 {'side': 'non_swing', 'length_mm': 610.0, 'depth_mm': 1065, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-3#488: 0.65 m2 {'side': 'non_swing', 'length_mm': 610.0, 'depth_mm': 1065, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-4#596: 0.65 m2 {'side': 'non_swing', 'length_mm': 610.0, 'depth_mm': 1065, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-6#812: 0.65 m2 {'side': 'non_swing', 'length_mm': 610.0, 'depth_mm': 1065, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "construct_door_rect",
+   "args": {
+    "anchors": "n3",
+    "side": "non_swing",
+    "from_ref": "latch_jamb",
+    "from_mm": 0,
+    "to_ref": "latch_jamb",
+    "to_mm": 610,
+    "depth_mm": 1220,
+    "provenance": [
+     {
+      "arg": "anchors",
+      "source": "model_data",
+      "evidence": "D-5 has SelfClosing = true (closer)"
+     },
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "'push side of the door'"
+     },
+     {
+      "arg": "from_ref/from_mm",
+      "source": "text",
+      "evidence": "beyond latch side"
+     },
+     {
+      "arg": "to_ref/to_mm",
+      "source": "text",
+      "evidence": "'24 inches (610 mm) parallel to the doorway'"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "'48 inches (1220 mm) where the door has a closer'"
+     }
+    ]
+   },
+   "result": "1 regions: D-5#704: 0.74 m2 {'side': 'non_swing', 'length_mm': 610.0, 'depth_mm': 1220, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "combine_sets",
+   "args": {
+    "a": "n2",
+    "b": "n4",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "cabinets are floor-standing obstacles"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "walls bound the clearance region"
+     },
+     {
+      "arg": "op",
+      "source": "default",
+      "evidence": "obstacle set = all floor-standing obstructions"
+     }
+    ]
+   },
+   "result": "12 elements: W-1#81, W-2#102, W-3#122, W-4#142, W-5#162, W-6#182, W-7#202, CB-2#402, CB-3#510, CB-4#618, CB-5#726, CB-6#834"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "check_region_clear",
+   "args": {
+    "regions": "n6",
+    "obstacles": "n8",
+    "requirement": "Latch-side approach to push side: 1065 mm perpendicular x 610 mm parallel clear (doors without closer)",
+    "tolerance_mm2": 100,
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "constructed 1065 x 610 mm regions for the five doors without a closer"
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "walls and cabinets"
+     },
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "small tolerance for rounding"
+     }
+    ]
+   },
+   "result": "5 checked, 1 fail. D-1#291: clear -> PASS; D-2#380: clear -> PASS; D-3#488: clear -> PASS; D-4#596: clear -> PASS; D-6#812: CB-6 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "check_region_clear",
+   "args": {
+    "regions": "n7",
+    "obstacles": "n8",
+    "requirement": "Latch-side approach to push side with closer: 1220 mm perpendicular x 610 mm parallel clear",
+    "tolerance_mm2": 100,
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "constructed 1220 x 610 mm region for D-5 (SelfClosing)"
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "walls and cabinets"
+     },
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "small tolerance for rounding"
+     }
+    ]
+   },
+   "result": "1 checked, 0 fail. D-5#704: clear -> PASS"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "combine_checks",
+   "args": {
+    "a": "n9",
+    "b": "n10",
+    "op": "all",
+    "requirement": "Maneuvering clearance at latch-side approach to push side: 1065 mm (1220 mm with closer) perpendicular, 610 mm parallel",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "checks for the five doors without a closer"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "check for D-5 with closer"
+     },
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "every door must satisfy its applicable clearance"
+     }
+    ]
+   },
+   "result": "6 checked, 1 fail. D-1#291: clear | None -> PASS; D-2#380: clear | None -> PASS; D-3#488: clear | None -> PASS; D-4#596: clear | None -> PASS; D-6#812: CB-6 | None -> FAIL; D-5#704: None | clear -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n11"
+    ],
+    "interpretation": "All six swinging doors were taken from the model (all SINGLE_SWING_LEFT) and split by closer provision using Pset_DoorCommon/SelfClosing (only D-5 = true). For each door the required maneuvering clearance for a latch-side approach to the push side was built as a rectangle on the non-swing (push) side of the doorway, starting at the latch-side jamb and running 610 mm parallel to the doorway beyond the latch side, and 1065 mm perpendicular to the doorway from the wall face (1220 mm for the door with a closer, D-5). Each region was then tested for obstruction against all walls and cabinets; a door passes where its rectangle is clear. Result: D-1, D-2, D-3, D-4 and D-5 pass; D-6 fails because cabinet CB-6 stands in its required 1065 x 610 mm clearance.",
+    "figure_findings": "none - no figure was attached; the geometry (push side, latch-side jamb, clearances) came from the clause text and the model.",
+    "limitations": "The clause identifies the applicable row of Table 404.2.4.1 by approach direction and door side; the model was checked only for the latch-side/push-side row as instructed, and no door was excluded as a gate or exempted door type. The model gives no explicit approach-side information, so the region was placed on the push (non-swing) side beyond the latch jamb as the plain reading of the table requires; the perpendicular clearance was measured from the wall face on that side. Door leaf/closer geometry beyond the SelfClosing flag was not modelled."
+   }
+  }
+ ],
+ "interpretation": "All six swinging doors were taken from the model (all SINGLE_SWING_LEFT) and split by closer provision using Pset_DoorCommon/SelfClosing (only D-5 = true). For each door the required maneuvering clearance for a latch-side approach to the push side was built as a rectangle on the non-swing (push) side of the doorway, starting at the latch-side jamb and running 610 mm parallel to the doorway beyond the latch side, and 1065 mm perpendicular to the doorway from the wall face (1220 mm for the door with a closer, D-5). Each region was then tested for obstruction against all walls and cabinets; a door passes where its rectangle is clear. Result: D-1, D-2, D-3, D-4 and D-5 pass; D-6 fails because cabinet CB-6 stands in its required 1065 x 610 mm clearance.",
+ "figure_findings": "none - no figure was attached; the geometry (push side, latch-side jamb, clearances) came from the clause text and the model.",
+ "limitations": "The clause identifies the applicable row of Table 404.2.4.1 by approach direction and door side; the model was checked only for the latch-side/push-side row as instructed, and no door was excluded as a gate or exempted door type. The model gives no explicit approach-side information, so the region was placed on the push (non-swing) side beyond the latch jamb as the plain reading of the table requires; the perpendicular clearance was measured from the wall face on that side. Door leaf/closer geometry beyond the SelfClosing flag was not modelled.",
+ "trace_errors": {}
+}

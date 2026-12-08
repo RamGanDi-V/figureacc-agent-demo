@@ -1,0 +1,470 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "repeat": 4,
+  "ok": true,
+  "verdicts": "{\"R-1\": true, \"R-2\": true, \"R-3\": false, \"R-4\": false, \"R-5\": true}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "[[305, 0], [1220, 0], [1220, 610], [1525, 610], [1525, 1525], [0, 1525], [0, 610], [305, 610]]",
+  "key_ok": true,
+  "threshold": null,
+  "threshold_max": null,
+  "operator": null,
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text+figure",
+  "key_evidence": "The clause gives the minima; the dashed outline shows a 915-mm-wide crossbar and stem, 305-mm lateral extensions on each side of the stem, and a 610-mm stem projection below the crossbar, all within 1",
+  "node_f1": 0.857,
+  "edge_f1": 0.667,
+  "chain": "select_by_class > select_by_class > select_by_class > construct_shape > combine_sets > construct_free_area > place_shape > check_exists",
+  "nodes": 8,
+  "explored": 8,
+  "tool_errors": 0,
+  "steps": 7,
+  "malformed_provenance": 0,
+  "input_tokens": 74483,
+  "output_tokens": 926,
+  "figure_findings": "The 1525 mm dimensions span the overall T in both directions, not a fully clear square. The two 305 mm dimensions run from the stem edges to the outer ends of the crossbar, and the 610 mm dimension runs from the underside of the crossbar to the end of the stem; the crossbar and stem are each 915 mm ",
+  "seconds": 20.6
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 4,
+    "text+figure": 2,
+    "default": 2
+   },
+   "total": 8,
+   "figure_share": 0.25
+  },
+  "clause_id": "ADA-Standards__304.3.2#r1",
+  "clause_title": "T-Shaped Space",
+  "interpretation": "In the absence of a scope hint, treat all five IfcSpace footprints as candidates without assuming that accessibility scoping requires a turning space in each one. Subtract modeled wall and cabinet footprints and search for a placement of the minimum T polygon wholly within each remaining free-floor region. R-1, R-2, and R-5 have a valid placement; the search found none for R-3 or R-4.",
+  "figure_findings": "The 1525 mm dimensions span the overall T in both directions, not a fully clear square. The two 305 mm dimensions run from the stem edges to the outer ends of the crossbar, and the 610 mm dimension runs from the underside of the crossbar to the end of the stem; the crossbar and stem are each 915 mm wide.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IfcSpace represents candidate room footprints in the inventory."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists five solid walls as potential obstructions."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcFurniture"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists two base cabinets as potential obstructions."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "construct_shape",
+    "args": {
+     "vertices_mm": [
+      [
+       305,
+       0
+      ],
+      [
+       1220,
+       0
+      ],
+      [
+       1220,
+       610
+      ],
+      [
+       1525,
+       610
+      ],
+      [
+       1525,
+       1525
+      ],
+      [
+       0,
+       1525
+      ],
+      [
+       0,
+       610
+      ],
+      [
+       305,
+       610
+      ]
+     ]
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "vertices_mm",
+      "source": "text+figure",
+      "evidence": "The clause gives the minima; the dashed outline shows a 915-mm-wide crossbar and stem, 305-mm lateral extensions on each side of the stem, and a 610-mm stem projection below the crossbar, all within 1525 × 1525 mm."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n2",
+     "b": "n3",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Include both modeled obstruction classes, solid walls and base cabinets."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "construct_free_area",
+    "args": {
+     "spaces": "n1",
+     "obstacles": "n5"
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n5"
+    ],
+    "provenance": []
+   },
+   {
+    "id": "n7",
+    "tool": "place_shape",
+    "args": {
+     "regions": "n6",
+     "shape": "n4",
+     "rotation_step_deg": 1,
+     "step_mm": 5
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n6",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "rotation_step_deg",
+      "source": "default",
+      "evidence": "1-degree numerical search resolution; no prescribed room alignment."
+     },
+     {
+      "arg": "step_mm",
+      "source": "default",
+      "evidence": "5-mm translation search resolution; not a regulatory tolerance."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "check_exists",
+    "args": {
+     "input": "n7",
+     "requirement": "A clear T-shaped space within a 1525 mm minimum square, with 915 mm minimum arm and base widths, 305 mm minimum clearance on each arm, and 610 mm minimum clearance at the base."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "requirement",
+      "source": "text+figure",
+      "evidence": "304.3.2 and Figure 304.3.2 define the minimum T-shaped clear space."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n8"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [
+    "p106_f9.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__304.3.2#r1 - T-Shaped Space\n\n304.3.2 T-Shaped Space.  The turning space shall be a T-shaped space within a 60 inch (1525 mm) \nsquare minimum with arms and base 36 inches (915 mm) wide minimum.  Each arm of the T shall be \nclear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of \nobstructions 24 inches (610 mm) minimum.  The space shall be permitted to include knee and toe \nclearance complying with 306 only at the end of either the base or one arm.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum. Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.\n\nAttached figure(s):\n- Figure 304.3.2 T-Shaped Turning Space\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcWall\": {\n  \"count\": 5,\n  \"examples\": [\n   \"W-R-1\",\n   \"W-R-2\",\n   \"W-R-3\",\n   \"W-R-4\",\n   \"W-R-5\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcFurniture\": {\n  \"count\": 2,\n  \"examples\": [\n   \"CB-2a\",\n   \"CB-2b\"\n  ],\n  \"predefined_types\": [\n   \"Base cabinet\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"R-1\",\n   \"R-2\",\n   \"R-3\",\n   \"R-4\",\n   \"R-5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p106_f9.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IfcSpace represents candidate room footprints in the inventory."
+     }
+    ]
+   },
+   "result": "5 elements: R-1#33, R-2#89, R-3#183, R-4#249, R-5#303"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists five solid walls as potential obstructions."
+     }
+    ]
+   },
+   "result": "5 elements: W-R-1#75, W-R-2#130, W-R-3#236, W-R-4#290, W-R-5#356"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcFurniture",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists two base cabinets as potential obstructions."
+     }
+    ]
+   },
+   "result": "2 elements: CB-2a#150, CB-2b#170"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "construct_shape",
+   "args": {
+    "vertices_mm": [
+     [
+      305,
+      0
+     ],
+     [
+      1220,
+      0
+     ],
+     [
+      1220,
+      610
+     ],
+     [
+      1525,
+      610
+     ],
+     [
+      1525,
+      1525
+     ],
+     [
+      0,
+      1525
+     ],
+     [
+      0,
+      610
+     ],
+     [
+      305,
+      610
+     ]
+    ],
+    "provenance": [
+     {
+      "arg": "vertices_mm",
+      "source": "text+figure",
+      "evidence": "The clause gives the minima; the dashed outline shows a 915-mm-wide crossbar and stem, 305-mm lateral extensions on each side of the stem, and a 610-mm stem projection below the crossbar, all within 1525 × 1525 mm."
+     }
+    ]
+   },
+   "result": "1 regions: shape: 1.95 m2 {'local': True, 'area_m2': 1.954, 'bbox_mm': [1525.0, 1525.0], 'vertices': 8}"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "combine_sets",
+   "args": {
+    "a": "n2",
+    "b": "n3",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Include both modeled obstruction classes, solid walls and base cabinets."
+     }
+    ]
+   },
+   "result": "7 elements: W-R-1#75, W-R-2#130, CB-2a#150, CB-2b#170, W-R-3#236, W-R-4#290, W-R-5#356"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "construct_free_area",
+   "args": {
+    "spaces": "n1",
+    "obstacles": "n5",
+    "provenance": []
+   },
+   "result": "5 regions: R-1#33: 2.56 m2 {'area_m2': 2.56, 'obstacles_subtracted': 7}; R-2#89: 2.2 m2 {'area_m2': 2.2, 'obstacles_subtracted': 7}; R-3#183: 2.02 m2 {'area_m2': 2.02, 'obstacles_subtracted': 7}; R-4#249: 4.35 m2 {'area_m2': 4.35, 'obstacles_subtracted': 7}; R-5#303: 3.52 m2 {'area_m2': 3.52, 'obstacles_subtracted': 7}"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "place_shape",
+   "args": {
+    "regions": "n6",
+    "shape": "n4",
+    "rotation_step_deg": 1,
+    "step_mm": 5,
+    "provenance": [
+     {
+      "arg": "rotation_step_deg",
+      "source": "default",
+      "evidence": "1-degree numerical search resolution; no prescribed room alignment."
+     },
+     {
+      "arg": "step_mm",
+      "source": "default",
+      "evidence": "5-mm translation search resolution; not a regulatory tolerance."
+     }
+    ]
+   },
+   "result": "5 regions: R-1#33: 1.95 m2 {'fits': True, 'rotation_deg': 0.0}; R-2#89: 1.95 m2 {'fits': True, 'rotation_deg': 0.0}; R-3#183: none {'fits': False, 'rotation_deg': None}; R-4#249: none {'fits': False, 'rotation_deg': None}; R-5#303: 1.95 m2 {'fits': True, 'rotation_deg': 89.0}"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "check_exists",
+   "args": {
+    "input": "n7",
+    "requirement": "A clear T-shaped space within a 1525 mm minimum square, with 915 mm minimum arm and base widths, 305 mm minimum clearance on each arm, and 610 mm minimum clearance at the base.",
+    "provenance": [
+     {
+      "arg": "requirement",
+      "source": "text+figure",
+      "evidence": "304.3.2 and Figure 304.3.2 define the minimum T-shaped clear space."
+     }
+    ]
+   },
+   "result": "5 checked, 2 fail. R-1#33: present -> PASS; R-2#89: present -> PASS; R-3#183: none -> FAIL; R-4#249: none -> FAIL; R-5#303: present -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 33, \"guid\": \"1cDmjjhir289UKw_XGZ8XZ\", \"class\": \"IfcSpace\", \"name\": \"R-1\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Room 1\", \"psets\": {}}, {\"id\": 89, \"guid\": \"3uWkiIQx54YuGLEP3sQ802\", \"class\": \"IfcSpace\", \"name\": \"R-2\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Room 2\", \"psets\": {}}, {\"id\": 183, \"guid\": \"1gQI0jP09EkQXJIz8ANl_k\", \"class\": \"IfcSpace\", \"name\": \"R-3\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Room 3\", \"psets\": {}}, {\"id\": 249, \"guid\": \"1G0euMPyDFWPCPms_ShdtC\", \"class\": \"IfcSpace\", \"name\": \"R-4\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Corridor 4\", \"psets\": {}}, {\"id\": 303, \"guid\": \"1NCnxeJP94yelKfBmOaAFv\", \"class\": \"IfcSpace\", \"name\": \"R-5\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Corridor 5\", \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n3"
+   },
+   "result": "[{\"id\": 150, \"guid\": \"25zgBCEEH9YhdXpGPQZWso\", \"class\": \"IfcFurniture\", \"name\": \"CB-2a\", \"predefined_type\": \"Base cabinet\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 170, \"guid\": \"0NpuC2leP439eeAbg21UPV\", \"class\": \"IfcFurniture\", \"name\": \"CB-2b\", \"predefined_type\": \"Base cabinet\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n8"
+    ],
+    "interpretation": "In the absence of a scope hint, treat all five IfcSpace footprints as candidates without assuming that accessibility scoping requires a turning space in each one. Subtract modeled wall and cabinet footprints and search for a placement of the minimum T polygon wholly within each remaining free-floor region. R-1, R-2, and R-5 have a valid placement; the search found none for R-3 or R-4.",
+    "figure_findings": "The 1525 mm dimensions span the overall T in both directions, not a fully clear square. The two 305 mm dimensions run from the stem edges to the outer ends of the crossbar, and the 610 mm dimension runs from the underside of the crossbar to the end of the stem; the crossbar and stem are each 915 mm wide.",
+    "limitations": "The 5 mm translation grid and 1-degree rotation grid can miss tight fits; a failed search does not prove that no placement exists. No Section 306 clearance was verified or credited: the tools do not verify compliant knee/toe clearance and restrict its overlap to the end of just one arm or the base. Geometry results do not establish where a turning space is required."
+   }
+  }
+ ],
+ "interpretation": "In the absence of a scope hint, treat all five IfcSpace footprints as candidates without assuming that accessibility scoping requires a turning space in each one. Subtract modeled wall and cabinet footprints and search for a placement of the minimum T polygon wholly within each remaining free-floor region. R-1, R-2, and R-5 have a valid placement; the search found none for R-3 or R-4.",
+ "figure_findings": "The 1525 mm dimensions span the overall T in both directions, not a fully clear square. The two 305 mm dimensions run from the stem edges to the outer ends of the crossbar, and the 610 mm dimension runs from the underside of the crossbar to the end of the stem; the crossbar and stem are each 915 mm wide.",
+ "limitations": "The 5 mm translation grid and 1-degree rotation grid can miss tight fits; a failed search does not prove that no placement exists. No Section 306 clearance was verified or credited: the tools do not verify compliant knee/toe clearance and restrict its overlap to the end of just one arm or the base. Geometry results do not establish where a turning space is required.",
+ "trace_errors": {}
+}

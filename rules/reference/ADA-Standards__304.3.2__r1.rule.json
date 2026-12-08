@@ -1,0 +1,153 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "clause_id": "ADA-Standards__304.3.2#r1",
+  "clause_title": "T-shaped turning space",
+  "interpretation": "Hand-written reference graph (expert baseline). Free floor area of each room (minus furniture); the T of Figure 304.3.2 is built as a polygon and placed by position and 90-degree rotation search.",
+  "figure_findings": "Figure 304.3.2: 60 x 60 envelope; arms are the full-width band 36 (915) deep; base 36 (915) wide, centred, extends 24 (610) below the arms; arms overhang the base 12 (305) each side.",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcSpace"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "rooms"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcFurniture"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "obstructions"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "construct_free_area",
+      "args": {
+        "spaces": "n1",
+        "obstacles": "n2"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n1",
+        "n2"
+      ],
+      "provenance": []
+    },
+    {
+      "id": "n4",
+      "tool": "construct_shape",
+      "args": {
+        "vertices_mm": [
+          [
+            305,
+            0
+          ],
+          [
+            1220,
+            0
+          ],
+          [
+            1220,
+            610
+          ],
+          [
+            1525,
+            610
+          ],
+          [
+            1525,
+            1525
+          ],
+          [
+            0,
+            1525
+          ],
+          [
+            0,
+            610
+          ],
+          [
+            305,
+            610
+          ]
+        ]
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "vertices_mm",
+          "source": "figure",
+          "evidence": "Figure 304.3.2: arms 915 deep full width, base 915 wide x 610, overhang 305"
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "tool": "place_shape",
+      "args": {
+        "regions": "n3",
+        "shape": "n4",
+        "rotation_step_deg": 90
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n3",
+        "n4"
+      ],
+      "provenance": [
+        {
+          "arg": "rotation_step_deg",
+          "source": "default",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "n6",
+      "tool": "check_exists",
+      "args": {
+        "input": "n5",
+        "requirement": "T-shaped turning space within 1525 square (304.3.2)"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n5"
+      ],
+      "provenance": [
+        {
+          "arg": "requirement",
+          "source": "text",
+          "evidence": "304.3.2"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "n6"
+  ]
+}

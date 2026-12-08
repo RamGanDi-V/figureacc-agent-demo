@@ -1,0 +1,145 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "clause_id": "ADA-Standards__404.2.4.1#r1",
+  "clause_title": "Front approach, pull side",
+  "interpretation": "Hand-written reference graph (expert baseline).",
+  "figure_findings": "Figure 404.2.4.1: each clearance is a rectangle from the wall face on the approach side, spanning the full doorway from the hinge-side jamb to the stated distance beyond the latch-side jamb (hinge-side push: beyond the hinge side).",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcDoor"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "swinging doors"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcFurniture"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "obstructions"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcWall"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "obstructions"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "tool": "combine_sets",
+      "args": {
+        "a": "n2",
+        "b": "n3",
+        "op": "union"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n2",
+        "n3"
+      ],
+      "provenance": []
+    },
+    {
+      "id": "n5",
+      "tool": "construct_door_rect",
+      "args": {
+        "anchors": "n1",
+        "side": "swing",
+        "from_ref": "hinge_jamb",
+        "from_mm": 0,
+        "to_ref": "latch_jamb",
+        "to_mm": 455,
+        "depth_mm": 1525
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n1"
+      ],
+      "provenance": [
+        {
+          "arg": "side",
+          "source": "text",
+          "evidence": "Table: pull / push"
+        },
+        {
+          "arg": "from_ref",
+          "source": "figure",
+          "evidence": "Fig. (a): space spans the doorway from the hinge jamb"
+        },
+        {
+          "arg": "from_mm",
+          "source": "figure",
+          "evidence": "Fig. (a): space spans the doorway from the hinge jamb"
+        },
+        {
+          "arg": "to_ref",
+          "source": "text+figure",
+          "evidence": "beyond latch side"
+        },
+        {
+          "arg": "to_mm",
+          "source": "text",
+          "evidence": "Table, parallel"
+        },
+        {
+          "arg": "depth_mm",
+          "source": "text",
+          "evidence": "Table, perpendicular"
+        }
+      ]
+    },
+    {
+      "id": "n6",
+      "tool": "check_region_clear",
+      "args": {
+        "regions": "n5",
+        "obstacles": "n4",
+        "requirement": "Front approach, pull side: 1525 x (doorway + 455) (404.2.4.1)"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n5",
+        "n4"
+      ],
+      "provenance": []
+    }
+  ],
+  "outputs": [
+    "n6"
+  ]
+}

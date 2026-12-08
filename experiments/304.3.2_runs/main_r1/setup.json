@@ -1,0 +1,37 @@
+{
+ "clause": {
+  "id": "ADA-Standards__304.3.2#r1",
+  "title": "T-Shaped Space",
+  "text": "304.3.2 T-Shaped Space.  The turning space shall be a T-shaped space within a 60 inch (1525 mm) \nsquare minimum with arms and base 36 inches (915 mm) wide minimum.  Each arm of the T shall be \nclear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of \nobstructions 24 inches (610 mm) minimum.  The space shall be permitted to include knee and toe \nclearance complying with 306 only at the end of either the base or one arm.",
+  "task": "The turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum. Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.",
+  "task_title": "T-shaped turning space",
+  "figures": [
+   {
+    "caption": "Figure 304.3.2 T-Shaped Turning Space"
+   }
+  ],
+  "figure_paths": [
+   "C:\\Users\\go82gov\\figureacc-agent-demo\\webdata\\docs\\src-ada-standards-pymupdf\\figures\\p106_f9.png"
+  ]
+ },
+ "reference_verdicts": {
+  "R-1": true,
+  "R-2": true,
+  "R-3": false,
+  "R-4": false,
+  "R-5": true
+ },
+ "rule": "304.3.2#r1",
+ "models": [
+  "google/gemini-3.8-flash",
+  "openai/gpt-6.2-sol",
+  "anthropic/claude-sonnet-5.5",
+  "qwen/qwen4-35b-a3b"
+ ],
+ "conditions": [
+  "text",
+  "text+figure"
+ ],
+ "repeats": 6,
+ "neutral_desc": false
+}

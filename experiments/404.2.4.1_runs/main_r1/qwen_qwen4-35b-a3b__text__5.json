@@ -1,0 +1,441 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "repeat": 5,
+  "ok": true,
+  "verdicts": "{\"D-1\": true, \"D-2\": false, \"D-3\": true, \"D-4\": true, \"D-5\": true, \"D-6\": true}",
+  "elem_acc": 1.0,
+  "tp": 1,
+  "fp": 0,
+  "fn": 0,
+  "tn": 5,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "swing/hinge_jamb/0/latch_jamb/455/1525",
+  "key_ok": true,
+  "threshold": null,
+  "threshold_max": null,
+  "operator": null,
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "'Pull' side = the side the leaf opens toward (swing side)",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > select_by_class > construct_door_rect > select_by_class > combine_sets > check_region_clear",
+  "nodes": 6,
+  "explored": 6,
+  "tool_errors": 0,
+  "steps": 6,
+  "malformed_provenance": 0,
+  "input_tokens": 99813,
+  "output_tokens": 3139,
+  "figure_findings": "none",
+  "seconds": 29.9
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 7,
+    "model_data": 6,
+    "default": 3
+   },
+   "total": 16,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__404.2.4.1#r1",
+  "clause_title": "Swinging Doors and Gates",
+  "interpretation": "For every swinging door, the front-approach pull-side maneuvering clearance from Table 404.2.4.1 was modelled as a rectangular floor region on the pull (swing) side of the door: 1525 mm (60 in) deep perpendicular to the doorway, measured from the wall face on the pull side, spanning the full clear width of the doorway from the hinge-side jamb and extending 455 mm (18 in) beyond the latch-side jamb. Each region was checked for obstruction (zero tolerance) against the model's walls and furniture. Result: D-1, D-3, D-4, D-5 and D-6 comply; D-2 fails because cabinet CB-2 intrudes into its required clearance.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDoor"
+    },
+    "stage": "select",
+    "rationale": "First, select the doors and the potential obstacles (cabinets):",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause applies to 'Swinging doors and gates'; model inventory lists IfcDoor (D-1..D-6)"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcFurniture"
+    },
+    "stage": "select",
+    "rationale": "First, select the doors and the potential obstacles (cabinets):",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IfcFurniture (CB-2..CB-6, Cabinet) are the only floor-standing obstacles in the inventory"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "construct_door_rect",
+    "args": {
+     "anchors": "n1",
+     "side": "swing",
+     "from_ref": "hinge_jamb",
+     "from_mm": 0,
+     "to_ref": "latch_jamb",
+     "to_mm": 455,
+     "depth_mm": 1525
+    },
+    "stage": "construct",
+    "rationale": "Now construct the required maneuvering-clearance rectangle at the pull (swing) side of each door: 1525 mm deep perpendicular to the doorway, spanning the doorway and 455 mm beyond the latch-side jamb:",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "anchors",
+      "source": "model_data",
+      "evidence": "door node n1 from IFC inventory"
+     },
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "'Pull' side = the side the leaf opens toward (swing side)"
+     },
+     {
+      "arg": "from_ref/from_mm",
+      "source": "text",
+      "evidence": "Table: parallel clearance measured beyond latch side; rectangle spans full doorway from hinge-side jamb"
+     },
+     {
+      "arg": "from_mm=0",
+      "source": "text",
+      "evidence": "Rectangle starts at hinge-side jamb (doorway clear width included)"
+     },
+     {
+      "arg": "to_ref/to_mm",
+      "source": "text",
+      "evidence": "'18 inches (455 mm)' parallel beyond latch side"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "'60 inches (1525 mm)' minimum perpendicular to doorway"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "All 6 doors got a maneuvering region. Now check that each region is unobstructed, including walls in case another wall intrudes into the pull-side area:",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "default",
+      "evidence": "No other wall should obstruct the clearance area; walls included as obstacles to be thorough"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n2",
+     "b": "n4",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "cabinets CB-2..CB-6 from node n2"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "walls W-1..W-7 from node n4"
+     },
+     {
+      "arg": "op",
+      "source": "default",
+      "evidence": "obstacles are any element whose footprint overlaps the clearance region"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "check_region_clear",
+    "args": {
+     "regions": "n3",
+     "obstacles": "n5",
+     "requirement": "Front approach, pull side: 60 in (1525 mm) perpendicular to doorway and 18 in (455 mm) parallel beyond latch side must be clear",
+     "tolerance_mm2": 0
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n3",
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "maneuvering rectangles n3 built from Table 404.2.4.1 dimensions"
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "union of cabinets and walls (n5)"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "'From front | Pull | 60 inches (1525 mm) | 18 inches (455 mm)'"
+     },
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "No tolerance stated in clause; zero overlap allowed"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n6"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__404.2.4.1#r1 - Swinging Doors and Gates\n\n404.2.4.1 Swinging Doors and Gates.  Swinging doors and gates shall have maneuvering clearances complying with Table 404.2.4.1.\nTable 404.2.4.1 Maneuvering Clearances at Manual Swinging Doors and Gates\nColumns: Approach Direction | Door or Gate Side | Minimum Maneuvering Clearance Perpendicular to Doorway | Minimum Maneuvering Clearance Parallel to Doorway (beyond latch side unless noted)\nFrom front | Pull | 60 inches (1525 mm) | 18 inches (455 mm)\nFrom front | Push | 48 inches (1220 mm) | 0 inches (0 mm) (1)\nFrom hinge side | Pull | 60 inches (1525 mm) | 36 inches (915 mm)\nFrom hinge side | Pull | 54 inches (1370 mm) | 42 inches (1065 mm)\nFrom hinge side | Push | 42 inches (1065 mm) (2) | 22 inches (560 mm) (3)\nFrom latch side | Pull | 48 inches (1220 mm) (4) | 24 inches (610 mm)\nFrom latch side | Push | 42 inches (1065 mm) (4) | 24 inches (610 mm)\n1. Add 12 inches (305 mm) if closer and latch are provided.\n2. Add 6 inches (150 mm) if closer and latch are provided.\n3. Beyond hinge side.\n4. Add 6 inches (150 mm) if closer is provided.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nManeuvering clearance for a front approach to the pull side of the door: 60 inches (1525 mm) perpendicular to the doorway and 18 inches (455 mm) parallel to the doorway (Table 404.2.4.1).\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcDoor\": {\n  \"count\": 6,\n  \"examples\": [\n   \"D-1\",\n   \"D-2\",\n   \"D-3\",\n   \"D-4\",\n   \"D-5\",\n   \"D-6\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 7,\n  \"examples\": [\n   \"W-1\",\n   \"W-2\",\n   \"W-3\",\n   \"W-4\",\n   \"W-5\",\n   \"W-6\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcFurniture\": {\n  \"count\": 5,\n  \"examples\": [\n   \"CB-2\",\n   \"CB-3\",\n   \"CB-4\",\n   \"CB-5\",\n   \"CB-6\"\n  ],\n  \"predefined_types\": [\n   \"Cabinet\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 2,\n  \"examples\": [\n   \"Room-N\",\n   \"Corr-S\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "assistant",
+   "text": "I'll operationalise this front-approach pull-side maneuvering clearance: build the required rectangle (1525 mm perpendicular to the doorway on the pull side, extending 455 mm beyond the latch-side jamb across the full doorway width) for each door, then check it is unobstructed.\n\nFirst, select the doors and the potential obstacles (cabinets):"
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDoor",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause applies to 'Swinging doors and gates'; model inventory lists IfcDoor (D-1..D-6)"
+     }
+    ]
+   },
+   "result": "6 elements: D-1#291, D-2#380, D-3#488, D-4#596, D-5#704, D-6#812"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcFurniture",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IfcFurniture (CB-2..CB-6, Cabinet) are the only floor-standing obstacles in the inventory"
+     }
+    ]
+   },
+   "result": "5 elements: CB-2#402, CB-3#510, CB-4#618, CB-5#726, CB-6#834"
+  },
+  {
+   "role": "assistant",
+   "text": "Now construct the required maneuvering-clearance rectangle at the pull (swing) side of each door: 1525 mm deep perpendicular to the doorway, spanning the doorway and 455 mm beyond the latch-side jamb:"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "construct_door_rect",
+   "args": {
+    "anchors": "n1",
+    "side": "swing",
+    "from_ref": "hinge_jamb",
+    "from_mm": 0,
+    "to_ref": "latch_jamb",
+    "to_mm": 455,
+    "depth_mm": 1525,
+    "provenance": [
+     {
+      "arg": "anchors",
+      "source": "model_data",
+      "evidence": "door node n1 from IFC inventory"
+     },
+     {
+      "arg": "side",
+      "source": "text",
+      "evidence": "'Pull' side = the side the leaf opens toward (swing side)"
+     },
+     {
+      "arg": "from_ref/from_mm",
+      "source": "text",
+      "evidence": "Table: parallel clearance measured beyond latch side; rectangle spans full doorway from hinge-side jamb"
+     },
+     {
+      "arg": "from_mm=0",
+      "source": "text",
+      "evidence": "Rectangle starts at hinge-side jamb (doorway clear width included)"
+     },
+     {
+      "arg": "to_ref/to_mm",
+      "source": "text",
+      "evidence": "'18 inches (455 mm)' parallel beyond latch side"
+     },
+     {
+      "arg": "depth_mm",
+      "source": "text",
+      "evidence": "'60 inches (1525 mm)' minimum perpendicular to doorway"
+     }
+    ]
+   },
+   "result": "6 regions: D-1#291: 2.17 m2 {'side': 'swing', 'length_mm': 1420.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-2#380: 2.17 m2 {'side': 'swing', 'length_mm': 1420.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-3#488: 2.17 m2 {'side': 'swing', 'length_mm': 1420.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-4#596: 2.17 m2 {'side': 'swing', 'length_mm': 1420.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-5#704: 2.17 m2 {'side': 'swing', 'length_mm': 1420.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}; D-6#812: 2.17 m2 {'side': 'swing', 'length_mm': 1420.0, 'depth_mm': 1525, 'doorway_mm': 965.0, 'operation': 'SINGLE_SWING_LEFT'}"
+  },
+  {
+   "role": "assistant",
+   "text": "All 6 doors got a maneuvering region. Now check that each region is unobstructed, including walls in case another wall intrudes into the pull-side area:"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "default",
+      "evidence": "No other wall should obstruct the clearance area; walls included as obstacles to be thorough"
+     }
+    ]
+   },
+   "result": "7 elements: W-1#81, W-2#102, W-3#122, W-4#142, W-5#162, W-6#182, W-7#202"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "combine_sets",
+   "args": {
+    "a": "n2",
+    "b": "n4",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "cabinets CB-2..CB-6 from node n2"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "walls W-1..W-7 from node n4"
+     },
+     {
+      "arg": "op",
+      "source": "default",
+      "evidence": "obstacles are any element whose footprint overlaps the clearance region"
+     }
+    ]
+   },
+   "result": "12 elements: W-1#81, W-2#102, W-3#122, W-4#142, W-5#162, W-6#182, W-7#202, CB-2#402, CB-3#510, CB-4#618, CB-5#726, CB-6#834"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "check_region_clear",
+   "args": {
+    "regions": "n3",
+    "obstacles": "n5",
+    "requirement": "Front approach, pull side: 60 in (1525 mm) perpendicular to doorway and 18 in (455 mm) parallel beyond latch side must be clear",
+    "tolerance_mm2": 0,
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "maneuvering rectangles n3 built from Table 404.2.4.1 dimensions"
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "union of cabinets and walls (n5)"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "'From front | Pull | 60 inches (1525 mm) | 18 inches (455 mm)'"
+     },
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "No tolerance stated in clause; zero overlap allowed"
+     }
+    ]
+   },
+   "result": "6 checked, 1 fail. D-1#291: clear -> PASS; D-2#380: CB-2 -> FAIL; D-3#488: clear -> PASS; D-4#596: clear -> PASS; D-5#704: clear -> PASS; D-6#812: clear -> PASS"
+  },
+  {
+   "role": "assistant",
+   "text": "The check found one violation: cabinet CB-2 obstructs the pull-side maneuvering clearance at door D-2. Submitting the verdict:"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n6"
+    ],
+    "interpretation": "For every swinging door, the front-approach pull-side maneuvering clearance from Table 404.2.4.1 was modelled as a rectangular floor region on the pull (swing) side of the door: 1525 mm (60 in) deep perpendicular to the doorway, measured from the wall face on the pull side, spanning the full clear width of the doorway from the hinge-side jamb and extending 455 mm (18 in) beyond the latch-side jamb. Each region was checked for obstruction (zero tolerance) against the model's walls and furniture. Result: D-1, D-3, D-4, D-5 and D-6 comply; D-2 fails because cabinet CB-2 intrudes into its required clearance.",
+    "figure_findings": "none",
+    "limitations": "No figure was attached, so the rectangle geometry relies solely on the table text. All doors are SINGLE_SWING_LEFT with a single defined pull side; the check treats every door's swing side as the front-approach pull side (the alternative approach direction/push-side rows of the table are out of scope). The closer/latch addenda (notes 1-4) apply to other table rows, not to the front-approach pull row checked here. Overhead obstructions are not modelled; only floor-level footprints (walls, cabinets) were tested."
+   }
+  }
+ ],
+ "interpretation": "For every swinging door, the front-approach pull-side maneuvering clearance from Table 404.2.4.1 was modelled as a rectangular floor region on the pull (swing) side of the door: 1525 mm (60 in) deep perpendicular to the doorway, measured from the wall face on the pull side, spanning the full clear width of the doorway from the hinge-side jamb and extending 455 mm (18 in) beyond the latch-side jamb. Each region was checked for obstruction (zero tolerance) against the model's walls and furniture. Result: D-1, D-3, D-4, D-5 and D-6 comply; D-2 fails because cabinet CB-2 intrudes into its required clearance.",
+ "figure_findings": "none",
+ "limitations": "No figure was attached, so the rectangle geometry relies solely on the table text. All doors are SINGLE_SWING_LEFT with a single defined pull side; the check treats every door's swing side as the front-approach pull side (the alternative approach direction/push-side rows of the table are out of scope). The closer/latch addenda (notes 1-4) apply to other table rows, not to the front-approach pull row checked here. Overhead obstructions are not modelled; only floor-level footprints (walls, cabinets) were tested.",
+ "trace_errors": {}
+}

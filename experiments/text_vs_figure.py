@@ -101,6 +101,49 @@ RULES.update({
     "307.4#r3": {**_HR, "rule": "r3", "ifc": "samples/ada_headroom_stairs.ifc", "trap": ["GR-3", "GR-4"], "key": ("measure_height", ["datum"]), "key_ok": lambda a: a.get("datum") == "top",
                  "check_ok": lambda op, thr, mx=None: op == "<=" and thr is not None and abs(float(thr) - 685) < 1e-6},
 })
+
+
+def _is_t(v):
+    """The T of Figure 304.3.2 (any position / rotation / mirror): 1525 envelope, area 1525^2 - 2 * 305 * 610."""
+    try:
+        from shapely.geometry import Polygon
+
+        p = Polygon([(float(x), float(y)) for x, y in v])
+        if not p.is_valid:
+            return False
+        r = p.minimum_rotated_rectangle
+        c = list(r.exterior.coords)
+        sides = sorted(((c[i][0] - c[i + 1][0]) ** 2 + (c[i][1] - c[i + 1][1]) ** 2) ** 0.5 for i in range(2))
+        return all(abs(s_ - 1525) <= 15 for s_ in sides) and abs(p.area - (1525 ** 2 - 2 * 305 * 610)) <= 0.02 * 1953525
+    except Exception:
+        return False
+
+
+RULES["304.3.2#r1"] = {"doc": "ADA-Standards__304.3.2", "rule": "r1", "figure_caption": "Figure 304.3.2 T-Shaped Turning Space", "ifc": "samples/ada_turning.ifc",
+                       "trap": ["R-2", "R-5"], "key": ("construct_shape", ["vertices_mm"]), "key_ok": lambda a: _is_t(a.get("vertices_mm") or []),
+                       "check_ok": lambda op, thr, mx=None: True}
+
+
+def _door_rect_ok(side, combos):
+    """Full doorway (from the hinge-side jamb) plus the extension beyond the latch side, on the right side, with a valid (extension, depth)."""
+    def ok(a):
+        try:
+            ends = {(a.get("from_ref"), float(a.get("from_mm"))), (a.get("to_ref"), float(a.get("to_mm")))}
+            ext = [m for r, m in ends if r == "latch_jamb"]
+            return a.get("side") == side and ("hinge_jamb", 0.0) in ends and len(ext) == 1 and any(abs(ext[0] - e) < 1 and abs(float(a.get("depth_mm")) - d) <= 10 for e, d in combos)
+        except (TypeError, ValueError):
+            return False
+    return ok
+
+
+_DR = {"doc": "ADA-Standards__404.2.4.1", "figure_caption": "Figure 404.2.4.1 Maneuvering Clearances at Manual Swinging Doors and Gates", "ifc": "samples/ada_doors.ifc",
+       "hide": ["construct_clear_space"], "check_ok": lambda op, thr, mx=None: True}
+_DK = ("construct_door_rect", ["side", "from_ref", "from_mm", "to_ref", "to_mm", "depth_mm"])
+RULES.update({
+    "404.2.4.1#r1": {**_DR, "rule": "r1", "trap": ["D-2"], "key": _DK, "key_ok": _door_rect_ok("swing", [(455, 1525)])},
+    "404.2.4.1#r2": {**_DR, "rule": "r2", "trap": ["D-2"], "key": _DK, "key_ok": _door_rect_ok("swing", [(915, 1525), (1065, 1370)])},
+    "404.2.4.1#r3": {**_DR, "rule": "r3", "trap": ["D-5"], "key": _DK, "key_ok": _door_rect_ok("non_swing", [(610, 1065), (610, 1215)])},
+})
 RULE = RULES["302.2#r4"]
 TRAP = RULE["trap"]
 
@@ -351,6 +394,11 @@ def main():
     if a.neutral_desc:
         neutralize_tool_description()
     clause = load_rule(a.rule)
+    if RULE.get("hide"):  # tools whose description would encode the figure's answer: hidden in both conditions
+        from figacc.tools import REGISTRY
+
+        for t in RULE["hide"]:
+            REGISTRY.pop(t, None)
     a.ifc = a.ifc or str(ROOT / RULE.get("ifc", "samples/ada_pilot.ifc"))
     ref_graph_obj = RuleGraph.load(reference_path(a.rule))
     ref = verdicts(Model(a.ifc), ref_graph_obj)

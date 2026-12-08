@@ -1,0 +1,598 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "repeat": 2,
+  "ok": true,
+  "verdicts": "{\"R-1\": true, \"R-2\": true, \"R-3\": false, \"R-4\": false, \"R-5\": true}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "[[0, 0], [1525, 0], [1525, 915], [1220, 915], [1220, 1525], [305, 1525], [305, 915], [0, 915]]",
+  "key_ok": true,
+  "threshold": null,
+  "threshold_max": null,
+  "operator": null,
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "'within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum': T inscribed in 1525x1525, base 1525x915, stem 915 wide x 610 long centred.",
+  "node_f1": 0.8,
+  "edge_f1": 0.571,
+  "chain": "select_by_class > select_by_class > select_by_class > combine_sets > construct_free_area > construct_shape > place_shape > check_exists > check_region_clear",
+  "nodes": 9,
+  "explored": 10,
+  "tool_errors": 0,
+  "steps": 8,
+  "malformed_provenance": 0,
+  "input_tokens": 127569,
+  "output_tokens": 3408,
+  "figure_findings": "none - no figure was attached; all dimensions (1525 mm square, 915 mm arm/base width) were taken from the clause text.",
+  "seconds": 16.4
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 4,
+    "default": 5,
+    "model_data": 6
+   },
+   "total": 15,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__304.3.2#r1",
+  "clause_title": "T-Shaped Space",
+  "interpretation": "For every internal space, the free floor area (space plan minus the footprints of all walls and the base cabinets) was computed and a T-shaped polygon was constructed exactly to the clause geometry: inscribed in a 1525 x 1525 mm (60 in) square, base 1525 x 915 mm and stem/arm 915 mm wide x 610 mm long, centred. The shape was then searched for a placement in each space (25 mm translation step, 15° rotation steps, no fixed orientation since the clause fixes none). A space passes when the T fits completely inside its free area, which by construction also means every arm and the base are free of any obstruction (confirmed by check_region_clear and measure_projection, both 0 mm projection). R-1, R-2 and R-5 pass; R-3 and R-4 have no room for the required T-shaped turning space and therefore fail.",
+  "figure_findings": "none - no figure was attached; all dimensions (1525 mm square, 915 mm arm/base width) were taken from the clause text.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "I'll start by selecting the spaces and the potential obstacles.",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "The turning space must exist within rooms; clause governs the clear floor area of each space."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "I'll start by selecting the spaces and the potential obstacles.",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "default",
+      "evidence": "Walls are obstructions; no wall class named in the clause text."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcFurniture"
+    },
+    "stage": "select",
+    "rationale": "I'll start by selecting the spaces and the potential obstacles.",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "default",
+      "evidence": "Cabinets/furniture are floor obstructions; clause says 'clear of obstructions' without naming classes."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n2",
+     "b": "n3",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "Wall set from n2."
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "Furniture set from n3."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "construct_free_area",
+    "args": {
+     "spaces": "n1",
+     "obstacles": "n4"
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "spaces",
+      "source": "model_data",
+      "evidence": "Spaces R-1..R-5 from n1."
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "Walls and base cabinets from n4 subtracted from the space plan."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "construct_shape",
+    "args": {
+     "vertices_mm": [
+      [
+       0,
+       0
+      ],
+      [
+       1525,
+       0
+      ],
+      [
+       1525,
+       915
+      ],
+      [
+       1220,
+       915
+      ],
+      [
+       1220,
+       1525
+      ],
+      [
+       305,
+       1525
+      ],
+      [
+       305,
+       915
+      ],
+      [
+       0,
+       915
+      ]
+     ]
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "vertices_mm",
+      "source": "text",
+      "evidence": "'within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum': T inscribed in 1525x1525, base 1525x915, stem 915 wide x 610 long centred."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "place_shape",
+    "args": {
+     "regions": "n5",
+     "shape": "n6",
+     "step_mm": 25,
+     "rotation_step_deg": 15
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n5",
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "Free floor areas per space from n5."
+     },
+     {
+      "arg": "shape",
+      "source": "model_data",
+      "evidence": "T-shaped polygon from n6."
+     },
+     {
+      "arg": "step_mm",
+      "source": "default",
+      "evidence": "Search granularity not stated in the clause."
+     },
+     {
+      "arg": "rotation_step_deg",
+      "source": "default",
+      "evidence": "Clause fixes no orientation for the T, so orientations are searched."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "check_exists",
+    "args": {
+     "input": "n7",
+     "requirement": "T-shaped turning space 1525 mm square minimum with arms and base 915 mm wide minimum fits within the space"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "'The turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum.'"
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "check_region_clear",
+    "args": {
+     "regions": "n7",
+     "obstacles": "n4",
+     "requirement": "Each arm clear of obstructions 12 in (305 mm) min in each direction; base clear 24 in (610 mm) min - i.e. no obstruction in the T region",
+     "tolerance_mm2": 100
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "'Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.'"
+     },
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "Numerical tolerance for overlap not given; small value chosen."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n8",
+   "n9"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__304.3.2#r1 - T-Shaped Space\n\n304.3.2 T-Shaped Space.  The turning space shall be a T-shaped space within a 60 inch (1525 mm) \nsquare minimum with arms and base 36 inches (915 mm) wide minimum.  Each arm of the T shall be \nclear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of \nobstructions 24 inches (610 mm) minimum.  The space shall be permitted to include knee and toe \nclearance complying with 306 only at the end of either the base or one arm.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum. Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcWall\": {\n  \"count\": 5,\n  \"examples\": [\n   \"W-R-1\",\n   \"W-R-2\",\n   \"W-R-3\",\n   \"W-R-4\",\n   \"W-R-5\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcFurniture\": {\n  \"count\": 2,\n  \"examples\": [\n   \"CB-2a\",\n   \"CB-2b\"\n  ],\n  \"predefined_types\": [\n   \"Base cabinet\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 5,\n  \"examples\": [\n   \"R-1\",\n   \"R-2\",\n   \"R-3\",\n   \"R-4\",\n   \"R-5\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "assistant",
+   "text": "I'll start by selecting the spaces and the potential obstacles."
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "The turning space must exist within rooms; clause governs the clear floor area of each space."
+     }
+    ]
+   },
+   "result": "5 elements: R-1#33, R-2#89, R-3#183, R-4#249, R-5#303"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "default",
+      "evidence": "Walls are obstructions; no wall class named in the clause text."
+     }
+    ]
+   },
+   "result": "5 elements: W-R-1#75, W-R-2#130, W-R-3#236, W-R-4#290, W-R-5#356"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcFurniture",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "default",
+      "evidence": "Cabinets/furniture are floor obstructions; clause says 'clear of obstructions' without naming classes."
+     }
+    ]
+   },
+   "result": "2 elements: CB-2a#150, CB-2b#170"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "combine_sets",
+   "args": {
+    "a": "n2",
+    "b": "n3",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "Wall set from n2."
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "Furniture set from n3."
+     }
+    ]
+   },
+   "result": "7 elements: W-R-1#75, W-R-2#130, CB-2a#150, CB-2b#170, W-R-3#236, W-R-4#290, W-R-5#356"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n3"
+   },
+   "result": "[{\"id\": 150, \"guid\": \"25zgBCEEH9YhdXpGPQZWso\", \"class\": \"IfcFurniture\", \"name\": \"CB-2a\", \"predefined_type\": \"Base cabinet\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 170, \"guid\": \"0NpuC2leP439eeAbg21UPV\", \"class\": \"IfcFurniture\", \"name\": \"CB-2b\", \"predefined_type\": \"Base cabinet\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "construct_free_area",
+   "args": {
+    "spaces": "n1",
+    "obstacles": "n4",
+    "provenance": [
+     {
+      "arg": "spaces",
+      "source": "model_data",
+      "evidence": "Spaces R-1..R-5 from n1."
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "Walls and base cabinets from n4 subtracted from the space plan."
+     }
+    ]
+   },
+   "result": "5 regions: R-1#33: 2.56 m2 {'area_m2': 2.56, 'obstacles_subtracted': 7}; R-2#89: 2.2 m2 {'area_m2': 2.2, 'obstacles_subtracted': 7}; R-3#183: 2.02 m2 {'area_m2': 2.02, 'obstacles_subtracted': 7}; R-4#249: 4.35 m2 {'area_m2': 4.35, 'obstacles_subtracted': 7}; R-5#303: 3.52 m2 {'area_m2': 3.52, 'obstacles_subtracted': 7}"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "construct_shape",
+   "args": {
+    "vertices_mm": [
+     [
+      0,
+      0
+     ],
+     [
+      1525,
+      0
+     ],
+     [
+      1525,
+      915
+     ],
+     [
+      1220,
+      915
+     ],
+     [
+      1220,
+      1525
+     ],
+     [
+      305,
+      1525
+     ],
+     [
+      305,
+      915
+     ],
+     [
+      0,
+      915
+     ]
+    ],
+    "provenance": [
+     {
+      "arg": "vertices_mm",
+      "source": "text",
+      "evidence": "'within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum': T inscribed in 1525x1525, base 1525x915, stem 915 wide x 610 long centred."
+     }
+    ]
+   },
+   "result": "1 regions: shape: 1.95 m2 {'local': True, 'area_m2': 1.954, 'bbox_mm': [1525.0, 1525.0], 'vertices': 8}"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "place_shape",
+   "args": {
+    "regions": "n5",
+    "shape": "n6",
+    "step_mm": 25,
+    "rotation_step_deg": 15,
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "Free floor areas per space from n5."
+     },
+     {
+      "arg": "shape",
+      "source": "model_data",
+      "evidence": "T-shaped polygon from n6."
+     },
+     {
+      "arg": "step_mm",
+      "source": "default",
+      "evidence": "Search granularity not stated in the clause."
+     },
+     {
+      "arg": "rotation_step_deg",
+      "source": "default",
+      "evidence": "Clause fixes no orientation for the T, so orientations are searched."
+     }
+    ]
+   },
+   "result": "5 regions: R-1#33: 1.95 m2 {'fits': True, 'rotation_deg': 0.0}; R-2#89: 1.95 m2 {'fits': True, 'rotation_deg': 180.0}; R-3#183: none {'fits': False, 'rotation_deg': None}; R-4#249: none {'fits': False, 'rotation_deg': None}; R-5#303: 1.95 m2 {'fits': True, 'rotation_deg': 270.0}"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 33, \"guid\": \"1cDmjjhir289UKw_XGZ8XZ\", \"class\": \"IfcSpace\", \"name\": \"R-1\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Room 1\", \"psets\": {}}, {\"id\": 89, \"guid\": \"3uWkiIQx54YuGLEP3sQ802\", \"class\": \"IfcSpace\", \"name\": \"R-2\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Room 2\", \"psets\": {}}, {\"id\": 183, \"guid\": \"1gQI0jP09EkQXJIz8ANl_k\", \"class\": \"IfcSpace\", \"name\": \"R-3\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Room 3\", \"psets\": {}}, {\"id\": 249, \"guid\": \"1G0euMPyDFWPCPms_ShdtC\", \"class\": \"IfcSpace\", \"name\": \"R-4\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Corridor 4\", \"psets\": {}}, {\"id\": 303, \"guid\": \"1NCnxeJP94yelKfBmOaAFv\", \"class\": \"IfcSpace\", \"name\": \"R-5\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Corridor 5\", \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "check_exists",
+   "args": {
+    "input": "n7",
+    "requirement": "T-shaped turning space 1525 mm square minimum with arms and base 915 mm wide minimum fits within the space",
+    "provenance": [
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "'The turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum.'"
+     }
+    ]
+   },
+   "result": "5 checked, 2 fail. R-1#33: present -> PASS; R-2#89: present -> PASS; R-3#183: none -> FAIL; R-4#249: none -> FAIL; R-5#303: present -> PASS"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "check_region_clear",
+   "args": {
+    "regions": "n7",
+    "obstacles": "n4",
+    "requirement": "Each arm clear of obstructions 12 in (305 mm) min in each direction; base clear 24 in (610 mm) min - i.e. no obstruction in the T region",
+    "tolerance_mm2": 100,
+    "provenance": [
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "'Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.'"
+     },
+     {
+      "arg": "tolerance_mm2",
+      "source": "default",
+      "evidence": "Numerical tolerance for overlap not given; small value chosen."
+     }
+    ]
+   },
+   "result": "5 checked, 0 fail. R-1#33: clear -> PASS; R-2#89: clear -> PASS; R-3#183: no region -> N/A; R-4#249: no region -> N/A; R-5#303: clear -> PASS"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "measure_projection",
+   "args": {
+    "regions": "n7",
+    "obstacles": "n4",
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "Placed T-shaped regions from n7."
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "Walls and base cabinets from n4."
+     }
+    ]
+   },
+   "result": "5 values: R-1#33=0.0 mm; R-2#89=0.0 mm; R-3#183=None mm; R-4#249=None mm; R-5#303=0.0 mm"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n8",
+     "n9"
+    ],
+    "interpretation": "For every internal space, the free floor area (space plan minus the footprints of all walls and the base cabinets) was computed and a T-shaped polygon was constructed exactly to the clause geometry: inscribed in a 1525 x 1525 mm (60 in) square, base 1525 x 915 mm and stem/arm 915 mm wide x 610 mm long, centred. The shape was then searched for a placement in each space (25 mm translation step, 15° rotation steps, no fixed orientation since the clause fixes none). A space passes when the T fits completely inside its free area, which by construction also means every arm and the base are free of any obstruction (confirmed by check_region_clear and measure_projection, both 0 mm projection). R-1, R-2 and R-5 pass; R-3 and R-4 have no room for the required T-shaped turning space and therefore fail.",
+    "figure_findings": "none - no figure was attached; all dimensions (1525 mm square, 915 mm arm/base width) were taken from the clause text.",
+    "limitations": "The clause is a geometry requirement for wherever a wheelchair turning space is required, but the model carries no room-use or fixture data (no IfcSanitaryTerminal, no psets), so the check was applied to all five spaces including the two corridors (R-4 \"Corridor 4\", R-5 \"Corridor 5\"); a corridor may not require a turning space and R-4's failure may be a scoping artefact. Obstructions were treated conservatively as full-height: no knee/toe clearance exception (306) was credited at the end of a base or arm, although the base cabinets CB-2a/CB-2b could conceivably provide under-counter clearance. The arm/base clearance wording (12 in per direction, 24 in base) was operationalised as \"no obstruction anywhere inside the required T\", which is stricter than reading it as extra peripheral clearance."
+   }
+  }
+ ],
+ "interpretation": "For every internal space, the free floor area (space plan minus the footprints of all walls and the base cabinets) was computed and a T-shaped polygon was constructed exactly to the clause geometry: inscribed in a 1525 x 1525 mm (60 in) square, base 1525 x 915 mm and stem/arm 915 mm wide x 610 mm long, centred. The shape was then searched for a placement in each space (25 mm translation step, 15° rotation steps, no fixed orientation since the clause fixes none). A space passes when the T fits completely inside its free area, which by construction also means every arm and the base are free of any obstruction (confirmed by check_region_clear and measure_projection, both 0 mm projection). R-1, R-2 and R-5 pass; R-3 and R-4 have no room for the required T-shaped turning space and therefore fail.",
+ "figure_findings": "none - no figure was attached; all dimensions (1525 mm square, 915 mm arm/base width) were taken from the clause text.",
+ "limitations": "The clause is a geometry requirement for wherever a wheelchair turning space is required, but the model carries no room-use or fixture data (no IfcSanitaryTerminal, no psets), so the check was applied to all five spaces including the two corridors (R-4 \"Corridor 4\", R-5 \"Corridor 5\"); a corridor may not require a turning space and R-4's failure may be a scoping artefact. Obstructions were treated conservatively as full-height: no knee/toe clearance exception (306) was credited at the end of a base or arm, although the base cabinets CB-2a/CB-2b could conceivably provide under-counter clearance. The arm/base clearance wording (12 in per direction, 24 in base) was operationalised as \"no obstruction anywhere inside the required T\", which is stricter than reading it as extra peripheral clearance.",
+ "trace_errors": {}
+}
