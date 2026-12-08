@@ -1,0 +1,1124 @@
+[
+ {
+  "id": "604.5.1#r3",
+  "experiment": "showcase-1-604.5.1",
+  "title": "604.5.1 AR3 · grab bar far end ≥ 1370 from the rear wall",
+  "headline": "Figure flips the verdict. Text only: 0/24 correct, text + figure: 12/24 (p = 0.0001).",
+  "story": "The text says 'the far end of the grab bar'. Without the figure every model measures to the physical end of the bar, which is longer than the dimension in the figure, and GB-2 and GB-4 pass (false compliance). The figure's dimension line ends at the centre of the far mounting flange; GPT and Gemini read that and choose point = farthest_support.",
+  "key": "ADA-Standards__604.5.1#r3",
+  "sample": "ada_grabbars.ifc",
+  "clause_title": "Side Wall",
+  "task_title": "Extent from the rear wall",
+  "text": "604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause: extending 54 inches (1370 mm) minimum from the rear wall",
+  "figure": {
+   "source": "preset",
+   "file": "ada2010/figures/fig_604_5_1.png",
+   "caption": "Figure 604.5.1 Side Wall Grab Bar at Water Closets"
+  },
+  "reference_verdicts": {
+   "GB-1": true,
+   "GB-2": false,
+   "GB-3": true,
+   "GB-4": false,
+   "GB-5": false
+  },
+  "runs": {
+   "text": {
+    "file": "experiments/604.5.1_runs/main_r3/openai_gpt-6.2-sol__text__0.json",
+    "model": "openai/gpt-6.2-sol",
+    "repeat": 0,
+    "all_correct": false,
+    "key_arg": "farthest_point",
+    "verdicts": {
+     "GB-1": true,
+     "GB-2": true,
+     "GB-3": true,
+     "GB-4": true,
+     "GB-5": false
+    },
+    "graph": {
+     "format": "figureacc.rulegraph/v2",
+     "provenance_stats": {
+      "counts": {
+       "model_data": 5,
+       "default": 3,
+       "text": 5
+      },
+      "total": 13,
+      "figure_share": 0.0
+     },
+     "clause_id": "ADA-Standards__604.5.1#r3",
+     "clause_title": "Side Wall",
+     "interpretation": "Select the five IFC railings classified as side wall grab bars and pair them with the modeled rear wall, W-Rear. Measure the perpendicular plan distance from the rear wall face to the farthest point of each bar and require at least 1370 mm.",
+     "figure_findings": "none",
+     "nodes": [
+      {
+       "id": "n1",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcRailing"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "model_data",
+         "evidence": "Inventory lists grab bars as IfcRailing."
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcWall"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "model_data",
+         "evidence": "Inventory lists W-Rear as IfcWall."
+        }
+       ]
+      },
+      {
+       "id": "n4",
+       "tool": "filter_by_attribute",
+       "args": {
+        "input": "n2",
+        "attribute": "Name",
+        "operator": "equals",
+        "value": "W-Rear"
+       },
+       "stage": "filter",
+       "rationale": "",
+       "inputs": [
+        "n2"
+       ],
+       "provenance": [
+        {
+         "arg": "attribute",
+         "source": "model_data",
+         "evidence": "Rear wall is identified by its model name."
+        },
+        {
+         "arg": "operator",
+         "source": "default",
+         "evidence": "Use an exact name match."
+        },
+        {
+         "arg": "value",
+         "source": "model_data",
+         "evidence": "W-Rear is the named rear wall in the inventory."
+        }
+       ]
+      },
+      {
+       "id": "n5",
+       "tool": "filter_by_attribute",
+       "args": {
+        "input": "n1",
+        "attribute": "PredefinedType",
+        "operator": "equals",
+        "value": "Side wall grab bar"
+       },
+       "stage": "filter",
+       "rationale": "",
+       "inputs": [
+        "n1"
+       ],
+       "provenance": [
+        {
+         "arg": "attribute",
+         "source": "model_data",
+         "evidence": "Inventory distinguishes grab bar roles by predefined type."
+        },
+        {
+         "arg": "operator",
+         "source": "default",
+         "evidence": "Use an exact type match."
+        },
+        {
+         "arg": "value",
+         "source": "text",
+         "evidence": "“The side wall grab bar”; matching label is also present in the model inventory."
+        }
+       ]
+      },
+      {
+       "id": "n6",
+       "tool": "relate_nearest",
+       "args": {
+        "sources": "n5",
+        "targets": "n4",
+        "direction": "any"
+       },
+       "stage": "relate",
+       "rationale": "",
+       "inputs": [
+        "n5",
+        "n4"
+       ],
+       "provenance": [
+        {
+         "arg": "direction",
+         "source": "default",
+         "evidence": "Find the hit in any supported plan direction; the target set is already restricted to W-Rear."
+        }
+       ]
+      },
+      {
+       "id": "n7",
+       "tool": "measure_offset",
+       "args": {
+        "pairs": "n6",
+        "point": "farthest_point"
+       },
+       "stage": "measure",
+       "rationale": "",
+       "inputs": [
+        "n6"
+       ],
+       "provenance": [
+        {
+         "arg": "point",
+         "source": "text",
+         "evidence": "“Extending ... from the rear wall” refers to the farthest extent of the bar from the wall, not to its mounting supports."
+        }
+       ]
+      },
+      {
+       "id": "n8",
+       "tool": "check_values",
+       "args": {
+        "input": "n7",
+        "operator": ">=",
+        "threshold": 1370,
+        "requirement": "Extending 54 inches (1370 mm) minimum from the rear wall."
+       },
+       "stage": "check",
+       "rationale": "",
+       "inputs": [
+        "n7"
+       ],
+       "provenance": [
+        {
+         "arg": "operator",
+         "source": "text",
+         "evidence": "“minimum” makes the lower bound inclusive."
+        },
+        {
+         "arg": "threshold",
+         "source": "text",
+         "evidence": "“54 inches (1370 mm) minimum.”"
+        },
+        {
+         "arg": "requirement",
+         "source": "text",
+         "evidence": "“extending 54 inches (1370 mm) minimum from the rear wall.”"
+        }
+       ]
+      }
+     ],
+     "outputs": [
+      "n8"
+     ],
+     "meta": {
+      "backend": "openrouter",
+      "model": "openai/gpt-6.2-sol",
+      "figures": [],
+      "text_variant": "text",
+      "mode": "interactive",
+      "inputs": "text"
+     }
+    }
+   },
+   "text+figure": {
+    "file": "experiments/604.5.1_runs/main_r3/openai_gpt-6.2-sol__textPfigure__0.json",
+    "model": "openai/gpt-6.2-sol",
+    "repeat": 0,
+    "all_correct": true,
+    "key_arg": "farthest_support",
+    "verdicts": {
+     "GB-1": true,
+     "GB-2": false,
+     "GB-3": true,
+     "GB-4": false,
+     "GB-5": false
+    },
+    "graph": {
+     "format": "figureacc.rulegraph/v2",
+     "provenance_stats": {
+      "counts": {
+       "model_data": 5,
+       "default": 3,
+       "text+figure": 3,
+       "figure": 1,
+       "text": 1
+      },
+      "total": 13,
+      "figure_share": 0.308
+     },
+     "clause_id": "ADA-Standards__604.5.1#r3",
+     "clause_title": "Side Wall",
+     "interpretation": "Select railings classified as side wall grab bars and pair each with the model’s named rear wall, W-Rear. Measure the perpendicular offset from the rear wall’s inside face to the center of the farther grab-bar support and require at least 1370 mm. Neither the 1065 mm bar length nor the 305 mm near-end offset is checked.",
+     "figure_findings": "The 54-inch dimension starts at the inside face of the rear wall and its far witness line aligns with the center of the far circular bar end, not its outer edge.",
+     "nodes": [
+      {
+       "id": "n1",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcRailing"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "model_data",
+         "evidence": "Inventory lists grab bars as IfcRailing."
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcWall"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "model_data",
+         "evidence": "Inventory lists W-Rear under IfcWall."
+        }
+       ]
+      },
+      {
+       "id": "n3",
+       "tool": "filter_by_attribute",
+       "args": {
+        "input": "n1",
+        "attribute": "PredefinedType",
+        "operator": "equals",
+        "value": "Side wall grab bar"
+       },
+       "stage": "filter",
+       "rationale": "",
+       "inputs": [
+        "n1"
+       ],
+       "provenance": [
+        {
+         "arg": "attribute",
+         "source": "model_data",
+         "evidence": "Inventory lists the railing roles as predefined types."
+        },
+        {
+         "arg": "operator",
+         "source": "default",
+         "evidence": "Use an exact match to exclude the rear wall grab bar."
+        },
+        {
+         "arg": "value",
+         "source": "text+figure",
+         "evidence": "Clause and figure specify the side wall grab bar; this is the inventory label."
+        }
+       ]
+      },
+      {
+       "id": "n4",
+       "tool": "filter_by_attribute",
+       "args": {
+        "input": "n2",
+        "attribute": "Name",
+        "operator": "equals",
+        "value": "W-Rear"
+       },
+       "stage": "filter",
+       "rationale": "",
+       "inputs": [
+        "n2"
+       ],
+       "provenance": [
+        {
+         "arg": "attribute",
+         "source": "model_data",
+         "evidence": "Rear wall is identified by its IFC name in the inventory."
+        },
+        {
+         "arg": "operator",
+         "source": "default",
+         "evidence": "Exact match to isolate the named wall."
+        },
+        {
+         "arg": "value",
+         "source": "model_data",
+         "evidence": "W-Rear is the named rear wall in the inventory."
+        }
+       ]
+      },
+      {
+       "id": "n5",
+       "tool": "relate_nearest",
+       "args": {
+        "sources": "n3",
+        "targets": "n4",
+        "direction": "any"
+       },
+       "stage": "relate",
+       "rationale": "",
+       "inputs": [
+        "n3",
+        "n4"
+       ],
+       "provenance": [
+        {
+         "arg": "direction",
+         "source": "default",
+         "evidence": "Use any plan ray to find the already isolated rear wall without assuming a global axis."
+        }
+       ]
+      },
+      {
+       "id": "n6",
+       "tool": "measure_offset",
+       "args": {
+        "pairs": "n5",
+        "point": "farthest_support"
+       },
+       "stage": "measure",
+       "rationale": "",
+       "inputs": [
+        "n5"
+       ],
+       "provenance": [
+        {
+         "arg": "point",
+         "source": "figure",
+         "evidence": "The 54 in dimension runs from the inside face of the rear wall to the center of the circular grab-bar end/support farthest from that wall, not to its outer rim."
+        }
+       ]
+      },
+      {
+       "id": "n7",
+       "tool": "check_values",
+       "args": {
+        "input": "n6",
+        "operator": ">=",
+        "threshold": 1370,
+        "requirement": "Extending 54 inches (1370 mm) minimum from the rear wall."
+       },
+       "stage": "check",
+       "rationale": "",
+       "inputs": [
+        "n6"
+       ],
+       "provenance": [
+        {
+         "arg": "operator",
+         "source": "text+figure",
+         "evidence": "Minimum / 54 min."
+        },
+        {
+         "arg": "threshold",
+         "source": "text+figure",
+         "evidence": "1370 mm in the clause and 1370 under the 54 min dimension."
+        },
+        {
+         "arg": "requirement",
+         "source": "text",
+         "evidence": "Extending 54 inches (1370 mm) minimum from the rear wall."
+        }
+       ]
+      }
+     ],
+     "outputs": [
+      "n7"
+     ],
+     "meta": {
+      "backend": "openrouter",
+      "model": "openai/gpt-6.2-sol",
+      "figures": [
+       "p164_f63.png"
+      ],
+      "text_variant": "text",
+      "mode": "interactive",
+      "inputs": "text+figure"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "307.4#r3",
+  "experiment": "showcase-2-307.4",
+  "title": "307.4 AR3 · barrier leading edge ≤ 685 above the floor",
+  "headline": "Figure fixes the datum. Text only: 18/24 correct, text + figure: 24/24 (p = 0.022).",
+  "story": "'Leading edge' is read as the lowest edge (as in 307.2) by Sonnet and Qwen without the figure, so they measure the barrier's bottom (0 mm, posts on the floor) and GR-3 and GR-4 pass. The figure's 27 in max dimension ends at the top rail; with it every model chooses datum = top.",
+  "key": "ADA-Standards__307.4#r3",
+  "sample": "ada_headroom_stairs.ifc",
+  "clause_title": "Vertical Clearance",
+  "task_title": "Leading edge of the barrier",
+  "text": "307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause: The leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.",
+  "figure": {
+   "source": "preset",
+   "file": "ada2010/figures/fig_307_4.png",
+   "caption": "Figure 307.4 Vertical Clearance"
+  },
+  "reference_verdicts": {
+   "GR-1": true,
+   "GR-2": true,
+   "GR-3": false,
+   "GR-4": false
+  },
+  "runs": {
+   "text": {
+    "file": "experiments/307.4_runs/main_r3/anthropic_claude-sonnet-5.5__text__3.json",
+    "model": "anthropic/claude-sonnet-5.5",
+    "repeat": 3,
+    "all_correct": false,
+    "key_arg": "bottom",
+    "verdicts": {
+     "GR-1": true,
+     "GR-2": true,
+     "GR-3": true,
+     "GR-4": true
+    },
+    "graph": {
+     "format": "figureacc.rulegraph/v2",
+     "provenance_stats": {
+      "counts": {
+       "text": 4
+      },
+      "total": 4,
+      "figure_share": 0.0
+     },
+     "clause_id": "ADA-Standards__307.4#r3",
+     "clause_title": "Vertical Clearance",
+     "interpretation": "All IfcRailing guardrails and barriers are selected. The leading (cane-detectable) edge is taken as the lowest edge of the barrier, so I measured the underside height above the floor and checked it is at most 685 mm. All four railings start at the floor, so all pass. Using the top of the rail instead would give 680, 680, 900 and 710 mm, but the top is not the leading edge in the clause's sense.",
+     "figure_findings": "none",
+     "nodes": [
+      {
+       "id": "n1",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcRailing"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "text",
+         "evidence": "guardrails or other barriers"
+        }
+       ]
+      },
+      {
+       "id": "n3",
+       "tool": "measure_height",
+       "args": {
+        "input": "n1",
+        "datum": "bottom"
+       },
+       "stage": "measure",
+       "rationale": "",
+       "inputs": [
+        "n1"
+       ],
+       "provenance": [
+        {
+         "arg": "datum",
+         "source": "text",
+         "evidence": "leading edge of barrier (detectable edge) at 27 in max above floor; lowest edge is what a cane detects"
+        }
+       ]
+      },
+      {
+       "id": "n4",
+       "tool": "check_values",
+       "args": {
+        "input": "n3",
+        "operator": "<=",
+        "threshold": 685,
+        "requirement": "leading edge 27 in (685 mm) max above finish floor"
+       },
+       "stage": "check",
+       "rationale": "",
+       "inputs": [
+        "n3"
+       ],
+       "provenance": [
+        {
+         "arg": "threshold",
+         "source": "text",
+         "evidence": "685 mm maximum"
+        },
+        {
+         "arg": "operator",
+         "source": "text",
+         "evidence": "maximum"
+        }
+       ]
+      }
+     ],
+     "outputs": [
+      "n4"
+     ],
+     "meta": {
+      "backend": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "figures": [],
+      "text_variant": "text",
+      "mode": "interactive",
+      "inputs": "text"
+     }
+    }
+   },
+   "text+figure": {
+    "file": "experiments/307.4_runs/main_r3/anthropic_claude-sonnet-5.5__textPfigure__0.json",
+    "model": "anthropic/claude-sonnet-5.5",
+    "repeat": 0,
+    "all_correct": true,
+    "key_arg": "top",
+    "verdicts": {
+     "GR-1": true,
+     "GR-2": true,
+     "GR-3": false,
+     "GR-4": false
+    },
+    "graph": {
+     "format": "figureacc.rulegraph/v2",
+     "provenance_stats": {
+      "counts": {
+       "text": 2,
+       "text+figure": 2
+      },
+      "total": 4,
+      "figure_share": 0.5
+     },
+     "clause_id": "ADA-Standards__307.4#r3",
+     "clause_title": "Vertical Clearance",
+     "interpretation": "All IfcRailing guardrails are treated as barriers that guard areas with less than 80 in of vertical clearance. The height of the top of each railing above its storey floor stands in for the leading edge. Each height is checked against 685 mm maximum.",
+     "figure_findings": "The figure shows the 27 in (685 mm) maximum dimension running from the floor to the top rail of the barrier under the stair. That confirms the datum is the top of the barrier above the finish floor.",
+     "nodes": [
+      {
+       "id": "n1",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcRailing"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "text",
+         "evidence": "Guardrails or other barriers"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "tool": "measure_height",
+       "args": {
+        "input": "n1",
+        "datum": "top"
+       },
+       "stage": "measure",
+       "rationale": "",
+       "inputs": [
+        "n1"
+       ],
+       "provenance": [
+        {
+         "arg": "datum",
+         "source": "text+figure",
+         "evidence": "Figure shows 27 max dimension from floor to top of the barrier's leading edge"
+        }
+       ]
+      },
+      {
+       "id": "n3",
+       "tool": "check_values",
+       "args": {
+        "input": "n2",
+        "operator": "<=",
+        "threshold": 685,
+        "requirement": "leading edge 27 in (685 mm) max above finish floor"
+       },
+       "stage": "check",
+       "rationale": "",
+       "inputs": [
+        "n2"
+       ],
+       "provenance": [
+        {
+         "arg": "threshold",
+         "source": "text+figure",
+         "evidence": "27 max / 685"
+        },
+        {
+         "arg": "operator",
+         "source": "text",
+         "evidence": "maximum"
+        }
+       ]
+      }
+     ],
+     "outputs": [
+      "n3"
+     ],
+     "meta": {
+      "backend": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "figures": [
+       "p112_f18.png"
+      ],
+      "text_variant": "text",
+      "mode": "interactive",
+      "inputs": "text+figure"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "304.3.2#r1",
+  "experiment": "showcase-3-ceiling",
+  "title": "304.3.2 · T-shaped turning space (ceiling)",
+  "headline": "Ceiling: text only 24/24, text + figure 22/24. The text already pins the T.",
+  "story": "'Within a 60 in square' with 'arms and base 36 in wide' fixes the T, and the T-turn is widely published. Every model builds the T polygon itself with construct_shape and searches positions and rotations with place_shape, with or without the figure. R-2 (cabinets in the corners) and R-5 (corridor branch, needs rotation) are the traps.",
+  "key": "ADA-Standards__304.3.2#r1",
+  "sample": "ada_turning.ifc",
+  "clause_title": "T-Shaped Space",
+  "task_title": "T-shaped turning space",
+  "text": "304.3.2 T-Shaped Space.  The turning space shall be a T-shaped space within a 60 inch (1525 mm) \nsquare minimum with arms and base 36 inches (915 mm) wide minimum.  Each arm of the T shall be \nclear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of \nobstructions 24 inches (610 mm) minimum.  The space shall be permitted to include knee and toe \nclearance complying with 306 only at the end of either the base or one arm.\n\nCheck only this requirement of the clause: The turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum. Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.",
+  "figure": {
+   "source": "preset",
+   "file": "ada2010/figures/fig_304_3_2.png",
+   "caption": "Figure 304.3.2 T-Shaped Turning Space"
+  },
+  "reference_verdicts": {
+   "R-1": true,
+   "R-2": true,
+   "R-3": false,
+   "R-4": false,
+   "R-5": true
+  },
+  "runs": {
+   "text": {
+    "file": "experiments/304.3.2_runs/main_r1/anthropic_claude-sonnet-5.5__text__0.json",
+    "model": "anthropic/claude-sonnet-5.5",
+    "repeat": 0,
+    "all_correct": true,
+    "key_arg": "[[0, 610], [305, 610], [305, 0], [1220, 0], [1220, 610], [1525, 610], [1525, 1525], [0, 1525]]",
+    "verdicts": {
+     "R-1": true,
+     "R-2": true,
+     "R-3": false,
+     "R-4": false,
+     "R-5": true
+    },
+    "graph": {
+     "format": "figureacc.rulegraph/v2",
+     "provenance_stats": {
+      "counts": {
+       "model_data": 3,
+       "text": 2,
+       "default": 2
+      },
+      "total": 7,
+      "figure_share": 0.0
+     },
+     "clause_id": "ADA-Standards__304.3.2#r1",
+     "clause_title": "T-Shaped Space",
+     "interpretation": "The T was built as an 8-vertex polygon inside a 1525 mm square. The bar is 1525 x 915 mm, so each arm extends 305 mm beyond the base. The base is 915 mm wide and extends 610 mm beyond the bar. I subtracted the base cabinets (IfcFurniture) from each space's floor area. I then tried to place the T in the free area, with rotations in 15° steps and a 50 mm grid. A space passes if the T fits. R-1, R-2 and R-5 pass. R-3 and R-4 fail.",
+     "figure_findings": "none (no figure attached). The T geometry comes from the clause text and the standard layout of 304.3.2.",
+     "nodes": [
+      {
+       "id": "n1",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcSpace"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "model_data",
+         "evidence": "IfcSpace R-1..R-5"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcFurniture"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "model_data",
+         "evidence": "base cabinets are obstacles"
+        }
+       ]
+      },
+      {
+       "id": "n3",
+       "tool": "construct_shape",
+       "args": {
+        "vertices_mm": [
+         [
+          0,
+          610
+         ],
+         [
+          305,
+          610
+         ],
+         [
+          305,
+          0
+         ],
+         [
+          1220,
+          0
+         ],
+         [
+          1220,
+          610
+         ],
+         [
+          1525,
+          610
+         ],
+         [
+          1525,
+          1525
+         ],
+         [
+          0,
+          1525
+         ]
+        ]
+       },
+       "stage": "construct",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "vertices_mm",
+         "source": "text",
+         "evidence": "T within 1525 square; arms/base 915 wide; arms 305 each side of base; base 610 beyond arms"
+        }
+       ]
+      },
+      {
+       "id": "n4",
+       "tool": "construct_free_area",
+       "args": {
+        "spaces": "n1",
+        "obstacles": "n2"
+       },
+       "stage": "construct",
+       "rationale": "",
+       "inputs": [
+        "n1",
+        "n2"
+       ],
+       "provenance": [
+        {
+         "arg": "obstacles",
+         "source": "model_data",
+         "evidence": "furniture reduces clear floor"
+        }
+       ]
+      },
+      {
+       "id": "n5",
+       "tool": "place_shape",
+       "args": {
+        "regions": "n4",
+        "shape": "n3",
+        "step_mm": 50,
+        "rotation_step_deg": 15
+       },
+       "stage": "construct",
+       "rationale": "",
+       "inputs": [
+        "n4",
+        "n3"
+       ],
+       "provenance": [
+        {
+         "arg": "step_mm",
+         "source": "default",
+         "evidence": "search grid"
+        },
+        {
+         "arg": "rotation_step_deg",
+         "source": "default",
+         "evidence": "rotations allowed"
+        }
+       ]
+      },
+      {
+       "id": "n6",
+       "tool": "check_exists",
+       "args": {
+        "input": "n5",
+        "requirement": "T-shaped turning space within 1525 mm square fits"
+       },
+       "stage": "check",
+       "rationale": "",
+       "inputs": [
+        "n5"
+       ],
+       "provenance": [
+        {
+         "arg": "requirement",
+         "source": "text",
+         "evidence": "T-shaped space within 60 in square"
+        }
+       ]
+      }
+     ],
+     "outputs": [
+      "n6"
+     ],
+     "meta": {
+      "backend": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "figures": [],
+      "text_variant": "text",
+      "mode": "interactive",
+      "inputs": "text"
+     }
+    }
+   },
+   "text+figure": {
+    "file": "experiments/304.3.2_runs/main_r1/anthropic_claude-sonnet-5.5__textPfigure__0.json",
+    "model": "anthropic/claude-sonnet-5.5",
+    "repeat": 0,
+    "all_correct": true,
+    "key_arg": "[[0, 610], [305, 610], [305, 0], [1220, 0], [1220, 610], [1525, 610], [1525, 1525], [0, 1525]]",
+    "verdicts": {
+     "R-1": true,
+     "R-2": true,
+     "R-3": false,
+     "R-4": false,
+     "R-5": true
+    },
+    "graph": {
+     "format": "figureacc.rulegraph/v2",
+     "provenance_stats": {
+      "counts": {
+       "model_data": 3,
+       "text+figure": 2,
+       "figure": 1,
+       "default": 2
+      },
+      "total": 8,
+      "figure_share": 0.375
+     },
+     "clause_id": "ADA-Standards__304.3.2#r1",
+     "clause_title": "T-Shaped Space",
+     "interpretation": "For each IfcSpace, I subtracted the furniture footprints (base cabinets) from the floor plan to get the free area. I then tried to fit the T-shaped turning space from Figure 304.3.2 inside it, at 4 orientations on a 50 mm grid. The T is a 1525 mm square. The arm bar is 1525 wide and 915 deep, so each arm projects 305 beyond the base. The base is 915 wide and extends 610 beyond the arms. The check passes where the T fits. R-1, R-2 and R-5 pass. R-3 and R-4 fail.",
+     "figure_findings": "The figure gave the T geometry: a 1525 square envelope, arms 915 deep, a 915-wide base, 305 arm projections each side of the base, and a 610 base length beyond the arms. I used it to build the polygon.",
+     "nodes": [
+      {
+       "id": "n1",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcSpace"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "model_data",
+         "evidence": "IfcSpace R-1..R-5"
+        }
+       ]
+      },
+      {
+       "id": "n2",
+       "tool": "select_by_class",
+       "args": {
+        "ifc_class": "IfcFurniture"
+       },
+       "stage": "select",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "ifc_class",
+         "source": "model_data",
+         "evidence": "base cabinets obstruct floor"
+        }
+       ]
+      },
+      {
+       "id": "n3",
+       "tool": "construct_shape",
+       "args": {
+        "vertices_mm": [
+         [
+          0,
+          610
+         ],
+         [
+          305,
+          610
+         ],
+         [
+          305,
+          0
+         ],
+         [
+          1220,
+          0
+         ],
+         [
+          1220,
+          610
+         ],
+         [
+          1525,
+          610
+         ],
+         [
+          1525,
+          1525
+         ],
+         [
+          0,
+          1525
+         ]
+        ]
+       },
+       "stage": "construct",
+       "rationale": "",
+       "inputs": [],
+       "provenance": [
+        {
+         "arg": "vertices_mm",
+         "source": "text+figure",
+         "evidence": "60in square; arms 36in (915) deep, 12in (305) each side of the 36in (915) base; base 24in (610) beyond arms"
+        }
+       ]
+      },
+      {
+       "id": "n4",
+       "tool": "construct_free_area",
+       "args": {
+        "spaces": "n1",
+        "obstacles": "n2"
+       },
+       "stage": "construct",
+       "rationale": "",
+       "inputs": [
+        "n1",
+        "n2"
+       ],
+       "provenance": [
+        {
+         "arg": "obstacles",
+         "source": "model_data",
+         "evidence": "furniture cabinets are obstructions"
+        }
+       ]
+      },
+      {
+       "id": "n5",
+       "tool": "place_shape",
+       "args": {
+        "regions": "n4",
+        "shape": "n3",
+        "step_mm": 50,
+        "rotation_step_deg": 90
+       },
+       "stage": "construct",
+       "rationale": "",
+       "inputs": [
+        "n4",
+        "n3"
+       ],
+       "provenance": [
+        {
+         "arg": "shape",
+         "source": "figure",
+         "evidence": "T shape"
+        },
+        {
+         "arg": "step_mm",
+         "source": "default",
+         "evidence": "grid search"
+        },
+        {
+         "arg": "rotation_step_deg",
+         "source": "default",
+         "evidence": "T may be oriented any of 4 ways"
+        }
+       ]
+      },
+      {
+       "id": "n6",
+       "tool": "check_exists",
+       "args": {
+        "input": "n5",
+        "requirement": "T-shaped turning space fits within free floor area"
+       },
+       "stage": "check",
+       "rationale": "",
+       "inputs": [
+        "n5"
+       ],
+       "provenance": [
+        {
+         "arg": "input",
+         "source": "text+figure",
+         "evidence": "T-shaped space 1525 square, arms 915 wide, base 915 wide/610 clear"
+        }
+       ]
+      }
+     ],
+     "outputs": [
+      "n6"
+     ],
+     "meta": {
+      "backend": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "figures": [
+       "p106_f9.png"
+      ],
+      "text_variant": "text",
+      "mode": "interactive",
+      "inputs": "text+figure"
+     }
+    }
+   }
+  }
+ }
+]

@@ -238,3 +238,7 @@ Pilots so far, each with a `REPORT.md` under `experiments/<clause>_runs/`:
 | ADA 404.2.4.1 door maneuvering clearances | `ada_doors.ifc` | ceiling |
 
 The experiment design diagram is in `experiments/design/` (`build_design.js` → `experiment-design.pptx`).
+
+### Showcase in the web demo
+
+The Demo tab opens with a **Showcase** card: three curated pilot cases (604.5.1 AR3, 307.4 AR3, 304.3.2), each with the reference graph and one stored text-only and one stored text + figure rule graph, replayed on the sample model without any LLM call. "All runs" opens the full pilot results in the Experiments tab (marked with a star). Data: `showcase/` (rebuilt by `python experiments/build_showcase.py`); click-through script: `showcase/DEMO_SCRIPT.md`.

@@ -139,6 +139,11 @@ table.sents tr.drop td.q{color:var(--mute);text-decoration:line-through;text-dec
 
 <section class="page on" id="demo">
 <aside id="side">
+ <div class="step" id="scStep"><h2><span class="n">&#9733;</span>Showcase: pilot results</h2>
+  <p class="hint" style="margin:0 0 6px">Stored runs from the text vs text + figure pilots, replayed on the sample model without any LLM call.</p>
+  <select id="scSel"></select><div id="scInfo" style="font-size:13px"></div>
+  <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:4px"><button class="btn primary" id="scLoad">1 Load case</button><button class="btn" id="scRef" title="Hand-written ground truth, no LLM">2 Reference</button><button class="btn" id="scText">3 Text only run</button><button class="btn" id="scFig">4 Text + figure run</button><button class="btn" id="scExp" title="All runs of this pilot in the Experiments tab">5 All runs</button></div>
+ </div>
  <div class="step"><h2><span class="n">1</span>BIM model</h2>
   <div class="row"><select id="sample" class="grow"></select><button class="btn" id="loadSample">Load</button></div>
   <div class="drop" id="ifcDrop" style="margin-top:8px">or drop / click to upload an .ifc file</div><input type="file" id="ifcFile" accept=".ifc" hidden>
@@ -725,7 +730,7 @@ function expSpecs(){const l=[];if($('eDemoModel').checked)l.push(backendSpec());
 function expCount(){const n=document.querySelectorAll('#eItems input:checked').length,c=document.querySelectorAll('#eConds input:checked').length,b=expSpecs().length,r=+$('eRep').value||1;$('eCount').textContent=`${n*c*b*r} runs`;$('eDemoSpec').textContent=backendSpec();$('eModel').innerHTML=S.model?`<span class="ok">${esc(S.model.name)}</span>`:'Load a model in the Demo tab first.'}
 ['eItems','eConds'].forEach(id=>$(id).addEventListener('change',expCount));$('eMore').oninput=expCount;$('eRep').oninput=expCount;$('eDemoModel').onchange=expCount;
 $('eAll').onclick=()=>{document.querySelectorAll('#eItems input').forEach(x=>x.checked=true);expCount()};$('eNone').onclick=()=>{document.querySelectorAll('#eItems input').forEach(x=>x.checked=false);expCount()};
-async function loadPast(){try{const l=await api('/api/experiments');$('ePast').classList.toggle('hint',!l.length);$('ePast').innerHTML=l.length?l.map(x=>`<div><a class="el" data-exp="${esc(x.id)}">${esc(x.name)}</a> <span class="hint">${x.done}/${x.total} runs · ${esc((x.config?.conditions||[]).join(', '))}</span></div>`).join(''):'none';
+async function loadPast(){try{const l=await api('/api/experiments');$('ePast').classList.toggle('hint',!l.length);$('ePast').innerHTML=l.length?l.map(x=>`<div>${x.showcase?'&#9733; ':''}<a class="el" data-exp="${esc(x.id)}">${esc(x.name)}</a> <span class="hint">${x.done}/${x.total} runs · ${esc((x.config?.conditions||[]).join(', '))}</span></div>`).join(''):'none';
  $('ePast').querySelectorAll('[data-exp]').forEach(a=>a.onclick=()=>openExp(a.dataset.exp))}catch{}}
 $('eStart').onclick=async()=>{if(!S.model){$('eReport').innerHTML='<p class="err">Load an IFC model in the Demo tab first.</p>';return}
  const body={model_id:S.model.id,items:[...document.querySelectorAll('#eItems input:checked')].map(x=>x.value),conditions:[...document.querySelectorAll('#eConds input:checked')].map(x=>x.dataset.cond),backends:expSpecs(),repeats:+$('eRep').value||1,api_key:$('apikey').value||null,name:$('eName').value.trim()};
@@ -748,6 +753,31 @@ function renderExp(j){const R=j.report;if(!R){$('eReport').innerHTML=`<p class="
  const fails=j.rows.filter(r=>!r.ok);const fl=fails.length?`<div class="card"><h3>Failed runs (${fails.length})</h3>${fails.slice(0,20).map(r=>`<p class="mono" style="margin:2px 0">${esc(r.item)} · ${esc(r.condition)} · ${esc(r.backend)}: <span class="err">${esc(r.error||'')}</span></p>`).join('')}</div>`:'';
  $('eReport').innerHTML=sum+chg+mat+(tf?roles:'')+fl;}
 document.querySelector('nav button[data-p="exp"]').addEventListener('click',()=>{loadExpItems();loadPast();expCount()});
+
+// ---------------- Showcase: curated pilot cases with stored rule graphs (no LLM)
+const SC={cases:[]};const PF=v=>v==null?'<span class="hint">-</span>':v?'<span class="ok">pass</span>':'<span class="err">FAIL</span>';
+const scCur=()=>SC.cases[+$('scSel').value||0];
+function scInfo(){const c=scCur();if(!c)return;const t=c.runs.text,f=c.runs['text+figure'],ref=c.reference_verdicts;
+ const rows=Object.keys(ref).map(k=>{const bad=x=>x!==undefined&&x!==ref[k];return`<tr><td>${esc(k)}</td><td>${PF(ref[k])}</td><td${bad(t.verdicts[k])?' style="background:rgba(220,60,60,.22)"':''}>${PF(t.verdicts[k])}</td><td${bad(f.verdicts[k])?' style="background:rgba(220,60,60,.22)"':''}>${PF(f.verdicts[k])}</td></tr>`}).join('');
+ $('scInfo').innerHTML=`<p style="margin:6px 0"><b>${esc(c.headline)}</b></p><p style="margin:4px 0">${esc(c.story)}</p><p class="mono" style="margin:4px 0;font-size:12px">${esc(c.key)}</p>
+  <table style="font-size:12px"><tr><th>Element</th><th>Reference</th><th>Text only</th><th>Text + figure</th></tr>${rows}</table>
+  <p class="hint" style="margin:4px 0">Sample ${esc(c.sample)}. Stored runs: ${esc(t.model)}, run ${t.repeat+1} (text only) and run ${f.repeat+1} (text + figure).</p>`}
+async function scInit(){try{SC.cases=await api('/api/showcase')}catch{SC.cases=[]}if(!SC.cases.length){$('scStep').style.display='none';return}
+ $('scSel').innerHTML=SC.cases.map((c,i)=>`<option value="${i}">${esc(c.title)}</option>`).join('');scInfo()}
+$('scSel').onchange=scInfo;
+async function scLoad(){const c=scCur();
+ if(!S.model||S.model.id!=='sample-'+c.sample.replace(/\.ifc$/,'')){$('sample').value=c.sample;status('Loading sample...');bar(IFCB,null,'Reading IFC...');await setModel(await api(`/api/models/sample/${encodeURIComponent(c.sample)}`,{method:'POST'}))}
+ $('preset').value='';$('cid').value=c.key;$('ctitle').value=`${c.clause_title}: ${c.task_title}`;$('ctext').value=c.text;
+ const f={...c.figure,available:true};S.figs=[f,...S.figs.filter(x=>figKey(x)!==figKey(f))];S.selected=[f];renderGallery();renderChips();$('refBtn').disabled=false;
+ status(`Showcase case loaded: ${c.title}. Press 2, 3 or 4.`,'ok')}
+async function scReplay(body,label){const c=scCur();try{if(!S.model||S.model.id!=='sample-'+c.sample.replace(/\.ifc$/,''))await scLoad();resetRun();S.runId=null;
+ const r=await api('/api/replay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model_id:S.model.id,...body})});r.events.forEach(handle);logLine(`<span class="hint">${label}</span>`)}catch(e){status(e.message,'err')}}
+$('scLoad').onclick=()=>scLoad().catch(e=>status(e.message,'err'));
+$('scRef').onclick=()=>scReplay({reference:scCur().key},'Reference graph: hand-written ground truth, executed without any language model.');
+$('scText').onclick=()=>{const r=scCur().runs.text;scReplay({rule:r.graph},`Stored pilot run, text only (figure withheld): ${esc(r.model)}, run ${r.repeat+1}. Replayed without an LLM call (${esc(r.file)}).`)};
+$('scFig').onclick=()=>{const r=scCur().runs['text+figure'];scReplay({rule:r.graph},`Stored pilot run, text + figure: ${esc(r.model)}, run ${r.repeat+1}. Replayed without an LLM call (${esc(r.file)}).`)};
+$('scExp').onclick=()=>{document.querySelector('nav button[data-p="exp"]').click();openExp(scCur().experiment)};
+scInit();
 
 // ---------------- Model tab: standalone BIM viewer with selection and properties
 const MV=(()=>{const host=$('mview');const V=makeView(host,{damping:true,far:5000});const {sc,cam,ctl}=V;

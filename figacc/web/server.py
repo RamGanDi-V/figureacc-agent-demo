@@ -48,6 +48,7 @@ DATA = ROOT / "webdata"
 PRESETS = ROOT / "regulations"
 SAMPLES = ROOT / "samples"
 REFERENCE = ROOT / "rules" / "reference"
+SHOWCASE = ROOT / "showcase"  # stored pilot runs for the demo (experiments/build_showcase.py)
 
 app = FastAPI(title="FigureACC demo")
 # Windows registries often lack these; a wrong MIME type breaks ES modules and wasm streaming.
@@ -680,7 +681,9 @@ class ExperimentRequest(BaseModel):
 
 
 def _exp_dir(eid: str) -> Path:
-    return DATA / "experiments" / Path(eid).name
+    d = DATA / "experiments" / Path(eid).name
+    s = SHOWCASE / "experiments" / Path(eid).name
+    return s if not d.exists() and s.exists() else d
 
 
 def _exp_report(rows: list[dict]) -> dict:
@@ -742,13 +745,21 @@ def _exp_job(eid: str) -> dict:
 @app.get("/api/experiments")
 def list_experiments():
     out = []
-    for f in sorted((DATA / "experiments").glob("*/results.json"), reverse=True):
+    stored = sorted((SHOWCASE / "experiments").glob("*/results.json"))
+    for f in stored + sorted((DATA / "experiments").glob("*/results.json"), reverse=True):
         try:
             j = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:
             continue
-        out.append({k: j.get(k) for k in ("id", "name", "total", "done", "finished", "config")})
+        out.append({k: j.get(k) for k in ("id", "name", "total", "done", "finished", "config", "showcase")})
     return out
+
+
+@app.get("/api/showcase")
+def showcase():
+    """Curated cases from the pilots: clause, figure, sample and stored rule graphs (replayed without an LLM)."""
+    f = SHOWCASE / "cases.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
 
 
 @app.get("/api/experiments/{eid}")
