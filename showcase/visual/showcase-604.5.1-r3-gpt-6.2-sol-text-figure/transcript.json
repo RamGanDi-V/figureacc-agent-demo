@@ -1,0 +1,93 @@
+[
+ {
+  "role": "user",
+  "text": "Clause ADA-Standards__604.5.1#r3 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause:\nThe side wall grab bar shall be 42 inches (1065 mm) long minimum\n\nImages 1-1 are the regulation figure(s):\n- Figure 604.5.1 Side Wall Grab Bar at Water Closets\n\nTargets to judge:\n- T1: GB-1 (IfcRailing, #257)\n- T2: GB-2 (IfcRailing, #352)\n- T3: GB-3 (IfcRailing, #447)\n- T4: GB-4 (IfcRailing, #542)\n- T5: GB-5 (IfcRailing, #637)\n\nThe next 1 image(s) are BIM drawings: Drawing D1: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8076 x 2456 mm, its lower-left corner at view coordinates [-600.0, -368.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 22 elements drawn, 6 cut by the plane.",
+  "figures": [
+   "fig_604_5_1.png"
+  ],
+  "drawings": [
+   "d01-plan.png"
+  ]
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T2"
+   ],
+   "view": "plan",
+   "cut_mm": 1802,
+   "window_mm": [
+    650,
+    1450
+   ],
+   "center_mm": [
+    1770,
+    1250
+   ]
+  },
+  "result": "Drawing D2: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 650 x 1450 mm, its lower-left corner at view coordinates [1445.0, 525.0]. Targets: T2 = GB-2 (IfcRailing, #352). 6 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T2"
+   ],
+   "view": "plan",
+   "cut_mm": 1802,
+   "window_mm": [
+    850,
+    1500
+   ],
+   "center_mm": [
+    1830,
+    870
+   ]
+  },
+  "result": "Drawing D3: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 850 x 1500 mm, its lower-left corner at view coordinates [1405.0, 120.0]. Targets: T2 = GB-2 (IfcRailing, #352). 5 elements drawn, 1 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "submit_verdicts",
+  "args": {
+   "verdicts": [
+    {
+     "target": "T1",
+     "verdict": "pass",
+     "observed": "D1 plan shows 1176 mm overall, including the mounting plates. The centers of the end returns are about 1100 mm apart on the plan scale.",
+     "reason": "The figure-equivalent span exceeds 1065 mm."
+    },
+    {
+     "target": "T2",
+     "verdict": "fail",
+     "observed": "D1 and enlarged plan D3 show 1116 mm overall across the mounting plates. In D3, the return centerlines read about 240 and 1280 mm on the local plan scale, giving a span of about 1040 mm.",
+     "reason": "The span between the end-return centerlines is about 25 mm short of 1065 mm. The 1116 mm overall dimension includes the mounting plates and is not the span shown in the figure."
+    },
+    {
+     "target": "T3",
+     "verdict": "pass",
+     "observed": "D1 plan shows 1176 mm overall, including the mounting plates. The centers of the end returns are about 1100 mm apart on the plan scale.",
+     "reason": "The figure-equivalent span exceeds 1065 mm."
+    },
+    {
+     "target": "T4",
+     "verdict": "pass",
+     "observed": "D1 plan shows 1176 mm overall, including the mounting plates. The centers of the end returns are about 1100 mm apart on the plan scale.",
+     "reason": "The figure-equivalent span exceeds 1065 mm."
+    },
+    {
+     "target": "T5",
+     "verdict": "fail",
+     "observed": "D1 plan shows 836 mm overall along the bar, including the mounting plates.",
+     "reason": "Even the overall extent is 229 mm below the minimum, so the span between the end returns cannot comply."
+    }
+   ],
+   "interpretation": "The side-wall grab bar must have a minimum length of 42 inches (1065 mm) along the wall. I applied the length dimension as depicted in Figure 604.5.1, from one end-return centerline to the other, excluding mounting-plate overhang. The rear-wall offset and extension requirements were not checked.",
+   "figure_findings": "The figure’s 42-inch dimension aligns with the centers of the two depicted bar ends. I matched those points to the end-return centerlines in the BIM plans rather than using the overall orange dimensions, which run to the outer edges of the mounting plates.",
+   "limitations": "The drawings label overall target extents, not centerline spans. Centerline spans are approximate readings from the plan scale; D3 provides a closer view for T2."
+  }
+ }
+]

@@ -1,0 +1,830 @@
+{
+ "clause": "ADA-Standards__304.3.2#r1",
+ "title": "T-Shaped Space",
+ "inputs": "text",
+ "backend": "openrouter",
+ "model": "google/gemini-3.8-flash",
+ "figures": [],
+ "targets": {
+  "T1": {
+   "id": 33,
+   "name": "R-1",
+   "class": "IfcSpace"
+  },
+  "T2": {
+   "id": 89,
+   "name": "R-2",
+   "class": "IfcSpace"
+  },
+  "T3": {
+   "id": 183,
+   "name": "R-3",
+   "class": "IfcSpace"
+  },
+  "T4": {
+   "id": 249,
+   "name": "R-4",
+   "class": "IfcSpace"
+  },
+  "T5": {
+   "id": 303,
+   "name": "R-5",
+   "class": "IfcSpace"
+  }
+ },
+ "started": "2026-12-08 08:15:42",
+ "error": "No verdicts within 12 steps.",
+ "drawings": [
+  {
+   "n": 1,
+   "file": "d01-plan.png",
+   "args": {
+    "targets": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ],
+    "view": "plan"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 1000.0,
+    "window_mm": [
+     13100.0,
+     4200.0
+    ],
+    "window_origin_mm": [
+     -600.0,
+     -600.0
+    ],
+    "center_mm": [
+     5950.0,
+     1500.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 33,
+      "name": "R-1",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T3",
+      "id": 183,
+      "name": "R-3",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T4",
+      "id": 249,
+      "name": "R-4",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T5",
+      "id": 303,
+      "name": "R-5",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 12,
+    "elements_cut": 5,
+    "notes": []
+   },
+   "text": "Drawing D1: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 13100 x 4200 mm, its lower-left corner at view coordinates [-600.0, -600.0]. Targets: T1 = R-1 (IfcSpace, #33), T2 = R-2 (IfcSpace, #89), T3 = R-3 (IfcSpace, #183), T4 = R-4 (IfcSpace, #249), T5 = R-5 (IfcSpace, #303). 12 elements drawn, 5 cut by the plane."
+  },
+  {
+   "n": 2,
+   "file": "d02-plan.png",
+   "args": {
+    "window_mm": [
+     7000,
+     3000
+    ],
+    "view": "plan",
+    "labels": "all",
+    "targets": [
+     "T1",
+     "T2",
+     "T3"
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 1000.0,
+    "window_mm": [
+     7000.0,
+     3000.0
+    ],
+    "window_origin_mm": [
+     -100.0,
+     -700.0
+    ],
+    "center_mm": [
+     3400.0,
+     800.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 33,
+      "name": "R-1",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T3",
+      "id": 183,
+      "name": "R-3",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 8,
+    "elements_cut": 3,
+    "notes": []
+   },
+   "text": "Drawing D2: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 7000 x 3000 mm, its lower-left corner at view coordinates [-100.0, -700.0]. Targets: T1 = R-1 (IfcSpace, #33), T2 = R-2 (IfcSpace, #89), T3 = R-3 (IfcSpace, #183). 8 elements drawn, 3 cut by the plane."
+  },
+  {
+   "n": 3,
+   "file": "d03-plan.png",
+   "args": {
+    "center_mm": [
+     800,
+     800
+    ],
+    "labels": "all",
+    "view": "plan",
+    "cut_mm": 1000,
+    "window_mm": [
+     2200,
+     2200
+    ],
+    "targets": [
+     "T1"
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 1000.0,
+    "window_mm": [
+     2200.0,
+     2200.0
+    ],
+    "window_origin_mm": [
+     -300.0,
+     -300.0
+    ],
+    "center_mm": [
+     800.0,
+     800.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 33,
+      "name": "R-1",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 2,
+    "elements_cut": 1,
+    "notes": []
+   },
+   "text": "Drawing D3: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 2200 x 2200 mm, its lower-left corner at view coordinates [-300.0, -300.0]. Targets: T1 = R-1 (IfcSpace, #33). 2 elements drawn, 1 cut by the plane."
+  },
+  {
+   "n": 4,
+   "file": "d04-section.png",
+   "args": {
+    "view": "section",
+    "window_mm": [
+     3000,
+     3000
+    ],
+    "labels": "all",
+    "along": "y",
+    "cut_mm": 800,
+    "targets": [
+     "T1"
+    ]
+   },
+   "meta": {
+    "view": "section",
+    "along": "y",
+    "cut_mm": 800.0,
+    "window_mm": [
+     3000.0,
+     3000.0
+    ],
+    "window_origin_mm": [
+     -2300.0,
+     -150.0
+    ],
+    "center_mm": [
+     -800.0,
+     1350.0
+    ],
+    "orientation": "looking toward +X; image right = -Y, up = +Z",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 33,
+      "name": "R-1",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 12,
+    "elements_cut": 1,
+    "notes": []
+   },
+   "text": "Drawing D4: SECTION (vertical cut, plane X = 800 mm; looking toward +X; image right = -Y, up = +Z). Window 3000 x 3000 mm, its lower-left corner at view coordinates [-2300.0, -150.0]. Targets: T1 = R-1 (IfcSpace, #33). 12 elements drawn, 1 cut by the plane."
+  },
+  {
+   "n": 5,
+   "file": "d05-section.png",
+   "args": {
+    "cut_mm": 800,
+    "labels": "all",
+    "along": "x",
+    "window_mm": [
+     3000,
+     3000
+    ],
+    "view": "section",
+    "targets": [
+     "T1"
+    ]
+   },
+   "meta": {
+    "view": "section",
+    "along": "x",
+    "cut_mm": 800.0,
+    "window_mm": [
+     3000.0,
+     3000.0
+    ],
+    "window_origin_mm": [
+     -700.0,
+     -150.0
+    ],
+    "center_mm": [
+     800.0,
+     1350.0
+    ],
+    "orientation": "looking toward +Y; image right = +X, up = +Z",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 33,
+      "name": "R-1",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 2,
+    "elements_cut": 1,
+    "notes": []
+   },
+   "text": "Drawing D5: SECTION (vertical cut, plane Y = 800 mm; looking toward +Y; image right = +X, up = +Z). Window 3000 x 3000 mm, its lower-left corner at view coordinates [-700.0, -150.0]. Targets: T1 = R-1 (IfcSpace, #33). 2 elements drawn, 1 cut by the plane."
+  },
+  {
+   "n": 6,
+   "file": "d06-section.png",
+   "args": {
+    "cut_mm": 800,
+    "targets": [
+     "T2"
+    ],
+    "window_mm": [
+     3000,
+     3000
+    ],
+    "along": "x",
+    "labels": "all",
+    "view": "section"
+   },
+   "meta": {
+    "view": "section",
+    "along": "x",
+    "cut_mm": 800.0,
+    "window_mm": [
+     3000.0,
+     3000.0
+    ],
+    "window_origin_mm": [
+     1900.0,
+     -150.0
+    ],
+    "center_mm": [
+     3400.0,
+     1350.0
+    ],
+    "orientation": "looking toward +Y; image right = +X, up = +Z",
+    "targets": [
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 2,
+    "elements_cut": 1,
+    "notes": []
+   },
+   "text": "Drawing D6: SECTION (vertical cut, plane Y = 800 mm; looking toward +Y; image right = +X, up = +Z). Window 3000 x 3000 mm, its lower-left corner at view coordinates [1900.0, -150.0]. Targets: T2 = R-2 (IfcSpace, #89). 2 elements drawn, 1 cut by the plane."
+  },
+  {
+   "n": 7,
+   "file": "d07-section.png",
+   "args": {
+    "along": "x",
+    "labels": "all",
+    "cut_mm": 800,
+    "window_mm": [
+     13500,
+     3500
+    ],
+    "view": "section",
+    "targets": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ]
+   },
+   "meta": {
+    "view": "section",
+    "along": "x",
+    "cut_mm": 800.0,
+    "window_mm": [
+     13500.0,
+     3500.0
+    ],
+    "window_origin_mm": [
+     -800.0,
+     -400.0
+    ],
+    "center_mm": [
+     5950.0,
+     1350.0
+    ],
+    "orientation": "looking toward +Y; image right = +X, up = +Z",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 33,
+      "name": "R-1",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T3",
+      "id": 183,
+      "name": "R-3",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T4",
+      "id": 249,
+      "name": "R-4",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T5",
+      "id": 303,
+      "name": "R-5",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 10,
+    "elements_cut": 5,
+    "notes": []
+   },
+   "text": "Drawing D7: SECTION (vertical cut, plane Y = 800 mm; looking toward +Y; image right = +X, up = +Z). Window 13500 x 3500 mm, its lower-left corner at view coordinates [-800.0, -400.0]. Targets: T1 = R-1 (IfcSpace, #33), T2 = R-2 (IfcSpace, #89), T3 = R-3 (IfcSpace, #183), T4 = R-4 (IfcSpace, #249), T5 = R-5 (IfcSpace, #303). 10 elements drawn, 5 cut by the plane."
+  },
+  {
+   "n": 8,
+   "file": "d08-section.png",
+   "args": {
+    "targets": [
+     "T2"
+    ],
+    "along": "y",
+    "window_mm": [
+     3000,
+     3000
+    ],
+    "cut_mm": 3600,
+    "labels": "all",
+    "view": "section",
+    "center_mm": [
+     3600,
+     800
+    ]
+   },
+   "meta": {
+    "view": "section",
+    "along": "y",
+    "cut_mm": 3600.0,
+    "window_mm": [
+     3000.0,
+     3000.0
+    ],
+    "window_origin_mm": [
+     2100.0,
+     -700.0
+    ],
+    "center_mm": [
+     3600.0,
+     800.0
+    ],
+    "orientation": "looking toward +X; image right = -Y, up = +Z",
+    "targets": [
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 1,
+    "elements_cut": 0,
+    "notes": []
+   },
+   "text": "Drawing D8: SECTION (vertical cut, plane X = 3600 mm; looking toward +X; image right = -Y, up = +Z). Window 3000 x 3000 mm, its lower-left corner at view coordinates [2100.0, -700.0]. Targets: T2 = R-2 (IfcSpace, #89). 1 elements drawn, 0 cut by the plane."
+  },
+  {
+   "n": 9,
+   "file": "d09-plan.png",
+   "args": {
+    "window_mm": [
+     13100,
+     4200
+    ],
+    "cut_mm": 500,
+    "targets": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ],
+    "labels": "all",
+    "view": "plan"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 500.0,
+    "window_mm": [
+     13100.0,
+     4200.0
+    ],
+    "window_origin_mm": [
+     -600.0,
+     -600.0
+    ],
+    "center_mm": [
+     5950.0,
+     1500.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 33,
+      "name": "R-1",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T3",
+      "id": 183,
+      "name": "R-3",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T4",
+      "id": 249,
+      "name": "R-4",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T5",
+      "id": 303,
+      "name": "R-5",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 12,
+    "elements_cut": 7,
+    "notes": []
+   },
+   "text": "Drawing D9: PLAN (horizontal cut at Z = 500 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 13100 x 4200 mm, its lower-left corner at view coordinates [-600.0, -600.0]. Targets: T1 = R-1 (IfcSpace, #33), T2 = R-2 (IfcSpace, #89), T3 = R-3 (IfcSpace, #183), T4 = R-4 (IfcSpace, #249), T5 = R-5 (IfcSpace, #303). 12 elements drawn, 7 cut by the plane."
+  },
+  {
+   "n": 10,
+   "file": "d10-plan.png",
+   "args": {
+    "labels": "all",
+    "view": "plan",
+    "targets": [
+     "T2"
+    ],
+    "center_mm": [
+     3600,
+     1000
+    ],
+    "cut_mm": 500,
+    "window_mm": [
+     2500,
+     2500
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 500.0,
+    "window_mm": [
+     2500.0,
+     2500.0
+    ],
+    "window_origin_mm": [
+     2350.0,
+     -250.0
+    ],
+    "center_mm": [
+     3600.0,
+     1000.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 4,
+    "elements_cut": 3,
+    "notes": []
+   },
+   "text": "Drawing D10: PLAN (horizontal cut at Z = 500 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 2500 x 2500 mm, its lower-left corner at view coordinates [2350.0, -250.0]. Targets: T2 = R-2 (IfcSpace, #89). 4 elements drawn, 3 cut by the plane."
+  },
+  {
+   "n": 11,
+   "file": "d11-plan.png",
+   "args": {
+    "cut_mm": 500,
+    "targets": [
+     "T2"
+    ],
+    "view": "plan",
+    "center_mm": [
+     4200,
+     800
+    ],
+    "window_mm": [
+     1200,
+     1200
+    ],
+    "labels": "all"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 500.0,
+    "window_mm": [
+     1200.0,
+     1200.0
+    ],
+    "window_origin_mm": [
+     3600.0,
+     200.0
+    ],
+    "center_mm": [
+     4200.0,
+     800.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 3,
+    "elements_cut": 2,
+    "notes": []
+   },
+   "text": "Drawing D11: PLAN (horizontal cut at Z = 500 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 1200 x 1200 mm, its lower-left corner at view coordinates [3600.0, 200.0]. Targets: T2 = R-2 (IfcSpace, #89). 3 elements drawn, 2 cut by the plane."
+  },
+  {
+   "n": 12,
+   "file": "d12-section.png",
+   "args": {
+    "along": "y",
+    "window_mm": [
+     3000,
+     3000
+    ],
+    "cut_mm": 3600,
+    "labels": "all",
+    "targets": [
+     "T2"
+    ],
+    "view": "section"
+   },
+   "meta": {
+    "view": "section",
+    "along": "y",
+    "cut_mm": 3600.0,
+    "window_mm": [
+     3000.0,
+     3000.0
+    ],
+    "window_origin_mm": [
+     -2300.0,
+     -150.0
+    ],
+    "center_mm": [
+     -800.0,
+     1350.0
+    ],
+    "orientation": "looking toward +X; image right = -Y, up = +Z",
+    "targets": [
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 9,
+    "elements_cut": 1,
+    "notes": []
+   },
+   "text": "Drawing D12: SECTION (vertical cut, plane X = 3600 mm; looking toward +X; image right = -Y, up = +Z). Window 3000 x 3000 mm, its lower-left corner at view coordinates [-2300.0, -150.0]. Targets: T2 = R-2 (IfcSpace, #89). 9 elements drawn, 1 cut by the plane."
+  },
+  {
+   "n": 13,
+   "file": "d13-section.png",
+   "args": {
+    "along": "x",
+    "view": "section",
+    "cut_mm": 300,
+    "targets": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ],
+    "window_mm": [
+     13500,
+     3500
+    ],
+    "labels": "all"
+   },
+   "meta": {
+    "view": "section",
+    "along": "x",
+    "cut_mm": 300.0,
+    "window_mm": [
+     13500.0,
+     3500.0
+    ],
+    "window_origin_mm": [
+     -800.0,
+     -400.0
+    ],
+    "center_mm": [
+     5950.0,
+     1350.0
+    ],
+    "orientation": "looking toward +Y; image right = +X, up = +Z",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 33,
+      "name": "R-1",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T2",
+      "id": 89,
+      "name": "R-2",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T3",
+      "id": 183,
+      "name": "R-3",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T4",
+      "id": 249,
+      "name": "R-4",
+      "class": "IfcSpace"
+     },
+     {
+      "tag": "T5",
+      "id": 303,
+      "name": "R-5",
+      "class": "IfcSpace"
+     }
+    ],
+    "elements_drawn": 12,
+    "elements_cut": 7,
+    "notes": []
+   },
+   "text": "Drawing D13: SECTION (vertical cut, plane Y = 300 mm; looking toward +Y; image right = +X, up = +Z). Window 13500 x 3500 mm, its lower-left corner at view coordinates [-800.0, -400.0]. Targets: T1 = R-1 (IfcSpace, #33), T2 = R-2 (IfcSpace, #89), T3 = R-3 (IfcSpace, #183), T4 = R-4 (IfcSpace, #249), T5 = R-5 (IfcSpace, #303). 12 elements drawn, 7 cut by the plane."
+  }
+ ],
+ "result": {},
+ "usage": [
+  {
+   "input_tokens": 2444,
+   "output_tokens": 515
+  },
+  {
+   "input_tokens": 4203,
+   "output_tokens": 260
+  },
+  {
+   "input_tokens": 5694,
+   "output_tokens": 115
+  },
+  {
+   "input_tokens": 7040,
+   "output_tokens": 727
+  },
+  {
+   "input_tokens": 8995,
+   "output_tokens": 825
+  },
+  {
+   "input_tokens": 11050,
+   "output_tokens": 105
+  },
+  {
+   "input_tokens": 12396,
+   "output_tokens": 1141
+  },
+  {
+   "input_tokens": 14763,
+   "output_tokens": 1378
+  },
+  {
+   "input_tokens": 17419,
+   "output_tokens": 119
+  },
+  {
+   "input_tokens": 18771,
+   "output_tokens": 1605
+  },
+  {
+   "input_tokens": 21608,
+   "output_tokens": 387
+  },
+  {
+   "input_tokens": 23226,
+   "output_tokens": 356
+  }
+ ]
+}

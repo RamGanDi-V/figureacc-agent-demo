@@ -895,14 +895,21 @@ def start_visual(req: VisualRequest):
     return {"id": jid}
 
 
+def _visual_run_dir(rid: str) -> Path:
+    d = _visual_dir() / Path(rid).name
+    s = SHOWCASE / "visual" / Path(rid).name
+    return s if not d.exists() and s.exists() else d
+
+
 @app.get("/api/visual")
 def visual_runs():
-    return list_visual_runs(_visual_dir())
+    stored = [r | {"showcase": True} for r in sorted(list_visual_runs(SHOWCASE / "visual"), key=lambda r: r["id"])]
+    return stored + list_visual_runs(_visual_dir())
 
 
 @app.get("/api/visual/{rid}")
 def visual_run(rid: str):
-    p = _visual_dir() / Path(rid).name / "run.json"
+    p = _visual_run_dir(rid) / "run.json"
     if not p.exists():
         raise HTTPException(404, "No such visual run.")
     return json.loads(p.read_text(encoding="utf-8"))
@@ -910,7 +917,7 @@ def visual_run(rid: str):
 
 @app.get("/api/visual/{rid}/drawings/{name}")
 def visual_drawing(rid: str, name: str):
-    p = _visual_dir() / Path(rid).name / "drawings" / Path(name).name
+    p = _visual_run_dir(rid) / "drawings" / Path(name).name
     if not p.exists():
         raise HTTPException(404, "No such drawing.")
     return FileResponse(p, media_type="image/png")

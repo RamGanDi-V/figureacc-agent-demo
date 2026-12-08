@@ -1,0 +1,250 @@
+{
+ "clause": "ADA-Standards__307.4#r3",
+ "title": "Vertical Clearance",
+ "inputs": "text+figure",
+ "backend": "openrouter",
+ "model": "google/gemini-3.8-flash",
+ "figures": [
+  "fig_307_4.png"
+ ],
+ "targets": {
+  "T1": {
+   "id": 250,
+   "name": "GR-1",
+   "class": "IfcRailing"
+  },
+  "T2": {
+   "id": 371,
+   "name": "GR-2",
+   "class": "IfcRailing"
+  },
+  "T3": {
+   "id": 499,
+   "name": "GR-3",
+   "class": "IfcRailing"
+  },
+  "T4": {
+   "id": 627,
+   "name": "GR-4",
+   "class": "IfcRailing"
+  }
+ },
+ "started": "2026-12-08 08:15:43",
+ "finished": "2026-12-08 08:16:07",
+ "drawings": [
+  {
+   "n": 1,
+   "file": "d01-plan.png",
+   "args": {
+    "targets": [
+     "T1",
+     "T2",
+     "T3",
+     "T4"
+    ],
+    "view": "plan"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 1000.0,
+    "window_mm": [
+     24520.0,
+     2460.0
+    ],
+    "window_origin_mm": [
+     -100.0,
+     1140.0
+    ],
+    "center_mm": [
+     12160.0,
+     2370.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 250,
+      "name": "GR-1",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T2",
+      "id": 371,
+      "name": "GR-2",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T3",
+      "id": 499,
+      "name": "GR-3",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T4",
+      "id": 627,
+      "name": "GR-4",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 11,
+    "elements_cut": 6,
+    "notes": []
+   },
+   "text": "Drawing D1: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 24520 x 2460 mm, its lower-left corner at view coordinates [-100.0, 1140.0]. Targets: T1 = GR-1 (IfcRailing, #250), T2 = GR-2 (IfcRailing, #371), T3 = GR-3 (IfcRailing, #499), T4 = GR-4 (IfcRailing, #627). 11 elements drawn, 6 cut by the plane."
+  },
+  {
+   "n": 2,
+   "file": "d02-section.png",
+   "args": {
+    "along": "x",
+    "targets": [
+     "T1",
+     "T2"
+    ],
+    "view": "section"
+   },
+   "meta": {
+    "view": "section",
+    "along": "x",
+    "cut_mm": 2370.0,
+    "window_mm": [
+     10920.0,
+     1880.0
+    ],
+    "window_origin_mm": [
+     -100.0,
+     -600.0
+    ],
+    "center_mm": [
+     5360.0,
+     340.0
+    ],
+    "orientation": "looking toward +Y; image right = +X, up = +Z",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 250,
+      "name": "GR-1",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T2",
+      "id": 371,
+      "name": "GR-2",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 7,
+    "elements_cut": 5,
+    "notes": []
+   },
+   "text": "Drawing D2: SECTION (vertical cut, plane Y = 2370 mm; looking toward +Y; image right = +X, up = +Z). Window 10920 x 1880 mm, its lower-left corner at view coordinates [-100.0, -600.0]. Targets: T1 = GR-1 (IfcRailing, #250), T2 = GR-2 (IfcRailing, #371). 7 elements drawn, 5 cut by the plane."
+  },
+  {
+   "n": 3,
+   "file": "d03-section.png",
+   "args": {
+    "along": "x",
+    "view": "section",
+    "targets": [
+     "T3",
+     "T4"
+    ]
+   },
+   "meta": {
+    "view": "section",
+    "along": "x",
+    "cut_mm": 2370.0,
+    "window_mm": [
+     11520.0,
+     2100.0
+    ],
+    "window_origin_mm": [
+     12900.0,
+     -600.0
+    ],
+    "center_mm": [
+     18660.0,
+     450.0
+    ],
+    "orientation": "looking toward +Y; image right = +X, up = +Z",
+    "targets": [
+     {
+      "tag": "T3",
+      "id": 499,
+      "name": "GR-3",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T4",
+      "id": 627,
+      "name": "GR-4",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 6,
+    "elements_cut": 4,
+    "notes": []
+   },
+   "text": "Drawing D3: SECTION (vertical cut, plane Y = 2370 mm; looking toward +Y; image right = +X, up = +Z). Window 11520 x 2100 mm, its lower-left corner at view coordinates [12900.0, -600.0]. Targets: T3 = GR-3 (IfcRailing, #499), T4 = GR-4 (IfcRailing, #627). 6 elements drawn, 4 cut by the plane."
+  }
+ ],
+ "result": {
+  "figure_findings": "Figure 307.4 (Vertical Clearance) illustrates a barrier/guardrail under a stair where the vertical clearance is less than 80 in (2030 mm). The dimension '27 max (685)' indicates the maximum vertical distance from the finish floor or ground to the top/leading edge of the barrier/guardrail so that it can be detected by a long cane. In the model sections (D2 and D3), the height of the barrier/guardrail from the finish floor to its top leading edge is directly dimensioned.",
+  "limitations": "None. Vertical heights of all target railings above the finish floor are clearly shown and dimensioned in sections D2 and D3.",
+  "verdicts": [
+   {
+    "reason": "680 mm is less than or equal to the maximum permitted height of 685 mm (27 inches).",
+    "verdict": "pass",
+    "target": "T1",
+    "observed": "In Drawing D2 (section along X), T1 (GR-1) has a height of 680 mm from the finish floor to its top leading edge.",
+    "id": 250,
+    "name": "GR-1",
+    "class": "IfcRailing"
+   },
+   {
+    "reason": "680 mm is less than or equal to the maximum permitted height of 685 mm (27 inches).",
+    "target": "T2",
+    "verdict": "pass",
+    "observed": "In Drawing D2 (section along X), T2 (GR-2) has a height of 680 mm from the finish floor to its top leading edge.",
+    "id": 371,
+    "name": "GR-2",
+    "class": "IfcRailing"
+   },
+   {
+    "target": "T3",
+    "observed": "In Drawing D3 (section along X), T3 (GR-3) has a height of 900 mm from the finish floor to its top leading edge.",
+    "reason": "900 mm exceeds the maximum allowable height of 685 mm (27 inches).",
+    "verdict": "fail",
+    "id": 499,
+    "name": "GR-3",
+    "class": "IfcRailing"
+   },
+   {
+    "observed": "In Drawing D3 (section along X), T4 (GR-4) has a height of 710 mm from the finish floor to its top leading edge.",
+    "target": "T4",
+    "verdict": "fail",
+    "reason": "710 mm exceeds the maximum allowable height of 685 mm (27 inches).",
+    "id": 627,
+    "name": "GR-4",
+    "class": "IfcRailing"
+   }
+  ],
+  "interpretation": "ADA Standards Section 307.4 requires that guardrails or other barriers provided where vertical clearance is less than 80 inches (2030 mm) have their leading edge located no higher than 27 inches (685 mm) maximum above the finish floor or ground, ensuring cane detectability."
+ },
+ "usage": [
+  {
+   "input_tokens": 3379,
+   "output_tokens": 602
+  },
+  {
+   "input_tokens": 5166,
+   "output_tokens": 85
+  },
+  {
+   "input_tokens": 6439,
+   "output_tokens": 1683
+  }
+ ]
+}

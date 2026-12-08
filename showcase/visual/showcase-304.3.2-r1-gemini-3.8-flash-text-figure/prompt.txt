@@ -1,0 +1,22 @@
+Clause ADA-Standards__304.3.2#r1 - T-Shaped Space
+
+304.3.2 T-Shaped Space.  The turning space shall be a T-shaped space within a 60 inch (1525 mm) 
+square minimum with arms and base 36 inches (915 mm) wide minimum.  Each arm of the T shall be 
+clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of 
+obstructions 24 inches (610 mm) minimum.  The space shall be permitted to include knee and toe 
+clearance complying with 306 only at the end of either the base or one arm.
+
+Check only this requirement of the clause:
+The turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum. Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.
+
+Images 1-1 are the regulation figure(s):
+- Figure 304.3.2 T-Shaped Turning Space
+
+Targets to judge:
+- T1: R-1 (IfcSpace, #33)
+- T2: R-2 (IfcSpace, #89)
+- T3: R-3 (IfcSpace, #183)
+- T4: R-4 (IfcSpace, #249)
+- T5: R-5 (IfcSpace, #303)
+
+The next 1 image(s) are BIM drawings: Drawing D1: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 13100 x 4200 mm, its lower-left corner at view coordinates [-600.0, -600.0]. Targets: T1 = R-1 (IfcSpace, #33), T2 = R-2 (IfcSpace, #89), T3 = R-3 (IfcSpace, #183), T4 = R-4 (IfcSpace, #249), T5 = R-5 (IfcSpace, #303). 12 elements drawn, 5 cut by the plane.

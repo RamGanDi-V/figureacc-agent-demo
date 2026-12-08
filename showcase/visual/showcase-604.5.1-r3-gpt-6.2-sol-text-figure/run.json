@@ -1,0 +1,273 @@
+{
+ "clause": "ADA-Standards__604.5.1#r3",
+ "title": "Side Wall",
+ "inputs": "text+figure",
+ "backend": "openrouter",
+ "model": "openai/gpt-6.2-sol",
+ "figures": [
+  "fig_604_5_1.png"
+ ],
+ "targets": {
+  "T1": {
+   "id": 257,
+   "name": "GB-1",
+   "class": "IfcRailing"
+  },
+  "T2": {
+   "id": 352,
+   "name": "GB-2",
+   "class": "IfcRailing"
+  },
+  "T3": {
+   "id": 447,
+   "name": "GB-3",
+   "class": "IfcRailing"
+  },
+  "T4": {
+   "id": 542,
+   "name": "GB-4",
+   "class": "IfcRailing"
+  },
+  "T5": {
+   "id": 637,
+   "name": "GB-5",
+   "class": "IfcRailing"
+  }
+ },
+ "started": "2026-12-08 08:13:41",
+ "finished": "2026-12-08 08:14:04",
+ "drawings": [
+  {
+   "n": 1,
+   "file": "d01-plan.png",
+   "args": {
+    "targets": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ],
+    "view": "plan"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 1802.0,
+    "window_mm": [
+     8076.0,
+     2456.0
+    ],
+    "window_origin_mm": [
+     -600.0,
+     -368.0
+    ],
+    "center_mm": [
+     3438.0,
+     860.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T3",
+      "id": 447,
+      "name": "GB-3",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T4",
+      "id": 542,
+      "name": "GB-4",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T5",
+      "id": 637,
+      "name": "GB-5",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 22,
+    "elements_cut": 6,
+    "notes": []
+   },
+   "text": "Drawing D1: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8076 x 2456 mm, its lower-left corner at view coordinates [-600.0, -368.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 22 elements drawn, 6 cut by the plane."
+  },
+  {
+   "n": 2,
+   "file": "d02-plan.png",
+   "args": {
+    "targets": [
+     "T2"
+    ],
+    "view": "plan",
+    "cut_mm": 1802,
+    "window_mm": [
+     650,
+     1450
+    ],
+    "center_mm": [
+     1770,
+     1250
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 1802.0,
+    "window_mm": [
+     650.0,
+     1450.0
+    ],
+    "window_origin_mm": [
+     1445.0,
+     525.0
+    ],
+    "center_mm": [
+     1770.0,
+     1250.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 6,
+    "elements_cut": 2,
+    "notes": []
+   },
+   "text": "Drawing D2: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 650 x 1450 mm, its lower-left corner at view coordinates [1445.0, 525.0]. Targets: T2 = GB-2 (IfcRailing, #352). 6 elements drawn, 2 cut by the plane."
+  },
+  {
+   "n": 3,
+   "file": "d03-plan.png",
+   "args": {
+    "targets": [
+     "T2"
+    ],
+    "view": "plan",
+    "cut_mm": 1802,
+    "window_mm": [
+     850,
+     1500
+    ],
+    "center_mm": [
+     1830,
+     870
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 1802.0,
+    "window_mm": [
+     850.0,
+     1500.0
+    ],
+    "window_origin_mm": [
+     1405.0,
+     120.0
+    ],
+    "center_mm": [
+     1830.0,
+     870.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 5,
+    "elements_cut": 1,
+    "notes": []
+   },
+   "text": "Drawing D3: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 850 x 1500 mm, its lower-left corner at view coordinates [1405.0, 120.0]. Targets: T2 = GB-2 (IfcRailing, #352). 5 elements drawn, 1 cut by the plane."
+  }
+ ],
+ "result": {
+  "verdicts": [
+   {
+    "target": "T1",
+    "verdict": "pass",
+    "observed": "D1 plan shows 1176 mm overall, including the mounting plates. The centers of the end returns are about 1100 mm apart on the plan scale.",
+    "reason": "The figure-equivalent span exceeds 1065 mm.",
+    "id": 257,
+    "name": "GB-1",
+    "class": "IfcRailing"
+   },
+   {
+    "target": "T2",
+    "verdict": "fail",
+    "observed": "D1 and enlarged plan D3 show 1116 mm overall across the mounting plates. In D3, the return centerlines read about 240 and 1280 mm on the local plan scale, giving a span of about 1040 mm.",
+    "reason": "The span between the end-return centerlines is about 25 mm short of 1065 mm. The 1116 mm overall dimension includes the mounting plates and is not the span shown in the figure.",
+    "id": 352,
+    "name": "GB-2",
+    "class": "IfcRailing"
+   },
+   {
+    "target": "T3",
+    "verdict": "pass",
+    "observed": "D1 plan shows 1176 mm overall, including the mounting plates. The centers of the end returns are about 1100 mm apart on the plan scale.",
+    "reason": "The figure-equivalent span exceeds 1065 mm.",
+    "id": 447,
+    "name": "GB-3",
+    "class": "IfcRailing"
+   },
+   {
+    "target": "T4",
+    "verdict": "pass",
+    "observed": "D1 plan shows 1176 mm overall, including the mounting plates. The centers of the end returns are about 1100 mm apart on the plan scale.",
+    "reason": "The figure-equivalent span exceeds 1065 mm.",
+    "id": 542,
+    "name": "GB-4",
+    "class": "IfcRailing"
+   },
+   {
+    "target": "T5",
+    "verdict": "fail",
+    "observed": "D1 plan shows 836 mm overall along the bar, including the mounting plates.",
+    "reason": "Even the overall extent is 229 mm below the minimum, so the span between the end returns cannot comply.",
+    "id": 637,
+    "name": "GB-5",
+    "class": "IfcRailing"
+   }
+  ],
+  "interpretation": "The side-wall grab bar must have a minimum length of 42 inches (1065 mm) along the wall. I applied the length dimension as depicted in Figure 604.5.1, from one end-return centerline to the other, excluding mounting-plate overhang. The rear-wall offset and extension requirements were not checked.",
+  "figure_findings": "The figure’s 42-inch dimension aligns with the centers of the two depicted bar ends. I matched those points to the end-return centerlines in the BIM plans rather than using the overall orange dimensions, which run to the outer edges of the mounting plates.",
+  "limitations": "The drawings label overall target extents, not centerline spans. Centerline spans are approximate readings from the plan scale; D3 provides a closer view for T2."
+ },
+ "usage": [
+  {
+   "input_tokens": 2284,
+   "output_tokens": 74
+  },
+  {
+   "input_tokens": 6191,
+   "output_tokens": 237
+  },
+  {
+   "input_tokens": 9733,
+   "output_tokens": 597
+  }
+ ]
+}

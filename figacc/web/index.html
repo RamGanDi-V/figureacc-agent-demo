@@ -142,7 +142,7 @@ table.sents tr.drop td.q{color:var(--mute);text-decoration:line-through;text-dec
  <div class="step" id="scStep"><h2><span class="n">&#9733;</span>Showcase: pilot results</h2>
   <p class="hint" style="margin:0 0 6px">Stored runs from the text vs text + figure pilots, replayed on the sample model without any LLM call.</p>
   <select id="scSel"></select><div id="scInfo" style="font-size:13px"></div>
-  <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:4px"><button class="btn primary" id="scLoad">1 Load case</button><button class="btn" id="scRef" title="Hand-written ground truth, no LLM">2 Reference</button><button class="btn" id="scText">3 Text only run</button><button class="btn" id="scFig">4 Text + figure run</button><button class="btn" id="scExp" title="All runs of this pilot in the Experiments tab">5 All runs</button></div>
+  <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:4px"><button class="btn primary" id="scLoad">1 Load case</button><button class="btn" id="scRef" title="Hand-written ground truth, no LLM">2 Reference</button><button class="btn" id="scText">3 Text only run</button><button class="btn" id="scFig">4 Text + figure run</button><button class="btn" id="scExp" title="All runs of this pilot in the Experiments tab">5 All runs</button><button class="btn" id="scVis" title="Stored visual-check runs: the model compares the figure with drawings of the elements, no tools">6 Visual check</button></div>
  </div>
  <div class="step"><h2><span class="n">1</span>BIM model</h2>
   <div class="row"><select id="sample" class="grow"></select><button class="btn" id="loadSample">Load</button></div>
@@ -777,6 +777,10 @@ $('scRef').onclick=()=>scReplay({reference:scCur().key},'Reference graph: hand-w
 $('scText').onclick=()=>{const r=scCur().runs.text;scReplay({rule:r.graph},`Stored pilot run, text only (figure withheld): ${esc(r.model)}, run ${r.repeat+1}. Replayed without an LLM call (${esc(r.file)}).`)};
 $('scFig').onclick=()=>{const r=scCur().runs['text+figure'];scReplay({rule:r.graph},`Stored pilot run, text + figure: ${esc(r.model)}, run ${r.repeat+1}. Replayed without an LLM call (${esc(r.file)}).`)};
 $('scExp').onclick=()=>{document.querySelector('nav button[data-p="exp"]').click();openExp(scCur().experiment)};
+$('scVis').onclick=async()=>{const c=scCur();try{if(!S.model||S.model.id!=='sample-'+c.sample.replace(/\.ifc$/,'')||$('cid').value!==c.key)await scLoad();
+ const ids=Object.values(S.meshInfo||{}).filter(e=>e.name in c.reference_verdicts).map(e=>e.id);VZ.sel=new Set(ids);
+ document.querySelector('nav button[data-p="vis"]').click();const runs=(await api('/api/visual')).filter(r=>r.showcase&&r.clause===c.key);
+ const pick=runs.find(r=>r.inputs==='text+figure'&&/gpt/.test(r.model||'')&&!r.error)||runs.find(r=>!r.error)||runs[0];if(pick)await openVisRun(pick.id);else $('vMsg').textContent='No stored visual run for this case.'}catch(e){status(e.message,'err')}};
 scInit();
 
 // ---------------- Model tab: standalone BIM viewer with selection and properties
@@ -961,8 +965,12 @@ $('vRun').onclick=async()=>{if(!S.model||!VZ.sel.size){$('vMsg').textContent='Pi
    else if(e.type==='done'){$('vMsg').textContent=`Done. ${e.usage.input_tokens} in / ${e.usage.output_tokens} out tokens. Logged in webdata/visual/${e.run}/`}
    else if(e.type==='error'){$('vMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};}
  catch(e){$('vMsg').textContent=e.message;$('vRun').disabled=false}};
-async function loadVisPast(){try{const r=await api('/api/visual');$('vPast').innerHTML=r.length?`<table>${r.slice(0,20).map(x=>`<tr><td><a class="el" data-vr="${esc(x.id)}">${esc(x.started||x.id)}</a><br><span class="hint">${esc(x.clause||'')} · ${esc(x.model||'')} · ${esc(x.inputs||'')}</span></td><td class="hint">${x.error?'<span class="err">failed</span>':`${x.counts.pass}✓ ${x.counts.fail}✗ ${x.counts.cannot_tell+x.counts.not_applicable}?`}<br>${x.drawings} drw</td></tr>`).join('')}</table>`:'none';
- $('vPast').querySelectorAll('[data-vr]').forEach(a=>a.onclick=async()=>{const d=await api(`/api/visual/${encodeURIComponent(a.dataset.vr)}`);$('vDwg').innerHTML=(d.drawings||[]).map(x=>vDraw(`/api/visual/${a.dataset.vr}/drawings/${x.file}`,x.text)).join('')||'<span class="hint">No drawings.</span>';
-  if(d.result&&d.result.verdicts)vVerdicts(d.result);else $('vVerd').innerHTML=`<span class="err">${esc(d.error||'no verdicts')}</span>`;$('vLog').classList.add('hint');$('vLog').textContent=`Run ${a.dataset.vr}: ${d.clause} · ${d.model} · ${d.inputs}. Prompt and transcript are in webdata/visual/${a.dataset.vr}/.`})}catch{}}
+async function loadVisPast(){try{const r=await api('/api/visual');$('vPast').innerHTML=r.length?`<table>${r.slice(0,20).map(x=>`<tr><td>${x.showcase?'&#9733; ':''}<a class="el" data-vr="${esc(x.id)}">${esc(x.showcase?x.id.replace(/^showcase-/,''):x.started||x.id)}</a><br><span class="hint">${esc(x.clause||'')} · ${esc(x.model||'')} · ${esc(x.inputs||'')}</span></td><td class="hint">${x.error?'<span class="err">failed</span>':`${x.counts.pass}✓ ${x.counts.fail}✗ ${x.counts.cannot_tell+x.counts.not_applicable}?`}<br>${x.drawings} drw</td></tr>`).join('')}</table>`:'none';
+ $('vPast').querySelectorAll('[data-vr]').forEach(a=>a.onclick=()=>openVisRun(a.dataset.vr))}catch{}}
+async function openVisRun(rid){const d=await api(`/api/visual/${encodeURIComponent(rid)}`);$('vDwg').innerHTML=(d.drawings||[]).map(x=>vDraw(`/api/visual/${rid}/drawings/${x.file}`,x.text)).join('')||'<span class="hint">No drawings.</span>';
+  if(d.result&&d.result.verdicts)vVerdicts(d.result);else $('vVerd').innerHTML=`<span class="err">${esc(d.error||'no verdicts')}</span>`;
+  const sh=rid.startsWith('showcase-');$('vLog').classList.toggle('hint',!sh);$('vLog').innerHTML=(sh?`<p style="margin:0 0 6px"><b>Stored run</b> (no LLM call now): ${esc(d.clause)} · ${esc(d.model)} · inputs ${esc(d.inputs)} · ${(d.drawings||[]).length} drawing(s).</p>`:`Run ${esc(rid)}: ${esc(d.clause)} · ${esc(d.model)} · ${esc(d.inputs)}. `)+(d.result&&d.result.verdicts&&sh?visRefLine(d):'')+`<span class="hint">Prompt and transcript: ${sh?'showcase':'webdata'}/visual/${esc(rid)}/</span>`}
+function visRefLine(d){const c=SC.cases.find(x=>x.key===d.clause);if(!c)return'';const ref=c.reference_verdicts;let ok=0;const cells=d.result.verdicts.map(v=>{const want=ref[v.name]?'pass':'fail';const hit=v.verdict===want;ok+=hit;return`${esc(v.name)} ${hit?'<span class="ok">&#10003;</span>':`<span class="err">&#10007; (reference ${want})</span>`}`});
+  return`<p style="margin:0 0 6px">Against the reference graph: <b>${ok}/${d.result.verdicts.length}</b> match. ${cells.join(' · ')}</p>`}
 document.querySelector('nav button[data-p="vis"]').addEventListener('click',()=>{visClause();visTargets();loadVisPast()});
 </script></body></html>

@@ -1,0 +1,111 @@
+[
+ {
+  "role": "user",
+  "text": "Clause ADA-Standards__307.4#r3 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause:\nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.\n\nNo regulation figure is given.\n\nTargets to judge:\n- T1: GR-1 (IfcRailing, #250)\n- T2: GR-2 (IfcRailing, #371)\n- T3: GR-3 (IfcRailing, #499)\n- T4: GR-4 (IfcRailing, #627)\n\nThe next 1 image(s) are BIM drawings: Drawing D1: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 24520 x 2460 mm, its lower-left corner at view coordinates [-100.0, 1140.0]. Targets: T1 = GR-1 (IfcRailing, #250), T2 = GR-2 (IfcRailing, #371), T3 = GR-3 (IfcRailing, #499), T4 = GR-4 (IfcRailing, #627). 11 elements drawn, 6 cut by the plane.",
+  "figures": [],
+  "drawings": [
+   "d01-plan.png"
+  ]
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "view": "elevation",
+   "targets": [
+    "T1",
+    "T2"
+   ],
+   "along": "x"
+  },
+  "result": "Drawing D2: ELEVATION (no cut; looking toward +Y; image right = +X, up = +Z). Window 10920 x 1880 mm, its lower-left corner at view coordinates [-100.0, -600.0]. Targets: T1 = GR-1 (IfcRailing, #250), T2 = GR-2 (IfcRailing, #371). 7 elements drawn, 0 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "view": "elevation",
+   "targets": [
+    "T3",
+    "T4"
+   ],
+   "along": "x"
+  },
+  "result": "Drawing D3: ELEVATION (no cut; looking toward +Y; image right = +X, up = +Z). Window 11520 x 2100 mm, its lower-left corner at view coordinates [12900.0, -600.0]. Targets: T3 = GR-3 (IfcRailing, #499), T4 = GR-4 (IfcRailing, #627). 6 elements drawn, 0 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "view": "elevation",
+   "window_mm": [
+    4500,
+    1200
+   ],
+   "along": "x",
+   "targets": [
+    "T1"
+   ],
+   "center_mm": [
+    1800,
+    340
+   ]
+  },
+  "result": "Drawing D4: ELEVATION (no cut; looking toward +Y; image right = +X, up = +Z). Window 4500 x 1200 mm, its lower-left corner at view coordinates [-450.0, -260.0]. Targets: T1 = GR-1 (IfcRailing, #250). 5 elements drawn, 0 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "window_mm": [
+    4500,
+    1200
+   ],
+   "view": "elevation",
+   "targets": [
+    "T4"
+   ],
+   "center_mm": [
+    22000,
+    355
+   ],
+   "along": "x"
+  },
+  "result": "Drawing D5: ELEVATION (no cut; looking toward +Y; image right = +X, up = +Z). Window 4500 x 1200 mm, its lower-left corner at view coordinates [19750.0, -245.0]. Targets: T4 = GR-4 (IfcRailing, #627). 4 elements drawn, 0 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "submit_verdicts",
+  "args": {
+   "limitations": "None.",
+   "interpretation": "ADA Section 307.4 requires that where vertical clearance is less than 80 inches (2030 mm), a guardrail or other barrier must be provided. The leading edge of this guardrail or barrier must be located at a maximum height of 27 inches (685 mm) above the finish floor or ground so that it is detectable by a person using a cane.",
+   "figure_findings": "No regulation figure is provided with the clause. ADA standard practice defines cane-detectable barriers for low-clearance areas (under 80 inches / 2030 mm) such that their leading edge / rail is placed at or below 27 inches (685 mm) above the finish floor.",
+   "verdicts": [
+    {
+     "observed": "In Drawing D2 and D4 (elevations looking toward +Y), the guardrail T1 has a height of 680 mm above the finish floor.",
+     "verdict": "pass",
+     "reason": "The leading edge height of 680 mm does not exceed the maximum allowable height of 685 mm (27 inches).",
+     "target": "T1"
+    },
+    {
+     "verdict": "pass",
+     "reason": "The leading edge height of 680 mm does not exceed the maximum allowable height of 685 mm (27 inches).",
+     "target": "T2",
+     "observed": "In Drawing D2 (elevation looking toward +Y), the guardrail T2 has a height of 680 mm above the finish floor."
+    },
+    {
+     "observed": "In Drawing D3 (elevation looking toward +Y), the guardrail T3 has a height of 900 mm above the finish floor.",
+     "target": "T3",
+     "reason": "The leading edge height of 900 mm exceeds the maximum allowable height of 685 mm (27 inches).",
+     "verdict": "fail"
+    },
+    {
+     "observed": "In Drawing D3 and D5 (elevations looking toward +Y), the guardrail T4 has a height of 710 mm above the finish floor.",
+     "verdict": "fail",
+     "target": "T4",
+     "reason": "The leading edge height of 710 mm exceeds the maximum allowable height of 685 mm (27 inches)."
+    }
+   ]
+  }
+ }
+]

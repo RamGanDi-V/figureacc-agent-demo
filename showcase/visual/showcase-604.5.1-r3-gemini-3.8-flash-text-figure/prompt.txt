@@ -1,0 +1,20 @@
+Clause ADA-Standards__604.5.1#r3 - Side Wall
+
+604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 
+inches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the 
+rear wall.
+
+Check only this requirement of the clause:
+extending 54 inches (1370 mm) minimum from the rear wall
+
+Images 1-1 are the regulation figure(s):
+- Figure 604.5.1 Side Wall Grab Bar at Water Closets
+
+Targets to judge:
+- T1: GB-1 (IfcRailing, #257)
+- T2: GB-2 (IfcRailing, #352)
+- T3: GB-3 (IfcRailing, #447)
+- T4: GB-4 (IfcRailing, #542)
+- T5: GB-5 (IfcRailing, #637)
+
+The next 1 image(s) are BIM drawings: Drawing D1: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8076 x 2456 mm, its lower-left corner at view coordinates [-600.0, -368.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 22 elements drawn, 6 cut by the plane.

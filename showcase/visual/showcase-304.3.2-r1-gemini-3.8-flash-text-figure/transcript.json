@@ -1,0 +1,207 @@
+[
+ {
+  "role": "user",
+  "text": "Clause ADA-Standards__304.3.2#r1 - T-Shaped Space\n\n304.3.2 T-Shaped Space.  The turning space shall be a T-shaped space within a 60 inch (1525 mm) \nsquare minimum with arms and base 36 inches (915 mm) wide minimum.  Each arm of the T shall be \nclear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of \nobstructions 24 inches (610 mm) minimum.  The space shall be permitted to include knee and toe \nclearance complying with 306 only at the end of either the base or one arm.\n\nCheck only this requirement of the clause:\nThe turning space shall be a T-shaped space within a 60 inch (1525 mm) square minimum with arms and base 36 inches (915 mm) wide minimum. Each arm of the T shall be clear of obstructions 12 inches (305 mm) minimum in each direction and the base shall be clear of obstructions 24 inches (610 mm) minimum.\n\nImages 1-1 are the regulation figure(s):\n- Figure 304.3.2 T-Shaped Turning Space\n\nTargets to judge:\n- T1: R-1 (IfcSpace, #33)\n- T2: R-2 (IfcSpace, #89)\n- T3: R-3 (IfcSpace, #183)\n- T4: R-4 (IfcSpace, #249)\n- T5: R-5 (IfcSpace, #303)\n\nThe next 1 image(s) are BIM drawings: Drawing D1: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 13100 x 4200 mm, its lower-left corner at view coordinates [-600.0, -600.0]. Targets: T1 = R-1 (IfcSpace, #33), T2 = R-2 (IfcSpace, #89), T3 = R-3 (IfcSpace, #183), T4 = R-4 (IfcSpace, #249), T5 = R-5 (IfcSpace, #303). 12 elements drawn, 5 cut by the plane.",
+  "figures": [
+   "fig_304_3_2.png"
+  ],
+  "drawings": [
+   "d01-plan.png"
+  ]
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "labels": "all",
+   "view": "plan",
+   "targets": [
+    "T1",
+    "T2",
+    "T3"
+   ]
+  },
+  "result": "Drawing D2: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8000 x 2800 mm, its lower-left corner at view coordinates [-600.0, -600.0]. Targets: T1 = R-1 (IfcSpace, #33), T2 = R-2 (IfcSpace, #89), T3 = R-3 (IfcSpace, #183). 8 elements drawn, 3 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T1"
+   ],
+   "labels": "all",
+   "view": "plan",
+   "window_mm": [
+    2500,
+    2500
+   ]
+  },
+  "result": "Drawing D3: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 2500 x 2500 mm, its lower-left corner at view coordinates [-450.0, -450.0]. Targets: T1 = R-1 (IfcSpace, #33). 2 elements drawn, 1 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "labels": "all",
+   "along": "x",
+   "targets": [
+    "T1"
+   ],
+   "view": "section"
+  },
+  "result": "Drawing D4: SECTION (vertical cut, plane Y = 800 mm; looking toward +Y; image right = +X, up = +Z). Window 2800 x 3900 mm, its lower-left corner at view coordinates [-600.0, -600.0]. Targets: T1 = R-1 (IfcSpace, #33). 2 elements drawn, 1 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "labels": "all",
+   "window_mm": [
+    4500,
+    2500
+   ],
+   "targets": [
+    "T2",
+    "T3"
+   ],
+   "view": "plan"
+  },
+  "result": "Drawing D5: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 4500 x 2500 mm, its lower-left corner at view coordinates [2450.0, -450.0]. Targets: T2 = R-2 (IfcSpace, #89), T3 = R-3 (IfcSpace, #183). 6 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "window_mm": [
+    4500,
+    3500
+   ],
+   "labels": "all",
+   "view": "plan",
+   "targets": [
+    "T4",
+    "T5"
+   ]
+  },
+  "result": "Drawing D6: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 4500 x 3500 mm, its lower-left corner at view coordinates [7600.0, -250.0]. Targets: T4 = R-4 (IfcSpace, #249), T5 = R-5 (IfcSpace, #303). 4 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T2"
+   ],
+   "labels": "all",
+   "view": "plan",
+   "window_mm": [
+    2200,
+    2200
+   ]
+  },
+  "result": "Drawing D7: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 2200 x 2200 mm, its lower-left corner at view coordinates [2300.0, -300.0]. Targets: T2 = R-2 (IfcSpace, #89). 4 elements drawn, 1 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "labels": "all",
+   "view": "section",
+   "along": "x",
+   "targets": [
+    "T2"
+   ]
+  },
+  "result": "Drawing D8: SECTION (vertical cut, plane Y = 800 mm; looking toward +Y; image right = +X, up = +Z). Window 2800 x 3900 mm, its lower-left corner at view coordinates [2000.0, -600.0]. Targets: T2 = R-2 (IfcSpace, #89). 2 elements drawn, 1 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T2"
+   ],
+   "along": "y",
+   "view": "section",
+   "labels": "all"
+  },
+  "result": "Drawing D9: SECTION (vertical cut, plane X = 3400 mm; looking toward +X; image right = -Y, up = +Z). Window 2800 x 3900 mm, its lower-left corner at view coordinates [-2200.0, -600.0]. Targets: T2 = R-2 (IfcSpace, #89). 9 elements drawn, 1 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "window_mm": [
+    2500,
+    2500
+   ],
+   "labels": "all",
+   "targets": [
+    "T2"
+   ],
+   "cut_mm": 4200,
+   "view": "section",
+   "along": "y"
+  },
+  "result": "Drawing D10: SECTION (vertical cut, plane X = 4200 mm; looking toward +X; image right = -Y, up = +Z). Window 2500 x 2500 mm, its lower-left corner at view coordinates [-2050.0, 100.0]. Targets: T2 = R-2 (IfcSpace, #89). 9 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "labels": "all",
+   "cut_mm": 1400,
+   "window_mm": [
+    2500,
+    2500
+   ],
+   "targets": [
+    "T1"
+   ],
+   "along": "y",
+   "view": "section"
+  },
+  "result": "Drawing D11: SECTION (vertical cut, plane X = 1400 mm; looking toward +X; image right = -Y, up = +Z). Window 2500 x 2500 mm, its lower-left corner at view coordinates [-2050.0, 100.0]. Targets: T1 = R-1 (IfcSpace, #33). 12 elements drawn, 1 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "window_mm": [
+    1200,
+    1200
+   ],
+   "along": "y",
+   "view": "section",
+   "center_mm": [
+    1200,
+    1000
+   ],
+   "targets": [
+    "T1"
+   ],
+   "labels": "all",
+   "cut_mm": 1400
+  },
+  "result": "Drawing D12: SECTION (vertical cut, plane X = 1400 mm; looking toward +X; image right = -Y, up = +Z). Window 1200 x 1200 mm, its lower-left corner at view coordinates [600.0, 400.0]. Targets: T1 = R-1 (IfcSpace, #33). 1 elements drawn, 0 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T2"
+   ],
+   "view": "section",
+   "window_mm": [
+    2500,
+    2500
+   ],
+   "cut_mm": 1400,
+   "along": "x",
+   "labels": "all"
+  },
+  "result": "Drawing D13: SECTION (vertical cut, plane Y = 1400 mm; looking toward +Y; image right = +X, up = +Z). Window 2500 x 2500 mm, its lower-left corner at view coordinates [2150.0, 100.0]. Targets: T2 = R-2 (IfcSpace, #89). 2 elements drawn, 1 cut by the plane."
+ }
+]

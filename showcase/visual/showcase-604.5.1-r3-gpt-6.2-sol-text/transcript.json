@@ -1,0 +1,195 @@
+[
+ {
+  "role": "user",
+  "text": "Clause ADA-Standards__604.5.1#r3 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause:\nextending 54 inches (1370 mm) minimum from the rear wall\n\nNo regulation figure is given.\n\nTargets to judge:\n- T1: GB-1 (IfcRailing, #257)\n- T2: GB-2 (IfcRailing, #352)\n- T3: GB-3 (IfcRailing, #447)\n- T4: GB-4 (IfcRailing, #542)\n- T5: GB-5 (IfcRailing, #637)\n\nThe next 1 image(s) are BIM drawings: Drawing D1: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8076 x 2456 mm, its lower-left corner at view coordinates [-600.0, -368.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 22 elements drawn, 6 cut by the plane.",
+  "figures": [],
+  "drawings": [
+   "d01-plan.png"
+  ]
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "view": "plan",
+   "cut_mm": 1000,
+   "window_mm": [
+    7900,
+    1800
+   ],
+   "center_mm": [
+    3700,
+    1000
+   ]
+  },
+  "result": "Drawing D2: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 7900 x 1800 mm, its lower-left corner at view coordinates [-250.0, 100.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 22 elements drawn, 6 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T2"
+   ],
+   "view": "plan",
+   "cut_mm": 1802,
+   "center_mm": [
+    1770,
+    1330
+   ],
+   "window_mm": [
+    500,
+    1660
+   ]
+  },
+  "result": "Drawing D3: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 500 x 1660 mm, its lower-left corner at view coordinates [1520.0, 500.0]. Targets: T2 = GB-2 (IfcRailing, #352). 6 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T4"
+   ],
+   "view": "plan",
+   "cut_mm": 1802,
+   "center_mm": [
+    5170,
+    1330
+   ],
+   "window_mm": [
+    500,
+    1660
+   ]
+  },
+  "result": "Drawing D4: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 500 x 1660 mm, its lower-left corner at view coordinates [4920.0, 500.0]. Targets: T4 = GB-4 (IfcRailing, #542). 6 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T2"
+   ],
+   "view": "plan",
+   "cut_mm": 1802,
+   "center_mm": [
+    1770,
+    1020
+   ],
+   "window_mm": [
+    650,
+    1600
+   ]
+  },
+  "result": "Drawing D5: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 650 x 1600 mm, its lower-left corner at view coordinates [1445.0, 220.0]. Targets: T2 = GB-2 (IfcRailing, #352). 6 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T4"
+   ],
+   "view": "plan",
+   "cut_mm": 1802,
+   "center_mm": [
+    5170,
+    1020
+   ],
+   "window_mm": [
+    650,
+    1600
+   ]
+  },
+  "result": "Drawing D6: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 650 x 1600 mm, its lower-left corner at view coordinates [4845.0, 220.0]. Targets: T4 = GB-4 (IfcRailing, #542). 6 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T4"
+   ],
+   "view": "plan",
+   "cut_mm": 1802,
+   "center_mm": [
+    5150,
+    340
+   ],
+   "window_mm": [
+    180,
+    60
+   ]
+  },
+  "result": "Drawing D7: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 180 x 60 mm, its lower-left corner at view coordinates [5060.0, 310.0]. Targets: T4 = GB-4 (IfcRailing, #542). 3 elements drawn, 1 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T4"
+   ],
+   "view": "plan",
+   "cut_mm": 1802,
+   "center_mm": [
+    5150,
+    1700
+   ],
+   "window_mm": [
+    180,
+    60
+   ]
+  },
+  "result": "Drawing D8: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 180 x 60 mm, its lower-left corner at view coordinates [5060.0, 1670.0]. Targets: T4 = GB-4 (IfcRailing, #542). 4 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "submit_verdicts",
+  "args": {
+   "verdicts": [
+    {
+     "target": "T1",
+     "verdict": "pass",
+     "observed": "D1 plan: about 1400 mm from the inside face of the rear wall to the far end of the bar, read against the plan scale.",
+     "reason": "The bar reaches beyond the 1370 mm minimum."
+    },
+    {
+     "target": "T2",
+     "verdict": "fail",
+     "observed": "D5 plan: rear-wall face at about 1480 mm and far end of the bar at about 121 mm on the vertical drawing scale, giving about 1359 mm. The mounting plate projects beyond the bar.",
+     "reason": "The bar itself falls about 11 mm short of 1370 mm."
+    },
+    {
+     "target": "T3",
+     "verdict": "pass",
+     "observed": "D1 plan: about 1450 mm from the inside face of the rear wall to the far end of the bar, read against the plan scale.",
+     "reason": "The bar reaches beyond the 1370 mm minimum."
+    },
+    {
+     "target": "T4",
+     "verdict": "fail",
+     "observed": "D6 distinguishes the bar end from the projecting mounting plate. In the enlarged plans, D8 places the rear-wall face at model Y about 1700 mm (1670 + 30), and D7 places the far bar end at model Y about 331 mm (310 + 21), giving about 1369 mm.",
+     "reason": "The bar itself falls about 1 mm short of 1370 mm; the projecting mounting plate does not count as bar extension."
+    },
+    {
+     "target": "T5",
+     "verdict": "fail",
+     "observed": "D1 plan: about 1230 mm from the inside face of the rear wall to the far end of the bar, read against the plan scale.",
+     "reason": "The bar does not reach the 1370 mm minimum."
+    }
+   ],
+   "interpretation": "Measure horizontally in plan, parallel to the side wall, from the compartment-facing surface of the rear wall to the far end of the grab bar itself, excluding any projecting mounting plate. The required reach is at least 1370 mm; the separate bar-length and rear-end setback requirements were not checked.",
+   "figure_findings": "none",
+   "limitations": "Distances were read from the rendered plan scales rather than a direct rear-wall-to-bar dimension. T4 is borderline, so the rear-wall face and bar end were read from separate enlarged plans with known drawing origins. These are modeled conditions, not field measurements."
+  }
+ }
+]

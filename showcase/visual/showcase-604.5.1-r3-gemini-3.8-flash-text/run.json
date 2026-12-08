@@ -1,0 +1,857 @@
+{
+ "clause": "ADA-Standards__604.5.1#r3",
+ "title": "Side Wall",
+ "inputs": "text",
+ "backend": "openrouter",
+ "model": "google/gemini-3.8-flash",
+ "figures": [],
+ "targets": {
+  "T1": {
+   "id": 257,
+   "name": "GB-1",
+   "class": "IfcRailing"
+  },
+  "T2": {
+   "id": 352,
+   "name": "GB-2",
+   "class": "IfcRailing"
+  },
+  "T3": {
+   "id": 447,
+   "name": "GB-3",
+   "class": "IfcRailing"
+  },
+  "T4": {
+   "id": 542,
+   "name": "GB-4",
+   "class": "IfcRailing"
+  },
+  "T5": {
+   "id": 637,
+   "name": "GB-5",
+   "class": "IfcRailing"
+  }
+ },
+ "started": "2026-12-08 08:15:43",
+ "error": "No verdicts within 12 steps.",
+ "drawings": [
+  {
+   "n": 1,
+   "file": "d01-plan.png",
+   "args": {
+    "targets": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ],
+    "view": "plan"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 1802.0,
+    "window_mm": [
+     8076.0,
+     2456.0
+    ],
+    "window_origin_mm": [
+     -600.0,
+     -368.0
+    ],
+    "center_mm": [
+     3438.0,
+     860.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T3",
+      "id": 447,
+      "name": "GB-3",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T4",
+      "id": 542,
+      "name": "GB-4",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T5",
+      "id": 637,
+      "name": "GB-5",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 22,
+    "elements_cut": 6,
+    "notes": []
+   },
+   "text": "Drawing D1: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8076 x 2456 mm, its lower-left corner at view coordinates [-600.0, -368.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 22 elements drawn, 6 cut by the plane."
+  },
+  {
+   "n": 2,
+   "file": "d02-plan.png",
+   "args": {
+    "window_mm": [
+     3000,
+     2200
+    ],
+    "view": "plan",
+    "targets": [
+     "T1",
+     "T2"
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 1802.0,
+    "window_mm": [
+     3000.0,
+     2200.0
+    ],
+    "window_origin_mm": [
+     -612.0,
+     -230.0
+    ],
+    "center_mm": [
+     888.0,
+     870.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 10,
+    "elements_cut": 3,
+    "notes": []
+   },
+   "text": "Drawing D2: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3000 x 2200 mm, its lower-left corner at view coordinates [-612.0, -230.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352). 10 elements drawn, 3 cut by the plane."
+  },
+  {
+   "n": 3,
+   "file": "d03-plan.png",
+   "args": {
+    "window_mm": [
+     1500,
+     2000
+    ],
+    "along": "x",
+    "labels": "all",
+    "cut_mm": 200,
+    "targets": [
+     "T1"
+    ],
+    "center_mm": [
+     0,
+     1000
+    ],
+    "view": "plan"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     1500.0,
+     2000.0
+    ],
+    "window_origin_mm": [
+     -750.0,
+     0.0
+    ],
+    "center_mm": [
+     0.0,
+     1000.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 4,
+    "elements_cut": 3,
+    "notes": []
+   },
+   "text": "Drawing D3: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 1500 x 2000 mm, its lower-left corner at view coordinates [-750.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257). 4 elements drawn, 3 cut by the plane."
+  },
+  {
+   "n": 4,
+   "file": "d04-plan.png",
+   "args": {
+    "window_mm": [
+     8200,
+     2000
+    ],
+    "targets": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ],
+    "view": "plan",
+    "cut_mm": 200,
+    "along": "x",
+    "center_mm": [
+     3400,
+     1000
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     8200.0,
+     2000.0
+    ],
+    "window_origin_mm": [
+     -700.0,
+     0.0
+    ],
+    "center_mm": [
+     3400.0,
+     1000.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T3",
+      "id": 447,
+      "name": "GB-3",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T4",
+      "id": 542,
+      "name": "GB-4",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T5",
+      "id": 637,
+      "name": "GB-5",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 16,
+    "elements_cut": 11,
+    "notes": []
+   },
+   "text": "Drawing D4: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8200 x 2000 mm, its lower-left corner at view coordinates [-700.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 16 elements drawn, 11 cut by the plane."
+  },
+  {
+   "n": 5,
+   "file": "d05-plan.png",
+   "args": {
+    "cut_mm": 200,
+    "center_mm": [
+     2500,
+     1000
+    ],
+    "along": "x",
+    "targets": [
+     "T2",
+     "T3"
+    ],
+    "window_mm": [
+     3500,
+     1800
+    ],
+    "view": "plan"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     3500.0,
+     1800.0
+    ],
+    "window_origin_mm": [
+     750.0,
+     100.0
+    ],
+    "center_mm": [
+     2500.0,
+     1000.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T3",
+      "id": 447,
+      "name": "GB-3",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 8,
+    "elements_cut": 5,
+    "notes": []
+   },
+   "text": "Drawing D5: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3500 x 1800 mm, its lower-left corner at view coordinates [750.0, 100.0]. Targets: T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447). 8 elements drawn, 5 cut by the plane."
+  },
+  {
+   "n": 6,
+   "file": "d06-plan.png",
+   "args": {
+    "center_mm": [
+     6000,
+     1000
+    ],
+    "targets": [
+     "T4",
+     "T5"
+    ],
+    "view": "plan",
+    "window_mm": [
+     3500,
+     1800
+    ],
+    "along": "x",
+    "cut_mm": 200
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     3500.0,
+     1800.0
+    ],
+    "window_origin_mm": [
+     4250.0,
+     100.0
+    ],
+    "center_mm": [
+     6000.0,
+     1000.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T4",
+      "id": 542,
+      "name": "GB-4",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T5",
+      "id": 637,
+      "name": "GB-5",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 8,
+    "elements_cut": 5,
+    "notes": []
+   },
+   "text": "Drawing D6: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3500 x 1800 mm, its lower-left corner at view coordinates [4250.0, 100.0]. Targets: T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 8 elements drawn, 5 cut by the plane."
+  },
+  {
+   "n": 7,
+   "file": "d07-plan.png",
+   "args": {
+    "cut_mm": 200,
+    "view": "plan",
+    "along": "x",
+    "window_mm": [
+     8000,
+     800
+    ],
+    "targets": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ],
+    "center_mm": [
+     3500,
+     400
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     8000.0,
+     800.0
+    ],
+    "window_origin_mm": [
+     -500.0,
+     0.0
+    ],
+    "center_mm": [
+     3500.0,
+     400.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T3",
+      "id": 447,
+      "name": "GB-3",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T4",
+      "id": 542,
+      "name": "GB-4",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T5",
+      "id": 637,
+      "name": "GB-5",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 10,
+    "elements_cut": 5,
+    "notes": []
+   },
+   "text": "Drawing D7: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8000 x 800 mm, its lower-left corner at view coordinates [-500.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 10 elements drawn, 5 cut by the plane."
+  },
+  {
+   "n": 8,
+   "file": "d08-plan.png",
+   "args": {
+    "cut_mm": 200,
+    "view": "plan",
+    "center_mm": [
+     1200,
+     900
+    ],
+    "along": "x",
+    "targets": [
+     "T1",
+     "T2"
+    ],
+    "window_mm": [
+     2800,
+     1800
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     2800.0,
+     1800.0
+    ],
+    "window_origin_mm": [
+     -200.0,
+     0.0
+    ],
+    "center_mm": [
+     1200.0,
+     900.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 7,
+    "elements_cut": 5,
+    "notes": []
+   },
+   "text": "Drawing D8: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 2800 x 1800 mm, its lower-left corner at view coordinates [-200.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352). 7 elements drawn, 5 cut by the plane."
+  },
+  {
+   "n": 9,
+   "file": "d09-plan.png",
+   "args": {
+    "center_mm": [
+     4500,
+     900
+    ],
+    "along": "x",
+    "window_mm": [
+     3200,
+     1800
+    ],
+    "targets": [
+     "T3",
+     "T4"
+    ],
+    "cut_mm": 200,
+    "view": "plan"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     3200.0,
+     1800.0
+    ],
+    "window_origin_mm": [
+     2900.0,
+     0.0
+    ],
+    "center_mm": [
+     4500.0,
+     900.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T3",
+      "id": 447,
+      "name": "GB-3",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T4",
+      "id": 542,
+      "name": "GB-4",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 8,
+    "elements_cut": 5,
+    "notes": []
+   },
+   "text": "Drawing D9: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3200 x 1800 mm, its lower-left corner at view coordinates [2900.0, 0.0]. Targets: T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542). 8 elements drawn, 5 cut by the plane."
+  },
+  {
+   "n": 10,
+   "file": "d10-plan.png",
+   "args": {
+    "window_mm": [
+     3200,
+     1800
+    ],
+    "targets": [
+     "T4",
+     "T5"
+    ],
+    "view": "plan",
+    "along": "x",
+    "center_mm": [
+     6500,
+     900
+    ],
+    "cut_mm": 200
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     3200.0,
+     1800.0
+    ],
+    "window_origin_mm": [
+     4900.0,
+     0.0
+    ],
+    "center_mm": [
+     6500.0,
+     900.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T4",
+      "id": 542,
+      "name": "GB-4",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T5",
+      "id": 637,
+      "name": "GB-5",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 8,
+    "elements_cut": 5,
+    "notes": []
+   },
+   "text": "Drawing D10: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3200 x 1800 mm, its lower-left corner at view coordinates [4900.0, 0.0]. Targets: T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 8 elements drawn, 5 cut by the plane."
+  },
+  {
+   "n": 11,
+   "file": "d11-section.png",
+   "args": {
+    "center_mm": [
+     1000,
+     1000
+    ],
+    "along": "y",
+    "view": "section",
+    "targets": [
+     "T1"
+    ],
+    "window_mm": [
+     2500,
+     1500
+    ]
+   },
+   "meta": {
+    "view": "section",
+    "along": "y",
+    "cut_mm": 38.0,
+    "window_mm": [
+     2500.0,
+     1500.0
+    ],
+    "window_origin_mm": [
+     -250.0,
+     250.0
+    ],
+    "center_mm": [
+     1000.0,
+     1000.0
+    ],
+    "orientation": "looking toward +X; image right = -Y, up = +Z",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 12,
+    "elements_cut": 1,
+    "notes": []
+   },
+   "text": "Drawing D11: SECTION (vertical cut, plane X = 38 mm; looking toward +X; image right = -Y, up = +Z). Window 2500 x 1500 mm, its lower-left corner at view coordinates [-250.0, 250.0]. Targets: T1 = GB-1 (IfcRailing, #257). 12 elements drawn, 1 cut by the plane."
+  },
+  {
+   "n": 12,
+   "file": "d12-plan.png",
+   "args": {
+    "targets": [
+     "T1",
+     "T2"
+    ],
+    "center_mm": [
+     1200,
+     300
+    ],
+    "window_mm": [
+     2800,
+     600
+    ],
+    "view": "plan",
+    "cut_mm": 200,
+    "along": "x"
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     2800.0,
+     600.0
+    ],
+    "window_origin_mm": [
+     -200.0,
+     0.0
+    ],
+    "center_mm": [
+     1200.0,
+     300.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     },
+     {
+      "tag": "T2",
+      "id": 352,
+      "name": "GB-2",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 4,
+    "elements_cut": 2,
+    "notes": []
+   },
+   "text": "Drawing D12: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 2800 x 600 mm, its lower-left corner at view coordinates [-200.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352). 4 elements drawn, 2 cut by the plane."
+  },
+  {
+   "n": 13,
+   "file": "d13-plan.png",
+   "args": {
+    "view": "plan",
+    "along": "x",
+    "center_mm": [
+     300,
+     300
+    ],
+    "cut_mm": 200,
+    "targets": [
+     "T1"
+    ],
+    "window_mm": [
+     800,
+     500
+    ]
+   },
+   "meta": {
+    "view": "plan",
+    "along": null,
+    "cut_mm": 200.0,
+    "window_mm": [
+     800.0,
+     500.0
+    ],
+    "window_origin_mm": [
+     -100.0,
+     50.0
+    ],
+    "center_mm": [
+     300.0,
+     300.0
+    ],
+    "orientation": "plan, looking down (-Z); image right = +X, up = +Y",
+    "targets": [
+     {
+      "tag": "T1",
+      "id": 257,
+      "name": "GB-1",
+      "class": "IfcRailing"
+     }
+    ],
+    "elements_drawn": 2,
+    "elements_cut": 1,
+    "notes": []
+   },
+   "text": "Drawing D13: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 800 x 500 mm, its lower-left corner at view coordinates [-100.0, 50.0]. Targets: T1 = GB-1 (IfcRailing, #257). 2 elements drawn, 1 cut by the plane."
+  }
+ ],
+ "result": {},
+ "usage": [
+  {
+   "input_tokens": 2294,
+   "output_tokens": 460
+  },
+  {
+   "input_tokens": 3993,
+   "output_tokens": 1163
+  },
+  {
+   "input_tokens": 6361,
+   "output_tokens": 741
+  },
+  {
+   "input_tokens": 8368,
+   "output_tokens": 170
+  },
+  {
+   "input_tokens": 9753,
+   "output_tokens": 82
+  },
+  {
+   "input_tokens": 11050,
+   "output_tokens": 1679
+  },
+  {
+   "input_tokens": 13946,
+   "output_tokens": 294
+  },
+  {
+   "input_tokens": 15431,
+   "output_tokens": 613
+  },
+  {
+   "input_tokens": 17261,
+   "output_tokens": 77
+  },
+  {
+   "input_tokens": 18555,
+   "output_tokens": 214
+  },
+  {
+   "input_tokens": 19998,
+   "output_tokens": 467
+  },
+  {
+   "input_tokens": 21639,
+   "output_tokens": 117
+  }
+ ]
+}

@@ -1,0 +1,271 @@
+[
+ {
+  "role": "user",
+  "text": "Clause ADA-Standards__604.5.1#r3 - Side Wall\n\n604.5.1 Side Wall.  The side wall grab bar shall be 42 inches (1065 mm) long minimum, located 12 \ninches (305 mm) maximum from the rear wall and extending 54 inches (1370 mm) minimum from the \nrear wall.\n\nCheck only this requirement of the clause:\nextending 54 inches (1370 mm) minimum from the rear wall\n\nNo regulation figure is given.\n\nTargets to judge:\n- T1: GB-1 (IfcRailing, #257)\n- T2: GB-2 (IfcRailing, #352)\n- T3: GB-3 (IfcRailing, #447)\n- T4: GB-4 (IfcRailing, #542)\n- T5: GB-5 (IfcRailing, #637)\n\nThe next 1 image(s) are BIM drawings: Drawing D1: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8076 x 2456 mm, its lower-left corner at view coordinates [-600.0, -368.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 22 elements drawn, 6 cut by the plane.",
+  "figures": [],
+  "drawings": [
+   "d01-plan.png"
+  ]
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "window_mm": [
+    3000,
+    2200
+   ],
+   "view": "plan",
+   "targets": [
+    "T1",
+    "T2"
+   ]
+  },
+  "result": "Drawing D2: PLAN (horizontal cut at Z = 1802 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3000 x 2200 mm, its lower-left corner at view coordinates [-612.0, -230.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352). 10 elements drawn, 3 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "window_mm": [
+    1500,
+    2000
+   ],
+   "along": "x",
+   "labels": "all",
+   "cut_mm": 200,
+   "targets": [
+    "T1"
+   ],
+   "center_mm": [
+    0,
+    1000
+   ],
+   "view": "plan"
+  },
+  "result": "Drawing D3: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 1500 x 2000 mm, its lower-left corner at view coordinates [-750.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257). 4 elements drawn, 3 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "window_mm": [
+    8200,
+    2000
+   ],
+   "targets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "view": "plan",
+   "cut_mm": 200,
+   "along": "x",
+   "center_mm": [
+    3400,
+    1000
+   ]
+  },
+  "result": "Drawing D4: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8200 x 2000 mm, its lower-left corner at view coordinates [-700.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 16 elements drawn, 11 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "cut_mm": 200,
+   "center_mm": [
+    2500,
+    1000
+   ],
+   "along": "x",
+   "targets": [
+    "T2",
+    "T3"
+   ],
+   "window_mm": [
+    3500,
+    1800
+   ],
+   "view": "plan"
+  },
+  "result": "Drawing D5: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3500 x 1800 mm, its lower-left corner at view coordinates [750.0, 100.0]. Targets: T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447). 8 elements drawn, 5 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "center_mm": [
+    6000,
+    1000
+   ],
+   "targets": [
+    "T4",
+    "T5"
+   ],
+   "view": "plan",
+   "window_mm": [
+    3500,
+    1800
+   ],
+   "along": "x",
+   "cut_mm": 200
+  },
+  "result": "Drawing D6: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3500 x 1800 mm, its lower-left corner at view coordinates [4250.0, 100.0]. Targets: T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 8 elements drawn, 5 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "cut_mm": 200,
+   "view": "plan",
+   "along": "x",
+   "window_mm": [
+    8000,
+    800
+   ],
+   "targets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "center_mm": [
+    3500,
+    400
+   ]
+  },
+  "result": "Drawing D7: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 8000 x 800 mm, its lower-left corner at view coordinates [-500.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352), T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 10 elements drawn, 5 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "cut_mm": 200,
+   "view": "plan",
+   "center_mm": [
+    1200,
+    900
+   ],
+   "along": "x",
+   "targets": [
+    "T1",
+    "T2"
+   ],
+   "window_mm": [
+    2800,
+    1800
+   ]
+  },
+  "result": "Drawing D8: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 2800 x 1800 mm, its lower-left corner at view coordinates [-200.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352). 7 elements drawn, 5 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "center_mm": [
+    4500,
+    900
+   ],
+   "along": "x",
+   "window_mm": [
+    3200,
+    1800
+   ],
+   "targets": [
+    "T3",
+    "T4"
+   ],
+   "cut_mm": 200,
+   "view": "plan"
+  },
+  "result": "Drawing D9: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3200 x 1800 mm, its lower-left corner at view coordinates [2900.0, 0.0]. Targets: T3 = GB-3 (IfcRailing, #447), T4 = GB-4 (IfcRailing, #542). 8 elements drawn, 5 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "window_mm": [
+    3200,
+    1800
+   ],
+   "targets": [
+    "T4",
+    "T5"
+   ],
+   "view": "plan",
+   "along": "x",
+   "center_mm": [
+    6500,
+    900
+   ],
+   "cut_mm": 200
+  },
+  "result": "Drawing D10: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 3200 x 1800 mm, its lower-left corner at view coordinates [4900.0, 0.0]. Targets: T4 = GB-4 (IfcRailing, #542), T5 = GB-5 (IfcRailing, #637). 8 elements drawn, 5 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "center_mm": [
+    1000,
+    1000
+   ],
+   "along": "y",
+   "view": "section",
+   "targets": [
+    "T1"
+   ],
+   "window_mm": [
+    2500,
+    1500
+   ]
+  },
+  "result": "Drawing D11: SECTION (vertical cut, plane X = 38 mm; looking toward +X; image right = -Y, up = +Z). Window 2500 x 1500 mm, its lower-left corner at view coordinates [-250.0, 250.0]. Targets: T1 = GB-1 (IfcRailing, #257). 12 elements drawn, 1 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T1",
+    "T2"
+   ],
+   "center_mm": [
+    1200,
+    300
+   ],
+   "window_mm": [
+    2800,
+    600
+   ],
+   "view": "plan",
+   "cut_mm": 200,
+   "along": "x"
+  },
+  "result": "Drawing D12: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 2800 x 600 mm, its lower-left corner at view coordinates [-200.0, 0.0]. Targets: T1 = GB-1 (IfcRailing, #257), T2 = GB-2 (IfcRailing, #352). 4 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "view": "plan",
+   "along": "x",
+   "center_mm": [
+    300,
+    300
+   ],
+   "cut_mm": 200,
+   "targets": [
+    "T1"
+   ],
+   "window_mm": [
+    800,
+    500
+   ]
+  },
+  "result": "Drawing D13: PLAN (horizontal cut at Z = 200 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 800 x 500 mm, its lower-left corner at view coordinates [-100.0, 50.0]. Targets: T1 = GB-1 (IfcRailing, #257). 2 elements drawn, 1 cut by the plane."
+ }
+]

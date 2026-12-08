@@ -1,0 +1,22 @@
+Clause ADA-Standards__307.4#r3 - Vertical Clearance
+
+307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails 
+or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  
+The leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the 
+finish floor or ground.
+EXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum 
+above the finish floor or ground.
+
+Check only this requirement of the clause:
+The leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.
+
+Images 1-1 are the regulation figure(s):
+- Figure 307.4 Vertical Clearance
+
+Targets to judge:
+- T1: GR-1 (IfcRailing, #250)
+- T2: GR-2 (IfcRailing, #371)
+- T3: GR-3 (IfcRailing, #499)
+- T4: GR-4 (IfcRailing, #627)
+
+The next 1 image(s) are BIM drawings: Drawing D1: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 24520 x 2460 mm, its lower-left corner at view coordinates [-100.0, 1140.0]. Targets: T1 = GR-1 (IfcRailing, #250), T2 = GR-2 (IfcRailing, #371), T3 = GR-3 (IfcRailing, #499), T4 = GR-4 (IfcRailing, #627). 11 elements drawn, 6 cut by the plane.

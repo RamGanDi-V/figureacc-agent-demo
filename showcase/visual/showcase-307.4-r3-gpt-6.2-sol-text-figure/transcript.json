@@ -1,0 +1,222 @@
+[
+ {
+  "role": "user",
+  "text": "Clause ADA-Standards__307.4#r3 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause:\nVertical clearance shall be 80 inches (2030 mm) high minimum.\n\nImages 1-1 are the regulation figure(s):\n- Figure 307.4 Vertical Clearance\n\nTargets to judge:\n- T1: GR-1 (IfcRailing, #250)\n- T2: GR-2 (IfcRailing, #371)\n- T3: GR-3 (IfcRailing, #499)\n- T4: GR-4 (IfcRailing, #627)\n\nThe next 1 image(s) are BIM drawings: Drawing D1: PLAN (horizontal cut at Z = 1000 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 24520 x 2460 mm, its lower-left corner at view coordinates [-100.0, 1140.0]. Targets: T1 = GR-1 (IfcRailing, #250), T2 = GR-2 (IfcRailing, #371), T3 = GR-3 (IfcRailing, #499), T4 = GR-4 (IfcRailing, #627). 11 elements drawn, 6 cut by the plane.",
+  "figures": [
+   "fig_307_4.png"
+  ],
+  "drawings": [
+   "d01-plan.png"
+  ]
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "view": "section",
+   "along": "x",
+   "cut_mm": 2400,
+   "window_mm": [
+    24700,
+    4200
+   ],
+   "center_mm": [
+    12160,
+    1900
+   ],
+   "labels": "all"
+  },
+  "result": "Drawing D2: SECTION (vertical cut, plane Y = 2400 mm; looking toward +Y; image right = +X, up = +Z). Window 24700 x 4200 mm, its lower-left corner at view coordinates [-190.0, -200.0]. Targets: T1 = GR-1 (IfcRailing, #250), T2 = GR-2 (IfcRailing, #371), T3 = GR-3 (IfcRailing, #499), T4 = GR-4 (IfcRailing, #627). 11 elements drawn, 9 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T1",
+    "T2"
+   ],
+   "view": "section",
+   "along": "x",
+   "cut_mm": 2400,
+   "window_mm": [
+    12200,
+    3500
+   ],
+   "center_mm": [
+    5950,
+    1450
+   ]
+  },
+  "result": "Drawing D3: SECTION (vertical cut, plane Y = 2400 mm; looking toward +Y; image right = +X, up = +Z). Window 12200 x 3500 mm, its lower-left corner at view coordinates [-150.0, -300.0]. Targets: T1 = GR-1 (IfcRailing, #250), T2 = GR-2 (IfcRailing, #371). 7 elements drawn, 5 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T3",
+    "T4"
+   ],
+   "view": "section",
+   "along": "x",
+   "cut_mm": 2400,
+   "window_mm": [
+    12200,
+    3500
+   ],
+   "center_mm": [
+    18950,
+    1450
+   ]
+  },
+  "result": "Drawing D4: SECTION (vertical cut, plane Y = 2400 mm; looking toward +Y; image right = +X, up = +Z). Window 12200 x 3500 mm, its lower-left corner at view coordinates [12850.0, -300.0]. Targets: T3 = GR-3 (IfcRailing, #499), T4 = GR-4 (IfcRailing, #627). 6 elements drawn, 4 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T1"
+   ],
+   "view": "section",
+   "along": "x",
+   "cut_mm": 2400,
+   "window_mm": [
+    1600,
+    2600
+   ],
+   "center_mm": [
+    4420,
+    1150
+   ]
+  },
+  "result": "Drawing D5: SECTION (vertical cut, plane Y = 2400 mm; looking toward +Y; image right = +X, up = +Z). Window 1600 x 2600 mm, its lower-left corner at view coordinates [3620.0, -150.0]. Targets: T1 = GR-1 (IfcRailing, #250). 4 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T2"
+   ],
+   "view": "section",
+   "along": "x",
+   "cut_mm": 2400,
+   "window_mm": [
+    1600,
+    2600
+   ],
+   "center_mm": [
+    10320,
+    1150
+   ]
+  },
+  "result": "Drawing D6: SECTION (vertical cut, plane Y = 2400 mm; looking toward +Y; image right = +X, up = +Z). Window 1600 x 2600 mm, its lower-left corner at view coordinates [9520.0, -150.0]. Targets: T2 = GR-2 (IfcRailing, #371). 4 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T3"
+   ],
+   "view": "section",
+   "along": "x",
+   "cut_mm": 2400,
+   "window_mm": [
+    1600,
+    2600
+   ],
+   "center_mm": [
+    17420,
+    1150
+   ]
+  },
+  "result": "Drawing D7: SECTION (vertical cut, plane Y = 2400 mm; looking toward +Y; image right = +X, up = +Z). Window 1600 x 2600 mm, its lower-left corner at view coordinates [16620.0, -150.0]. Targets: T3 = GR-3 (IfcRailing, #499). 4 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T4"
+   ],
+   "view": "section",
+   "along": "x",
+   "cut_mm": 2400,
+   "window_mm": [
+    1600,
+    2600
+   ],
+   "center_mm": [
+    23920,
+    1150
+   ]
+  },
+  "result": "Drawing D8: SECTION (vertical cut, plane Y = 2400 mm; looking toward +Y; image right = +X, up = +Z). Window 1600 x 2600 mm, its lower-left corner at view coordinates [23120.0, -150.0]. Targets: T4 = GR-4 (IfcRailing, #627). 4 elements drawn, 2 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "render_view",
+  "args": {
+   "targets": [
+    "T1",
+    "T2"
+   ],
+   "view": "plan",
+   "cut_mm": 400,
+   "window_mm": [
+    11900,
+    3600
+   ],
+   "center_mm": [
+    5675,
+    1700
+   ],
+   "labels": "all"
+  },
+  "result": "Drawing D9: PLAN (horizontal cut at Z = 400 mm; plan, looking down (-Z); image right = +X, up = +Y). Window 11900 x 3600 mm, its lower-left corner at view coordinates [-275.0, -100.0]. Targets: T1 = GR-1 (IfcRailing, #250), T2 = GR-2 (IfcRailing, #371). 8 elements drawn, 7 cut by the plane."
+ },
+ {
+  "role": "tool",
+  "name": "submit_verdicts",
+  "args": {
+   "interpretation": "The open walking area must have at least 80 inches (2030 mm) of vertical clearance, measured straight up from the finished floor to the underside of the stair. For these under-stair railings, I checked the headroom immediately on the open side of the return at the uphill end, where the soffit rises away from the railing. The separate barrier-height requirement was not evaluated.",
+   "figure_findings": "Figure 307.4 shows the headroom dimension running vertically from the floor to the sloping stair soffit at the transition from the guarded area to the open walking area. I used the plan to locate the railing returns and the longitudinal sections to read that floor-to-soffit distance at each return's open-side face. The railing height is a separate dimension, not the headroom.",
+   "limitations": "Headroom values are approximate visual readings from the enlarged model sections, using the floor line at the railing bases as the finished walking surface. The review does not verify installed conditions.",
+   "verdicts": [
+    {
+     "target": "T1",
+     "verdict": "pass",
+     "observed": "In section D5, the floor-to-soffit distance at the open-side face of the return is approximately 2060 mm, read from the vertical scale.",
+     "reason": "The open-side headroom exceeds 2030 mm and increases as the soffit rises beyond the return."
+    },
+    {
+     "target": "T2",
+     "verdict": "fail",
+     "observed": "In section D6, the floor-to-soffit distance at the open-side face of the return is approximately 1720 mm, read from the vertical scale.",
+     "reason": "The return ends before the soffit reaches 2030 mm, leaving a portion of the open walking area below the minimum."
+    },
+    {
+     "target": "T3",
+     "verdict": "pass",
+     "observed": "In section D7, the floor-to-soffit distance at the open-side face of the return is approximately 2060 mm, read from the vertical scale.",
+     "reason": "The open-side headroom exceeds 2030 mm and increases as the soffit rises beyond the return."
+    },
+    {
+     "target": "T4",
+     "verdict": "pass",
+     "observed": "In section D8, the floor-to-soffit distance at the open-side face of the return is approximately 2060 mm, read from the vertical scale.",
+     "reason": "The open-side headroom exceeds 2030 mm and increases as the soffit rises beyond the return."
+    }
+   ]
+  }
+ }
+]
