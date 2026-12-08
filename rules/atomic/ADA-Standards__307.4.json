@@ -1,0 +1,191 @@
+{
+  "format": "figureacc.atomicrules/v3",
+  "doc": "ADA-Standards.pdf",
+  "clause_id": "307.4",
+  "clause_title": "Vertical Clearance",
+  "clause_text": "307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.",
+  "figures_available": [
+    "p112_f18"
+  ],
+  "status": "draft",
+  "made_by": {
+    "backend": "hand",
+    "model": "Claude (session draft for the 307.4 pilot, datum confirmed by the user 2026-12-08)"
+  },
+  "sentences": [
+    {
+      "quote": "307.4 Vertical Clearance.",
+      "tag": "N-C-S",
+      "rules": [],
+      "note": "Heading.",
+      "found": true
+    },
+    {
+      "quote": "Vertical clearance shall be 80 inches (2030 mm) high minimum.",
+      "tag": "N-A",
+      "rules": [
+        "r1"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.",
+      "tag": "N-A",
+      "rules": [
+        "r2"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "The leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.",
+      "tag": "N-A",
+      "rules": [
+        "r3"
+      ],
+      "note": "",
+      "found": true
+    },
+    {
+      "quote": "EXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
+      "tag": "N-E",
+      "rules": [
+        "r1"
+      ],
+      "note": "Exception to r1.",
+      "found": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "title": "Vertical clearance",
+      "obligation_quote": "Vertical clearance shall be 80 inches (2030 mm) high minimum.",
+      "target": "objects overhead",
+      "property": "clear height to the underside",
+      "comparison": {
+        "operator": ">=",
+        "threshold": 2030,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "From the finish floor to the underside of the overhead object; door closers and door stops 1980 min (exception).",
+        "applies_to": "objects overhead",
+        "source": "text"
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [
+        {
+          "quote": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
+          "effect": "threshold 1980 for door closers and stops"
+        }
+      ],
+      "figures": [
+        {
+          "figure": "p112_f18",
+          "panel": "elevation",
+          "slot": "value",
+          "role": "F1",
+          "note": "X < 80 (2030) from the floor to the underside of the stair.",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CG-D-D",
+        "reason": "Height from the floor to the underside.",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    },
+    {
+      "id": "r2",
+      "title": "Barrier where clearance is low",
+      "obligation_quote": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.",
+      "target": "area with vertical clearance below 2030",
+      "property": "enclosure by a barrier",
+      "comparison": {
+        "operator": "==",
+        "threshold": 0,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "The barrier closes the area where the clearance is below 2030 up to the line where it reaches 2030 (dashed line in Figure 307.4).",
+        "applies_to": "area with vertical clearance below 2030",
+        "source": "text+figure"
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [
+        {
+          "figure": "p112_f18",
+          "panel": "elevation",
+          "slot": "target",
+          "role": "F3",
+          "note": "The guardrail runs from the stair foot to the dashed 2030 line.",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CG-S-T",
+        "reason": "Region and enclosure, the figure shows its extent.",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    },
+    {
+      "id": "r3",
+      "title": "Leading edge of the barrier",
+      "obligation_quote": "The leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.",
+      "target": "guardrail or barrier",
+      "property": "height of the leading edge",
+      "comparison": {
+        "operator": "<=",
+        "threshold": 685,
+        "unit": "mm"
+      },
+      "measurement": {
+        "quote": "",
+        "convention": "From the finish floor to the top of the barrier's upper rail, as the 27 max dimension in Figure 307.4.",
+        "applies_to": "guardrail or barrier",
+        "source": "figure"
+      },
+      "applicability": {
+        "quote": "",
+        "condition": ""
+      },
+      "exceptions": [],
+      "figures": [
+        {
+          "figure": "p112_f18",
+          "panel": "elevation",
+          "slot": "measurement",
+          "role": "F4",
+          "note": "27 max (685) runs from the floor to the top of the guardrail's upper rail.",
+          "known": true
+        }
+      ],
+      "adcc": {
+        "code": "CG-D-D",
+        "reason": "Height; the figure fixes the point (top of the upper rail).",
+        "known": true
+      },
+      "notes": "",
+      "checkable": true,
+      "quotes_missing": []
+    }
+  ],
+  "non_rules": []
+}

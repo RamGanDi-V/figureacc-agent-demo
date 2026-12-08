@@ -1,0 +1,221 @@
+{
+ "row": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text+figure",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"GR-1\": true, \"GR-2\": true, \"GR-3\": false, \"GR-4\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "top",
+  "key_ok": true,
+  "threshold": 685,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text+figure",
+  "key_evidence": "Figure shows 27 max dimension from floor to top of the barrier's leading edge",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > measure_height > check_values",
+  "nodes": 3,
+  "explored": 3,
+  "tool_errors": 0,
+  "steps": 4,
+  "malformed_provenance": 0,
+  "input_tokens": 74991,
+  "output_tokens": 983,
+  "figure_findings": "The figure shows the 27 in (685 mm) maximum dimension running from the floor to the top rail of the barrier under the stair. That confirms the datum is the top of the barrier above the finish floor.",
+  "seconds": 9.6
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 2,
+    "text+figure": 2
+   },
+   "total": 4,
+   "figure_share": 0.5
+  },
+  "clause_id": "ADA-Standards__307.4#r3",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "All IfcRailing guardrails are treated as barriers that guard areas with less than 80 in of vertical clearance. The height of the top of each railing above its storey floor stands in for the leading edge. Each height is checked against 685 mm maximum.",
+  "figure_findings": "The figure shows the 27 in (685 mm) maximum dimension running from the floor to the top rail of the barrier under the stair. That confirms the datum is the top of the barrier above the finish floor.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Guardrails or other barriers"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "measure_height",
+    "args": {
+     "input": "n1",
+     "datum": "top"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text+figure",
+      "evidence": "Figure shows 27 max dimension from floor to top of the barrier's leading edge"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "check_values",
+    "args": {
+     "input": "n2",
+     "operator": "<=",
+     "threshold": 685,
+     "requirement": "leading edge 27 in (685 mm) max above finish floor"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "27 max / 685"
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "maximum"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n3"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r3 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Guardrails or other barriers"
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "measure_height",
+   "args": {
+    "input": "n1",
+    "datum": "top",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text+figure",
+      "evidence": "Figure shows 27 max dimension from floor to top of the barrier's leading edge"
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=680.0 mm; GR-2#371=680.0 mm; GR-3#499=900.0 mm; GR-4#627=710.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "check_values",
+   "args": {
+    "input": "n2",
+    "operator": "<=",
+    "threshold": 685,
+    "requirement": "leading edge 27 in (685 mm) max above finish floor",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "27 max / 685"
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "maximum"
+     }
+    ]
+   },
+   "result": "4 checked, 2 fail. GR-1#250: 680.0 -> PASS; GR-2#371: 680.0 -> PASS; GR-3#499: 900.0 -> FAIL; GR-4#627: 710.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n3"
+    ],
+    "interpretation": "All IfcRailing guardrails are treated as barriers that guard areas with less than 80 in of vertical clearance. The height of the top of each railing above its storey floor stands in for the leading edge. Each height is checked against 685 mm maximum.",
+    "figure_findings": "The figure shows the 27 in (685 mm) maximum dimension running from the floor to the top rail of the barrier under the stair. That confirms the datum is the top of the barrier above the finish floor.",
+    "limitations": "I did not restrict the check to railings that sit under stairs or in zones with headroom below 2030 mm. Every railing in the model was checked. The top of the railing approximates the leading edge. The cane-detection function of the barrier is not modelled."
+   }
+  }
+ ],
+ "interpretation": "All IfcRailing guardrails are treated as barriers that guard areas with less than 80 in of vertical clearance. The height of the top of each railing above its storey floor stands in for the leading edge. Each height is checked against 685 mm maximum.",
+ "figure_findings": "The figure shows the 27 in (685 mm) maximum dimension running from the floor to the top rail of the barrier under the stair. That confirms the datum is the top of the barrier above the finish floor.",
+ "limitations": "I did not restrict the check to railings that sit under stairs or in zones with headroom below 2030 mm. Every railing in the model was checked. The top of the railing approximates the leading edge. The cane-detection function of the barrier is not modelled.",
+ "trace_errors": {}
+}

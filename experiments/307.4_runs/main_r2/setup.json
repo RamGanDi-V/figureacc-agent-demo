@@ -1,0 +1,37 @@
+{
+ "clause": {
+  "id": "ADA-Standards__307.4#r2",
+  "title": "Vertical Clearance",
+  "text": "307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.",
+  "task": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.",
+  "task_title": "Barrier where clearance is low",
+  "figures": [
+   {
+    "caption": "Figure 307.4 Vertical Clearance"
+   }
+  ],
+  "figure_paths": [
+   "C:\\Users\\go82gov\\figureacc-agent-demo\\webdata\\docs\\src-ada-standards-pymupdf\\figures\\p112_f18.png"
+  ]
+ },
+ "reference_verdicts": {
+  "S-1": true,
+  "S-2": false,
+  "S-3": true,
+  "S-4": true,
+  "S-5": false
+ },
+ "rule": "307.4#r2",
+ "models": [
+  "google/gemini-3.8-flash",
+  "openai/gpt-6.2-sol",
+  "anthropic/claude-sonnet-5.5",
+  "qwen/qwen4-35b-a3b"
+ ],
+ "conditions": [
+  "text",
+  "text+figure"
+ ],
+ "repeats": 6,
+ "neutral_desc": false
+}

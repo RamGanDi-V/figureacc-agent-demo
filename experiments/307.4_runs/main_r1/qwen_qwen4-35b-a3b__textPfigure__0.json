@@ -1,0 +1,573 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"D-1\": true, \"B-2\": false, \"SG-4\": false, \"DC-3\": true}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "bottom",
+  "key_ok": true,
+  "threshold": 2030,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "Clause measures vertical clearance from finish floor up to the underside of overhead elements ('80 inches (2030 mm) high minimum').",
+  "node_f1": 0.632,
+  "edge_f1": 0.471,
+  "chain": "select_by_class > select_by_class > select_by_class > select_by_class > combine_sets > combine_sets > measure_height > measure_height > check_values > check_values",
+  "nodes": 10,
+  "explored": 12,
+  "tool_errors": 0,
+  "steps": 7,
+  "malformed_provenance": 0,
+  "input_tokens": 110068,
+  "output_tokens": 3975,
+  "figure_findings": "The figure confirms the measurement datum: the 2030 mm dimension runs from the finish floor up to the overhead obstruction (the stair soffit in the figure), establishing that clearance is measured floor-to-underside. It also shows the 'X < 80' zone that triggers barrier requirements, but that belong",
+  "seconds": 18.6
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 10,
+    "text": 4
+   },
+   "total": 14,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__307.4#r1",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "Vertical clearance was operationalised as the height of the underside of every overhead element over the circulation space C-1, measured from the finish floor. The general obstacles (beam B-2, hanging sign SG-4, duct D-1) must each give at least 2030 mm (n11); the door closer DC-3 is exempted by the clause exception and checked against its relaxed 1980 mm minimum (n12). Result: duct passes (2100 mm), door closer passes under the exception (1990 mm), but the beam (1950 mm) and the hanging sign (2000 mm) fail the 2030 mm minimum — guardrails/barriers would be required where clearance is less than 2030 mm, which is outside this single-requirement check.",
+  "figure_findings": "The figure confirms the measurement datum: the 2030 mm dimension runs from the finish floor up to the overhead obstruction (the stair soffit in the figure), establishing that clearance is measured floor-to-underside. It also shows the 'X < 80' zone that triggers barrier requirements, but that belongs to the barrier part of the clause, not the minimum-clearance requirement checked here.",
+  "nodes": [
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcBeam"
+    },
+    "stage": "select",
+    "rationale": "Plan: select the space and each obstacle class, union the obstacles, measure each obstacle's underside height above floor, and check against 2030 mm (2030 for general obstacles, 1980 for the door closer per the exception).",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcBeam B-2; a beam is a candidate overhead obstacle to the clearance."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcBuildingElementProxy"
+    },
+    "stage": "select",
+    "rationale": "Plan: select the space and each obstacle class, union the obstacles, measure each obstacle's underside height above floor, and check against 2030 mm (2030 for general obstacles, 1980 for the door closer per the exception).",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcBuildingElementProxy SG-4, predefined type 'Hanging sign'; a hanging sign projects into vertical clearance."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDuctSegment"
+    },
+    "stage": "select",
+    "rationale": "Plan: select the space and each obstacle class, union the obstacles, measure each obstacle's underside height above floor, and check against 2030 mm (2030 for general obstacles, 1980 for the door closer per the exception).",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcDuctSegment D-1; ducts overhead are obstacles to vertical clearance."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDiscreteAccessory"
+    },
+    "stage": "select",
+    "rationale": "Plan: select the space and each obstacle class, union the obstacles, measure each obstacle's underside height above floor, and check against 2030 mm (2030 for general obstacles, 1980 for the door closer per the exception).",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcDiscreteAccessory DC-3, predefined type 'Door closer'; the clause exception names door closers."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n2",
+     "b": "n3",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "Now union the general overhead obstacles (beam, hanging sign, duct), keeping the door closer separate for the exception check.",
+    "inputs": [
+     "n2",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "n2 = IfcBeam B-2, an overhead element."
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "n3 = hanging sign SG-4, an overhead element."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n6",
+     "b": "n4",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n6",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "n6 = beam + hanging sign."
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "n4 = duct D-1, overhead element."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "measure_height",
+    "args": {
+     "input": "n7",
+     "datum": "bottom"
+    },
+    "stage": "measure",
+    "rationale": "Now measure the underside height of each obstacle above the finish floor, and of the door closer.",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "Clause measures vertical clearance from finish floor up to the underside of overhead elements ('80 inches (2030 mm) high minimum')."
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "measure_height",
+    "args": {
+     "input": "n5",
+     "datum": "bottom"
+    },
+    "stage": "measure",
+    "rationale": "Now measure the underside height of each obstacle above the finish floor, and of the door closer.",
+    "inputs": [
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "Exception measures door closers from finish floor: '78 inches (1980 mm) minimum above the finish floor or ground'."
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "check_values",
+    "args": {
+     "input": "n8",
+     "operator": ">=",
+     "threshold": 2030,
+     "requirement": "\"Vertical clearance shall be 80 inches (2030 mm) high minimum.\""
+    },
+    "stage": "check",
+    "rationale": "All three obstacles sit over the circulation space. Now run the two checks: the 2030 mm minimum for general obstacles, and the 1980 mm exception minimum for the door closer.",
+    "inputs": [
+     "n8"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n8 = underside heights of obstacles B-2, SG-4, D-1 over space C-1."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Clause 307.4: 'Vertical clearance shall be 80 inches (2030 mm) high minimum.'"
+     }
+    ]
+   },
+   {
+    "id": "n12",
+    "tool": "check_values",
+    "args": {
+     "input": "n9",
+     "operator": ">=",
+     "threshold": 1980,
+     "requirement": "\"EXCEPTION: Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.\""
+    },
+    "stage": "check",
+    "rationale": "All three obstacles sit over the circulation space. Now run the two checks: the 2030 mm minimum for general obstacles, and the 1980 mm exception minimum for the door closer.",
+    "inputs": [
+     "n9"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n9 = underside height of door closer DC-3."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Exception: door closers permitted to be '78 inches (1980 mm) minimum above the finish floor or ground'."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n11",
+   "n12"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r1 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nVertical clearance shall be 80 inches (2030 mm) high minimum.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBeam\": {\n  \"count\": 1,\n  \"examples\": [\n   \"B-2\"\n  ],\n  \"predefined_types\": [\n   \"BEAM\"\n  ]\n },\n \"IfcBuildingElementProxy\": {\n  \"count\": 1,\n  \"examples\": [\n   \"SG-4\"\n  ],\n  \"predefined_types\": [\n   \"Hanging sign\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DR-1\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 2,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcDuctSegment\": {\n  \"count\": 1,\n  \"examples\": [\n   \"D-1\"\n  ],\n  \"predefined_types\": [\n   \"RIGIDSEGMENT\"\n  ]\n },\n \"IfcDiscreteAccessory\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DC-3\"\n  ],\n  \"predefined_types\": [\n   \"Door closer\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"C-1\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "assistant",
+   "text": "I'll work through this clause. The requirement: vertical clearance of at least 2030 mm over circulation, with an exception permitting door closers/stops at 1980 mm minimum. The model has one internal space (C-1) and overhead elements: a beam (B-2), a hanging sign (SG-4), a duct (D-1), plus a door closer (DC-3) which falls under the exception.\n\nPlan: select the space and each obstacle class, union the obstacles, measure each obstacle's underside height above floor, and check against 2030 mm (2030 for general obstacles, 1980 for the door closer per the exception)."
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause concerns vertical clearance above finish floor/ground of a walking route; IfcSpace represents the circulation space."
+     }
+    ]
+   },
+   "result": "1 elements: C-1#74"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcBeam",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcBeam B-2; a beam is a candidate overhead obstacle to the clearance."
+     }
+    ]
+   },
+   "result": "1 elements: B-2#122"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcBuildingElementProxy",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcBuildingElementProxy SG-4, predefined type 'Hanging sign'; a hanging sign projects into vertical clearance."
+     }
+    ]
+   },
+   "result": "1 elements: SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDuctSegment",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcDuctSegment D-1; ducts overhead are obstacles to vertical clearance."
+     }
+    ]
+   },
+   "result": "1 elements: D-1#102"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDiscreteAccessory",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists IfcDiscreteAccessory DC-3, predefined type 'Door closer'; the clause exception names door closers."
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "assistant",
+   "text": "Now union the general overhead obstacles (beam, hanging sign, duct), keeping the door closer separate for the exception check."
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "combine_sets",
+   "args": {
+    "a": "n2",
+    "b": "n3",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "n2 = IfcBeam B-2, an overhead element."
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "n3 = hanging sign SG-4, an overhead element."
+     }
+    ]
+   },
+   "result": "2 elements: B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "combine_sets",
+   "args": {
+    "a": "n6",
+    "b": "n4",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "n6 = beam + hanging sign."
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "n4 = duct D-1, overhead element."
+     }
+    ]
+   },
+   "result": "3 elements: D-1#102, B-2#122, SG-4#182"
+  },
+  {
+   "role": "assistant",
+   "text": "Now measure the underside height of each obstacle above the finish floor, and of the door closer."
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_height",
+   "args": {
+    "input": "n7",
+    "datum": "bottom",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "Clause measures vertical clearance from finish floor up to the underside of overhead elements ('80 inches (2030 mm) high minimum')."
+     }
+    ]
+   },
+   "result": "3 values: D-1#102=2100.0 mm; B-2#122=1950.0 mm; SG-4#182=2000.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_height",
+   "args": {
+    "input": "n5",
+    "datum": "bottom",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "Exception measures door closers from finish floor: '78 inches (1980 mm) minimum above the finish floor or ground'."
+     }
+    ]
+   },
+   "result": "1 values: DC-3#162=1990.0 mm"
+  },
+  {
+   "role": "assistant",
+   "text": "The beam (1950 mm) and hanging sign (2000 mm) are below 2030 mm. Before checking, let me confirm these obstacles actually lie over the circulation space C-1, since the clearance requirement applies to the walking route."
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n7",
+    "relation": "contained_in",
+    "target": "n1",
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "text",
+      "evidence": "Vertical clearance applies to the walking route; only elements over the circulation space matter."
+     },
+     {
+      "arg": "target",
+      "source": "model_data",
+      "evidence": "n1 = internal space C-1, the circulation space in the model."
+     }
+    ]
+   },
+   "result": "3 elements: D-1#102, B-2#122, SG-4#182"
+  },
+  {
+   "role": "assistant",
+   "text": "All three obstacles sit over the circulation space. Now run the two checks: the 2030 mm minimum for general obstacles, and the 1980 mm exception minimum for the door closer."
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "check_values",
+   "args": {
+    "input": "n8",
+    "operator": ">=",
+    "threshold": 2030,
+    "requirement": "\"Vertical clearance shall be 80 inches (2030 mm) high minimum.\"",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n8 = underside heights of obstacles B-2, SG-4, D-1 over space C-1."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Clause 307.4: 'Vertical clearance shall be 80 inches (2030 mm) high minimum.'"
+     }
+    ]
+   },
+   "result": "3 checked, 2 fail. D-1#102: 2100.0 -> PASS; B-2#122: 1950.0 -> FAIL; SG-4#182: 2000.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "check_values",
+   "args": {
+    "input": "n9",
+    "operator": ">=",
+    "threshold": 1980,
+    "requirement": "\"EXCEPTION: Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.\"",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n9 = underside height of door closer DC-3."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Exception: door closers permitted to be '78 inches (1980 mm) minimum above the finish floor or ground'."
+     }
+    ]
+   },
+   "result": "1 checked, 0 fail. DC-3#162: 1990.0 -> PASS"
+  },
+  {
+   "role": "assistant",
+   "text": "The checks are complete. Submitting the verdict."
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n11",
+     "n12"
+    ],
+    "interpretation": "Vertical clearance was operationalised as the height of the underside of every overhead element over the circulation space C-1, measured from the finish floor. The general obstacles (beam B-2, hanging sign SG-4, duct D-1) must each give at least 2030 mm (n11); the door closer DC-3 is exempted by the clause exception and checked against its relaxed 1980 mm minimum (n12). Result: duct passes (2100 mm), door closer passes under the exception (1990 mm), but the beam (1950 mm) and the hanging sign (2000 mm) fail the 2030 mm minimum — guardrails/barriers would be required where clearance is less than 2030 mm, which is outside this single-requirement check.",
+    "figure_findings": "The figure confirms the measurement datum: the 2030 mm dimension runs from the finish floor up to the overhead obstruction (the stair soffit in the figure), establishing that clearance is measured floor-to-underside. It also shows the 'X < 80' zone that triggers barrier requirements, but that belongs to the barrier part of the clause, not the minimum-clearance requirement checked here.",
+    "limitations": "Only the minimum-clearance requirement was checked, not the accompanying guardrail/barrier obligation or the 685 mm leading-edge rule for barriers. Clearance was evaluated per overhead element over the space's plan extent; sloped or stepped soffits (e.g. a stair soffit as in the figure) would require per-point evaluation rather than a single underside height. Elements not modelled as IFC obstacles (e.g. non-overhead fixtures) are not covered."
+   }
+  }
+ ],
+ "interpretation": "Vertical clearance was operationalised as the height of the underside of every overhead element over the circulation space C-1, measured from the finish floor. The general obstacles (beam B-2, hanging sign SG-4, duct D-1) must each give at least 2030 mm (n11); the door closer DC-3 is exempted by the clause exception and checked against its relaxed 1980 mm minimum (n12). Result: duct passes (2100 mm), door closer passes under the exception (1990 mm), but the beam (1950 mm) and the hanging sign (2000 mm) fail the 2030 mm minimum — guardrails/barriers would be required where clearance is less than 2030 mm, which is outside this single-requirement check.",
+ "figure_findings": "The figure confirms the measurement datum: the 2030 mm dimension runs from the finish floor up to the overhead obstruction (the stair soffit in the figure), establishing that clearance is measured floor-to-underside. It also shows the 'X < 80' zone that triggers barrier requirements, but that belongs to the barrier part of the clause, not the minimum-clearance requirement checked here.",
+ "limitations": "Only the minimum-clearance requirement was checked, not the accompanying guardrail/barrier obligation or the 685 mm leading-edge rule for barriers. Clearance was evaluated per overhead element over the space's plan extent; sloped or stepped soffits (e.g. a stair soffit as in the figure) would require per-point evaluation rather than a single underside height. Elements not modelled as IFC obstacles (e.g. non-overhead fixtures) are not covered.",
+ "trace_errors": {}
+}

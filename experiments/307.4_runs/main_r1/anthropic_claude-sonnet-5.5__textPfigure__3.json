@@ -1,0 +1,502 @@
+{
+ "row": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text+figure",
+  "repeat": 3,
+  "ok": true,
+  "verdicts": "{\"D-1\": true, \"B-2\": false, \"SG-4\": false, \"DC-3\": true}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "bottom",
+  "key_ok": true,
+  "threshold": 2030,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "figure",
+  "key_evidence": "clearance X measured from floor to underside",
+  "node_f1": 0.632,
+  "edge_f1": 0.471,
+  "chain": "select_by_class > select_by_class > select_by_class > combine_sets > select_by_class > combine_sets > measure_height > measure_height > check_values > check_values",
+  "nodes": 10,
+  "explored": 12,
+  "tool_errors": 1,
+  "steps": 6,
+  "malformed_provenance": 13,
+  "input_tokens": 119177,
+  "output_tokens": 2254,
+  "figure_findings": "The figure shows clearance X measured from the finish floor up to the underside of the overhead element (the stair soffit). It uses the 2030 mm threshold.",
+  "seconds": 16.8
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 5,
+    "text": 3,
+    "figure": 2
+   },
+   "total": 10,
+   "figure_share": 0.2
+  },
+  "clause_id": "ADA-Standards__307.4#r1",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "Vertical clearance is taken as the height of the underside of each overhead element (beam, duct, hanging sign) above the floor, and it must be at least 2030 mm. The exception is checked separately: door closers need at least 1980 mm. Guardrail and barrier provisions were not checked, as the task excludes them.",
+  "figure_findings": "The figure shows clearance X measured from the finish floor up to the underside of the overhead element (the stair soffit). It uses the 2030 mm threshold.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcBeam"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "overhead element"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDuctSegment"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "overhead element"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcBuildingElementProxy"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "hanging sign"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n1",
+     "b": "n2",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "beam"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDiscreteAccessory"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "door closers exception"
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n5",
+     "b": "n3",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n5",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "overhead elements"
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "measure_height",
+    "args": {
+     "input": "n7",
+     "datum": "bottom"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "figure",
+      "evidence": "clearance X measured from floor to underside"
+     }
+    ]
+   },
+   {
+    "id": "n10",
+    "tool": "measure_height",
+    "args": {
+     "input": "n6",
+     "datum": "bottom"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "figure",
+      "evidence": "clearance X measured from floor to underside"
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "check_values",
+    "args": {
+     "input": "n9",
+     "operator": ">=",
+     "threshold": 2030,
+     "requirement": "80 in (2030 mm) min vertical clearance"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n9"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "80 inches (2030 mm) minimum"
+     }
+    ]
+   },
+   {
+    "id": "n12",
+    "tool": "check_values",
+    "args": {
+     "input": "n10",
+     "operator": ">=",
+     "threshold": 1980,
+     "requirement": "Door closers 78 in (1980 mm) min"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n10"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Exception: 78 inches (1980 mm)"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n11",
+   "n12"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r1 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nVertical clearance shall be 80 inches (2030 mm) high minimum.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBeam\": {\n  \"count\": 1,\n  \"examples\": [\n   \"B-2\"\n  ],\n  \"predefined_types\": [\n   \"BEAM\"\n  ]\n },\n \"IfcBuildingElementProxy\": {\n  \"count\": 1,\n  \"examples\": [\n   \"SG-4\"\n  ],\n  \"predefined_types\": [\n   \"Hanging sign\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DR-1\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 2,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcDuctSegment\": {\n  \"count\": 1,\n  \"examples\": [\n   \"D-1\"\n  ],\n  \"predefined_types\": [\n   \"RIGIDSEGMENT\"\n  ]\n },\n \"IfcDiscreteAccessory\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DC-3\"\n  ],\n  \"predefined_types\": [\n   \"Door closer\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"C-1\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcBeam",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "overhead element"
+     }
+    ]
+   },
+   "result": "1 elements: B-2#122"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDuctSegment",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "overhead element"
+     }
+    ]
+   },
+   "result": "1 elements: D-1#102"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcBuildingElementProxy",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "hanging sign"
+     }
+    ]
+   },
+   "result": "1 elements: SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "circulation space"
+     }
+    ]
+   },
+   "result": "1 elements: C-1#74"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "combine_sets",
+   "args": {
+    "a": "n1",
+    "b": "n2",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "beam"
+     }
+    ]
+   },
+   "result": "2 elements: D-1#102, B-2#122"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDiscreteAccessory",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "door closers exception"
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "combine_sets",
+   "args": {
+    "a": "n5",
+    "b": "n3",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "overhead elements"
+     }
+    ]
+   },
+   "result": "3 elements: D-1#102, B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_height",
+   "args": {
+    "input": "n6",
+    "datum": "bottom",
+    "provenance": "[{\"arg\">datum",
+    "source": "figure",
+    "evidence": "clearance to underside"
+   },
+   "result": "ERROR: Bad arguments for measure_height: measure_height() got an unexpected keyword argument 'source'"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_height",
+   "args": {
+    "input": "n7",
+    "datum": "bottom",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "figure",
+      "evidence": "clearance X measured from floor to underside"
+     }
+    ]
+   },
+   "result": "3 values: D-1#102=2100.0 mm; B-2#122=1950.0 mm; SG-4#182=2000.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "measure_height",
+   "args": {
+    "input": "n6",
+    "datum": "bottom",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "figure",
+      "evidence": "clearance X measured from floor to underside"
+     }
+    ]
+   },
+   "result": "1 values: DC-3#162=1990.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "check_values",
+   "args": {
+    "input": "n9",
+    "operator": ">=",
+    "threshold": 2030,
+    "requirement": "80 in (2030 mm) min vertical clearance",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "80 inches (2030 mm) minimum"
+     }
+    ]
+   },
+   "result": "3 checked, 2 fail. D-1#102: 2100.0 -> PASS; B-2#122: 1950.0 -> FAIL; SG-4#182: 2000.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "check_values",
+   "args": {
+    "input": "n10",
+    "operator": ">=",
+    "threshold": 1980,
+    "requirement": "Door closers 78 in (1980 mm) min",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Exception: 78 inches (1980 mm)"
+     }
+    ]
+   },
+   "result": "1 checked, 0 fail. DC-3#162: 1990.0 -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n11",
+     "n12"
+    ],
+    "interpretation": "Vertical clearance is taken as the height of the underside of each overhead element (beam, duct, hanging sign) above the floor, and it must be at least 2030 mm. The exception is checked separately: door closers need at least 1980 mm. Guardrail and barrier provisions were not checked, as the task excludes them.",
+    "figure_findings": "The figure shows clearance X measured from the finish floor up to the underside of the overhead element (the stair soffit). It uses the 2030 mm threshold.",
+    "limitations": "I did not check whether each element sits over a circulation path. I did not use the space or the door stops. The door closer's own exception is a separate check. The 27 in guardrail leading-edge rule is not covered. The stair-soffit case (a sloped underside) is only represented by the element's lowest point."
+   }
+  }
+ ],
+ "interpretation": "Vertical clearance is taken as the height of the underside of each overhead element (beam, duct, hanging sign) above the floor, and it must be at least 2030 mm. The exception is checked separately: door closers need at least 1980 mm. Guardrail and barrier provisions were not checked, as the task excludes them.",
+ "figure_findings": "The figure shows clearance X measured from the finish floor up to the underside of the overhead element (the stair soffit). It uses the 2030 mm threshold.",
+ "limitations": "I did not check whether each element sits over a circulation path. I did not use the space or the door stops. The door closer's own exception is a separate check. The 27 in guardrail leading-edge rule is not covered. The stair-soffit case (a sloped underside) is only represented by the element's lowest point.",
+ "trace_errors": {
+  "n8": "Bad arguments for measure_height: measure_height() got an unexpected keyword argument 'source'"
+ }
+}

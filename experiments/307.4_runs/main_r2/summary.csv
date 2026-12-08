@@ -1,0 +1,9 @@
+model,condition,runs,failed,all_correct,trap_correct,elem_acc,viol_P_pooled,viol_R_pooled,viol_F1_pooled,false_compliance,false_violation,key_ok,check_ok,interp_ok,node_f1,edge_f1,tool_errors,mean_in_tok,mean_out_tok,key_args_used
+openai/gpt-6.2-sol,text,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,0.951,0.833,0,57525.667,878.833,None×6
+openai/gpt-6.2-sol,text+figure,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,0.961,0.867,0,57904.667,852.833,None×6
+anthropic/claude-sonnet-5.5,text,6,0,5/6,6/6,0.9,0.8,1.0,0.889,0,3,6/6,6/6,6/6,0.976,0.945,0,141469.5,1739.833,100×4; 300×2
+anthropic/claude-sonnet-5.5,text+figure,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,1.0,1.0,0,153648.667,1858.167,100×5; 50×1
+google/gemini-3.8-flash,text,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,1.0,1.0,0,152712.5,4476.667,50×5; 100×1
+google/gemini-3.8-flash,text+figure,6,0,6/6,6/6,1.0,1.0,1.0,1.0,0,0,6/6,6/6,6/6,1.0,1.0,0,152885.5,4983.0,50×6
+qwen/qwen4-35b-a3b,text,6,0,1/6,1/6,0.733,0.7,0.583,0.636,5,3,1/6,5/6,1/6,0.594,0.222,9,223105.833,9117.833,None×5; 100×1
+qwen/qwen4-35b-a3b,text+figure,6,0,3/6,3/6,0.667,0.727,0.667,0.696,2,3,3/6,3/6,3/6,0.785,0.555,10,244337.833,11076.333,None×3; 100×2; 300×1

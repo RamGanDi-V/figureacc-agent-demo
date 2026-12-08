@@ -1,0 +1,570 @@
+{
+ "row": {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text+figure",
+  "repeat": 3,
+  "ok": true,
+  "verdicts": "{\"S-1\": true, \"S-2\": false, \"S-3\": true, \"S-4\": true, \"S-5\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "50",
+  "key_ok": true,
+  "threshold": 0,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "default",
+  "key_evidence": "tolerance for outline contact",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > select_by_class > select_by_class > select_by_class > construct_headroom_region > combine_sets > measure_open_edge > check_values",
+  "nodes": 8,
+  "explored": 11,
+  "tool_errors": 0,
+  "steps": 12,
+  "malformed_provenance": 0,
+  "input_tokens": 135677,
+  "output_tokens": 3756,
+  "figure_findings": "Figure 307.4 illustrates the requirement using a stair with an open underside: the region where vertical headroom clearance X is less than 80 in (2030 mm) must be enclosed or blocked by a guardrail/barrier so that circulation cannot enter it.",
+  "seconds": 43.6
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 6,
+    "text": 8,
+    "figure": 1,
+    "text+figure": 1,
+    "default": 1
+   },
+   "total": 17,
+   "figure_share": 0.118
+  },
+  "clause_id": "ADA-Standards__307.4#r2",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "The headroom region under each stair flight where vertical clearance is less than 2030 mm is constructed within the circulation space. Guardrails (IfcRailing) and walls (IfcWall) are collected as barriers. The open edge of each reduced-headroom region is measured against these barriers; to comply, the open edge must be 0 mm, indicating full perimeter protection against entry.",
+  "figure_findings": "Figure 307.4 illustrates the requirement using a stair with an open underside: the region where vertical headroom clearance X is less than 80 in (2030 mm) must be enclosed or blocked by a guardrail/barrier so that circulation cannot enter it.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "Hall space in inventory",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcStair"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "evidence": "Stairs in inventory and shown in Figure 307.4",
+      "source": "model_data"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "evidence": "Guardrails in inventory and mentioned in text",
+      "source": "text",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "ifc_class",
+      "evidence": "Walls in inventory acting as barriers"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "construct_headroom_region",
+    "args": {
+     "spaces": "n1",
+     "obstacles": "n2",
+     "height_mm": 2030
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "source": "figure",
+      "evidence": "Stairs with overhead undersides shown in Figure 307.4",
+      "arg": "obstacles"
+     },
+     {
+      "arg": "spaces",
+      "evidence": "Circulation space where clearance is measured",
+      "source": "model_data"
+     },
+     {
+      "source": "text+figure",
+      "evidence": "vertical clearance is less than 80 inches (2030 mm) high",
+      "arg": "height_mm"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "combine_sets",
+    "args": {
+     "b": "n4",
+     "op": "union",
+     "a": "n3"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n3",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "evidence": "Guardrails",
+      "arg": "a",
+      "source": "text"
+     },
+     {
+      "evidence": "other barriers (walls)",
+      "arg": "b",
+      "source": "text"
+     },
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "Guardrails or other barriers"
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "measure_open_edge",
+    "args": {
+     "regions": "n5",
+     "tolerance_mm": 50,
+     "obstacles": "n6"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n5",
+     "n6"
+    ],
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "regions",
+      "evidence": "Headroom regions where vertical clearance is less than 2030 mm"
+     },
+     {
+      "source": "text",
+      "arg": "obstacles",
+      "evidence": "Guardrails or other barriers"
+     },
+     {
+      "source": "default",
+      "evidence": "tolerance for outline contact",
+      "arg": "tolerance_mm"
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "check_values",
+    "args": {
+     "input": "n7",
+     "operator": "<=",
+     "threshold": 0,
+     "requirement": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "evidence": "Measured open edge length of headroom regions",
+      "source": "model_data",
+      "arg": "input"
+     },
+     {
+      "evidence": "No open edge permitted (barrier must enclose the reduced-clearance area)",
+      "arg": "operator",
+      "source": "text"
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "0 mm open edge"
+     },
+     {
+      "arg": "requirement",
+      "evidence": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.",
+      "source": "text"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n11"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "google/gemini-3.8-flash",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r2 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nGuardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "Hall space in inventory",
+      "arg": "ifc_class"
+     }
+    ],
+    "ifc_class": "IfcSpace"
+   },
+   "result": "1 elements: Hall#114"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcStair",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "evidence": "Stairs in inventory and shown in Figure 307.4",
+      "source": "model_data"
+     }
+    ]
+   },
+   "result": "5 elements: S-1#181, S-2#309, S-3#430, S-4#558, S-5#686"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "evidence": "Guardrails in inventory and mentioned in text",
+      "source": "text",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "ifc_class",
+      "evidence": "Walls in inventory acting as barriers"
+     }
+    ]
+   },
+   "result": "4 elements: W-North#40, W-South#61, W-West#81, W-East#101"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "construct_headroom_region",
+   "args": {
+    "spaces": "n1",
+    "obstacles": "n2",
+    "provenance": [
+     {
+      "source": "figure",
+      "evidence": "Stairs with overhead undersides shown in Figure 307.4",
+      "arg": "obstacles"
+     },
+     {
+      "arg": "spaces",
+      "evidence": "Circulation space where clearance is measured",
+      "source": "model_data"
+     },
+     {
+      "source": "text+figure",
+      "evidence": "vertical clearance is less than 80 inches (2030 mm) high",
+      "arg": "height_mm"
+     }
+    ],
+    "height_mm": 2030
+   },
+   "result": "5 regions: S-1#181: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-2#309: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-3#430: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-4#558: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-5#686: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "combine_sets",
+   "args": {
+    "b": "n4",
+    "provenance": [
+     {
+      "evidence": "Guardrails",
+      "arg": "a",
+      "source": "text"
+     },
+     {
+      "evidence": "other barriers (walls)",
+      "arg": "b",
+      "source": "text"
+     },
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "Guardrails or other barriers"
+     }
+    ],
+    "op": "union",
+    "a": "n3"
+   },
+   "result": "8 elements: W-North#40, W-South#61, W-West#81, W-East#101, GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_open_edge",
+   "args": {
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "regions",
+      "evidence": "Headroom regions where vertical clearance is less than 2030 mm"
+     },
+     {
+      "source": "text",
+      "arg": "obstacles",
+      "evidence": "Guardrails or other barriers"
+     },
+     {
+      "source": "default",
+      "evidence": "tolerance for outline contact",
+      "arg": "tolerance_mm"
+     }
+    ],
+    "regions": "n5",
+    "tolerance_mm": 50,
+    "obstacles": "n6"
+   },
+   "result": "5 values: S-1#181=0 mm; S-2#309=1640.0 mm; S-3#430=0 mm; S-4#558=0 mm; S-5#686=4494.3 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_open_edge",
+   "args": {
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "Headroom regions where vertical clearance is less than 2030 mm"
+     },
+     {
+      "arg": "obstacles",
+      "evidence": "Guardrails or other barriers",
+      "source": "text"
+     },
+     {
+      "source": "default",
+      "arg": "tolerance_mm",
+      "evidence": "tolerance for outline contact"
+     }
+    ],
+    "tolerance_mm": 0,
+    "regions": "n5",
+    "obstacles": "n6"
+   },
+   "result": "5 values: S-1#181=9186.0 mm; S-2#309=9086.0 mm; S-3#430=9186.0 mm; S-4#558=9186.0 mm; S-5#686=9186.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_open_edge",
+   "args": {
+    "provenance": [
+     {
+      "arg": "regions",
+      "evidence": "Headroom regions where vertical clearance is less than 2030 mm",
+      "source": "model_data"
+     },
+     {
+      "source": "text",
+      "arg": "obstacles",
+      "evidence": "Guardrails or other barriers"
+     },
+     {
+      "evidence": "tolerance for outline contact",
+      "arg": "tolerance_mm",
+      "source": "default"
+     }
+    ],
+    "obstacles": "n6",
+    "regions": "n5",
+    "tolerance_mm": 25
+   },
+   "result": "5 values: S-1#181=0 mm; S-2#309=1690.0 mm; S-3#430=0 mm; S-4#558=0 mm; S-5#686=4544.3 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "measure_open_edge",
+   "args": {
+    "obstacles": "n3",
+    "regions": "n5",
+    "tolerance_mm": 50,
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "regions",
+      "evidence": "Headroom regions where vertical clearance is less than 2030 mm"
+     },
+     {
+      "evidence": "Guardrails",
+      "arg": "obstacles",
+      "source": "text"
+     },
+     {
+      "evidence": "tolerance for outline contact",
+      "arg": "tolerance_mm",
+      "source": "default"
+     }
+    ]
+   },
+   "result": "5 values: S-1#181=3304.3 mm; S-2#309=4884.3 mm; S-3#430=3304.3 mm; S-4#558=3304.3 mm; S-5#686=7888.6 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "check_values",
+   "args": {
+    "input": "n7",
+    "operator": "<=",
+    "provenance": [
+     {
+      "evidence": "Measured open edge length of headroom regions",
+      "source": "model_data",
+      "arg": "input"
+     },
+     {
+      "evidence": "No open edge permitted (barrier must enclose the reduced-clearance area)",
+      "arg": "operator",
+      "source": "text"
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "0 mm open edge"
+     },
+     {
+      "arg": "requirement",
+      "evidence": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.",
+      "source": "text"
+     }
+    ],
+    "threshold": 0,
+    "requirement": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high"
+   },
+   "result": "5 checked, 2 fail. S-1#181: 0 -> PASS; S-2#309: 1640.0 -> FAIL; S-3#430: 0 -> PASS; S-4#558: 0 -> PASS; S-5#686: 4494.3 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "limitations": "Checks plan-level containment of the low-clearance region by guardrails/walls; does not verify the leading edge height of 27 inches (685 mm) maximum above the floor, which is specified in a separate sentence of the clause.",
+    "figure_findings": "Figure 307.4 illustrates the requirement using a stair with an open underside: the region where vertical headroom clearance X is less than 80 in (2030 mm) must be enclosed or blocked by a guardrail/barrier so that circulation cannot enter it.",
+    "interpretation": "The headroom region under each stair flight where vertical clearance is less than 2030 mm is constructed within the circulation space. Guardrails (IfcRailing) and walls (IfcWall) are collected as barriers. The open edge of each reduced-headroom region is measured against these barriers; to comply, the open edge must be 0 mm, indicating full perimeter protection against entry.",
+    "outputs": [
+     "n11"
+    ]
+   }
+  }
+ ],
+ "interpretation": "The headroom region under each stair flight where vertical clearance is less than 2030 mm is constructed within the circulation space. Guardrails (IfcRailing) and walls (IfcWall) are collected as barriers. The open edge of each reduced-headroom region is measured against these barriers; to comply, the open edge must be 0 mm, indicating full perimeter protection against entry.",
+ "figure_findings": "Figure 307.4 illustrates the requirement using a stair with an open underside: the region where vertical headroom clearance X is less than 80 in (2030 mm) must be enclosed or blocked by a guardrail/barrier so that circulation cannot enter it.",
+ "limitations": "Checks plan-level containment of the low-clearance region by guardrails/walls; does not verify the leading edge height of 27 inches (685 mm) maximum above the floor, which is specified in a separate sentence of the clause.",
+ "trace_errors": {}
+}

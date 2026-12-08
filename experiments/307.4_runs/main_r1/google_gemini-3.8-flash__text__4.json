@@ -1,0 +1,13 @@
+{
+ "row": {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text",
+  "repeat": 4,
+  "ok": false,
+  "all_correct": false,
+  "trap_correct": false,
+  "error": "Agent did not submit a rule within 25 steps.",
+  "seconds": 102.2
+ },
+ "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\experiments\\text_vs_figure.py\", line 257, in one\n    run = run_agent(m, clause, make_backend(f\"openrouter:{model_id}\"), log=lambda *_: None, inputs=CONDITIONS[cond], mode=\"interactive\", max_steps=25)\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\figacc\\agent.py\", line 239, in run_agent\n    raise RuntimeError(f\"Agent did not submit a rule within {max_steps} steps.\")\nRuntimeError: Agent did not submit a rule within 25 steps.\n"
+}

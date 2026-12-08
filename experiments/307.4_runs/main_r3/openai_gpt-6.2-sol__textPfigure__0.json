@@ -1,0 +1,429 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"GR-1\": true, \"GR-2\": true, \"GR-3\": false, \"GR-4\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "top",
+  "key_ok": true,
+  "threshold": 685,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "figure",
+  "key_evidence": "The 27 in maximum dimension runs from the floor to the top of the rail at the approached edge in the illustrated profile; the modeled guardrail top is the available proxy.",
+  "node_f1": 0.667,
+  "edge_f1": 0.286,
+  "chain": "select_by_class > select_by_class > filter_by_attribute > filter_by_relation > measure_height > check_values",
+  "nodes": 6,
+  "explored": 9,
+  "tool_errors": 1,
+  "steps": 7,
+  "malformed_provenance": 0,
+  "input_tokens": 71353,
+  "output_tokens": 994,
+  "figure_findings": "Figure 307.4 places the barrier at the approach to the low-headroom area and shows the 685 mm dimension from the floor to the upper edge of the guardrail on the approach side, not to its underside or the bottom of a post.",
+  "seconds": 19.6
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 5,
+    "figure": 2,
+    "text+figure": 2,
+    "text": 1
+   },
+   "total": 10,
+   "figure_share": 0.4
+  },
+  "clause_id": "ADA-Standards__307.4#r3",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "Identify areas in the Hall with less than 2030 mm of headroom under modeled stairs. Use guardrail adjacency to the stair footprints as a proxy for identifying the barriers serving those areas. Compare the modeled top of each selected guardrail above its storey floor with the 685 mm maximum. The check does not assess whether a barrier is provided; the door-closer and door-stop exception does not apply to the selected elements.",
+  "figure_findings": "Figure 307.4 places the barrier at the approach to the low-headroom area and shows the 685 mm dimension from the floor to the upper edge of the guardrail on the approach side, not to its underside or the bottom of a post.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "GR-1 through GR-4 are modeled as IfcRailing."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcStair"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "The modeled stairs represent overhead obstructions of the kind shown in Figure 307.4."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n1",
+     "attribute": "PredefinedType",
+     "operator": "equals",
+     "value": "GUARDRAIL"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "The inventory identifies the railings by IFC predefined type."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Match the guardrail type exactly."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "The inventory uses GUARDRAIL for these elements."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "filter_by_relation",
+    "args": {
+     "input": "n5",
+     "relation": "adjacent_to",
+     "target": "n2"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n5",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "figure",
+      "evidence": "The guardrail is shown beneath the stair at the edge of the low-headroom area; adjacency to the stair footprint is a proxy."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "measure_height",
+    "args": {
+     "input": "n7",
+     "datum": "top"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "figure",
+      "evidence": "The 27 in maximum dimension runs from the floor to the top of the rail at the approached edge in the illustrated profile; the modeled guardrail top is the available proxy."
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "check_values",
+    "args": {
+     "input": "n8",
+     "operator": "<=",
+     "threshold": 685,
+     "requirement": "Leading edge 27 inches (685 mm) maximum above the finish floor or ground."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n8"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "Both specify maximum."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "27 inches (685 mm) maximum."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "The leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n9"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r3 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "GR-1 through GR-4 are modeled as IfcRailing."
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcStair",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "The modeled stairs represent overhead obstructions of the kind shown in Figure 307.4."
+     }
+    ]
+   },
+   "result": "5 elements: S-1#181, S-2#309, S-3#430, S-4#558, S-5#686"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Hall is modeled as an IfcSpace."
+     }
+    ]
+   },
+   "result": "1 elements: Hall#114"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "construct_headroom_region",
+   "args": {
+    "spaces": "n3",
+    "obstacles": "n2",
+    "height_mm": 2030,
+    "provenance": [
+     {
+      "arg": "height_mm",
+      "source": "text+figure",
+      "evidence": "The clause requires barriers below 2030 mm; the figure labels the low-clearance condition X < 80 in (2030 mm)."
+     }
+    ]
+   },
+   "result": "5 regions: S-1#181: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-2#309: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-3#430: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-4#558: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-5#686: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n1",
+    "attribute": "PredefinedType",
+    "operator": "equals",
+    "value": "GUARDRAIL",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "The inventory identifies the railings by IFC predefined type."
+     },
+     {
+      "arg": "operator",
+      "source": "model_data",
+      "evidence": "Match the guardrail type exactly."
+     },
+     {
+      "arg": "value",
+      "source": "model_data",
+      "evidence": "The inventory uses GUARDRAIL for these elements."
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 250, \"guid\": \"1VWqQJ$JX32Q6GpRtP0qsW\", \"class\": \"IfcRailing\", \"name\": \"GR-1\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 371, \"guid\": \"2ZffJNl2jAfhzNI5WjczbE\", \"class\": \"IfcRailing\", \"name\": \"GR-2\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 499, \"guid\": \"1aur49uYD8MvVa$VLu9_Wj\", \"class\": \"IfcRailing\", \"name\": \"GR-3\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 627, \"guid\": \"2qWCdxih12mRAHpWBjemlD\", \"class\": \"IfcRailing\", \"name\": \"GR-4\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n5",
+    "relation": "adjacent_to",
+    "target": "n4",
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "figure",
+      "evidence": "The guardrail is at the approach boundary of the shaded-by-stair low-clearance zone, shown by the dashed line."
+     }
+    ]
+   },
+   "result": "ERROR: Node 'n4' holds regions, but this argument needs elements."
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n5",
+    "relation": "adjacent_to",
+    "target": "n2",
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "figure",
+      "evidence": "The guardrail is shown beneath the stair at the edge of the low-headroom area; adjacency to the stair footprint is a proxy."
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_height",
+   "args": {
+    "input": "n7",
+    "datum": "top",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "figure",
+      "evidence": "The 27 in maximum dimension runs from the floor to the top of the rail at the approached edge in the illustrated profile; the modeled guardrail top is the available proxy."
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=680.0 mm; GR-2#371=680.0 mm; GR-3#499=900.0 mm; GR-4#627=710.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "check_values",
+   "args": {
+    "input": "n8",
+    "operator": "<=",
+    "threshold": 685,
+    "requirement": "Leading edge 27 inches (685 mm) maximum above the finish floor or ground.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text+figure",
+      "evidence": "Both specify maximum."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "27 inches (685 mm) maximum."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "The leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground."
+     }
+    ]
+   },
+   "result": "4 checked, 2 fail. GR-1#250: 680.0 -> PASS; GR-2#371: 680.0 -> PASS; GR-3#499: 900.0 -> FAIL; GR-4#627: 710.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n9"
+    ],
+    "interpretation": "Identify areas in the Hall with less than 2030 mm of headroom under modeled stairs. Use guardrail adjacency to the stair footprints as a proxy for identifying the barriers serving those areas. Compare the modeled top of each selected guardrail above its storey floor with the 685 mm maximum. The check does not assess whether a barrier is provided; the door-closer and door-stop exception does not apply to the selected elements.",
+    "figure_findings": "Figure 307.4 places the barrier at the approach to the low-headroom area and shows the 685 mm dimension from the floor to the upper edge of the guardrail on the approach side, not to its underside or the bottom of a post.",
+    "limitations": "The tools cannot directly pair a railing with the approach edge of a constructed headroom region or measure height specifically at that edge. Stair-footprint adjacency and overall railing top are proxies; the storey floor datum must coincide with the local finish floor for the heights to be exact. No other barrier types were identified for this check."
+   }
+  }
+ ],
+ "interpretation": "Identify areas in the Hall with less than 2030 mm of headroom under modeled stairs. Use guardrail adjacency to the stair footprints as a proxy for identifying the barriers serving those areas. Compare the modeled top of each selected guardrail above its storey floor with the 685 mm maximum. The check does not assess whether a barrier is provided; the door-closer and door-stop exception does not apply to the selected elements.",
+ "figure_findings": "Figure 307.4 places the barrier at the approach to the low-headroom area and shows the 685 mm dimension from the floor to the upper edge of the guardrail on the approach side, not to its underside or the bottom of a post.",
+ "limitations": "The tools cannot directly pair a railing with the approach edge of a constructed headroom region or measure height specifically at that edge. Stair-footprint adjacency and overall railing top are proxies; the storey floor datum must coincide with the local finish floor for the heights to be exact. No other barrier types were identified for this check.",
+ "trace_errors": {
+  "n6": "Node 'n4' holds regions, but this argument needs elements."
+ }
+}

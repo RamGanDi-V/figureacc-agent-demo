@@ -1,0 +1,206 @@
+{
+ "row": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text",
+  "repeat": 4,
+  "ok": true,
+  "verdicts": "{\"GR-1\": true, \"GR-2\": true, \"GR-3\": false, \"GR-4\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "top",
+  "key_ok": true,
+  "threshold": 685,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "leading edge located 27 in max above finish floor; top of rail taken as leading edge",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > measure_height > check_values",
+  "nodes": 3,
+  "explored": 3,
+  "tool_errors": 0,
+  "steps": 4,
+  "malformed_provenance": 0,
+  "input_tokens": 71757,
+  "output_tokens": 771,
+  "figure_findings": "none",
+  "seconds": 6.9
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 3
+   },
+   "total": 3,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__307.4#r3",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "I selected all IfcRailing guardrails and measured the height of the top of each above its storey floor. I took that top as the leading edge. I checked that it is 685 mm or less. GR-1 and GR-2 pass at 680 mm. GR-3 (900 mm) and GR-4 (710 mm) fail.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "guardrail or barrier"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "measure_height",
+    "args": {
+     "input": "n1",
+     "datum": "top"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "leading edge located 27 in max above finish floor; top of rail taken as leading edge"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "check_values",
+    "args": {
+     "input": "n2",
+     "operator": "<=",
+     "threshold": 685,
+     "requirement": "leading edge 27 in (685 mm) max above finish floor"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "685 mm maximum"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n3"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r3 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "guardrail or barrier"
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "measure_height",
+   "args": {
+    "input": "n1",
+    "datum": "top",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "leading edge located 27 in max above finish floor; top of rail taken as leading edge"
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=680.0 mm; GR-2#371=680.0 mm; GR-3#499=900.0 mm; GR-4#627=710.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "check_values",
+   "args": {
+    "input": "n2",
+    "operator": "<=",
+    "threshold": 685,
+    "requirement": "leading edge 27 in (685 mm) max above finish floor",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "685 mm maximum"
+     }
+    ]
+   },
+   "result": "4 checked, 2 fail. GR-1#250: 680.0 -> PASS; GR-2#371: 680.0 -> PASS; GR-3#499: 900.0 -> FAIL; GR-4#627: 710.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n3"
+    ],
+    "interpretation": "I selected all IfcRailing guardrails and measured the height of the top of each above its storey floor. I took that top as the leading edge. I checked that it is 685 mm or less. GR-1 and GR-2 pass at 680 mm. GR-3 (900 mm) and GR-4 (710 mm) fail.",
+    "figure_findings": "none",
+    "limitations": "I did not restrict the check to railings placed where the vertical clearance is under 80 in. The model has no headroom region for them, so I checked every guardrail. The top of the railing stands in for the leading edge, which may not match the real leading edge of a barrier. The clause's door closer exception was not needed here."
+   }
+  }
+ ],
+ "interpretation": "I selected all IfcRailing guardrails and measured the height of the top of each above its storey floor. I took that top as the leading edge. I checked that it is 685 mm or less. GR-1 and GR-2 pass at 680 mm. GR-3 (900 mm) and GR-4 (710 mm) fail.",
+ "figure_findings": "none",
+ "limitations": "I did not restrict the check to railings placed where the vertical clearance is under 80 in. The model has no headroom region for them, so I checked every guardrail. The top of the railing stands in for the leading edge, which may not match the real leading edge of a barrier. The clause's door closer exception was not needed here.",
+ "trace_errors": {}
+}

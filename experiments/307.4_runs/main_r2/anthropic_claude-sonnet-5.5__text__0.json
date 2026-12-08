@@ -1,0 +1,408 @@
+{
+ "row": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"S-1\": true, \"S-2\": false, \"S-3\": true, \"S-4\": true, \"S-5\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "100",
+  "key_ok": true,
+  "threshold": 0,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "default",
+  "key_evidence": "barrier within 100 mm closes edge",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > select_by_class > select_by_class > construct_headroom_region > select_by_class > combine_sets > measure_open_edge > check_values",
+  "nodes": 8,
+  "explored": 9,
+  "tool_errors": 0,
+  "steps": 8,
+  "malformed_provenance": 0,
+  "input_tokens": 152002,
+  "output_tokens": 1953,
+  "figure_findings": "none (no figure attached)",
+  "seconds": 17.0
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 5,
+    "text": 2,
+    "default": 1
+   },
+   "total": 8,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__307.4#r2",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "For each stair, I built the plan region in the Hall where the headroom is below 2030 mm. I then measured how much of that region's outline is open, meaning farther than 100 mm from any railing or wall. A stair passes only if that open length is 0, so the low-headroom area is enclosed by a guardrail, barrier or wall. S-2 and S-5 fail, with open edges of 1540 mm and 4394 mm. S-1, S-3 and S-4 pass.",
+  "figure_findings": "none (no figure attached)",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Hall space"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcStair"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "stairs create overhead obstructions"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "guardrails/barriers"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "construct_headroom_region",
+    "args": {
+     "spaces": "n1",
+     "obstacles": "n2",
+     "height_mm": 2030
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "height_mm",
+      "source": "text",
+      "evidence": "vertical clearance less than 80 in (2030 mm)"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "walls close off edges"
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n3",
+     "b": "n6",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n3",
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "railings"
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "measure_open_edge",
+    "args": {
+     "regions": "n4",
+     "obstacles": "n7",
+     "tolerance_mm": 100
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n4",
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "tolerance_mm",
+      "source": "default",
+      "evidence": "barrier within 100 mm closes edge"
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "check_values",
+    "args": {
+     "input": "n8",
+     "operator": "<=",
+     "threshold": 0,
+     "requirement": "Barrier required where clearance < 2030 mm: no open edge"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n8"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "guardrails shall be provided where clearance < 80 in"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n9"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r2 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nGuardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Hall space"
+     }
+    ]
+   },
+   "result": "1 elements: Hall#114"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcStair",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "stairs create overhead obstructions"
+     }
+    ]
+   },
+   "result": "5 elements: S-1#181, S-2#309, S-3#430, S-4#558, S-5#686"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "guardrails/barriers"
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "construct_headroom_region",
+   "args": {
+    "spaces": "n1",
+    "obstacles": "n2",
+    "height_mm": 2030,
+    "provenance": [
+     {
+      "arg": "height_mm",
+      "source": "text",
+      "evidence": "vertical clearance less than 80 in (2030 mm)"
+     }
+    ]
+   },
+   "result": "5 regions: S-1#181: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-2#309: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-3#430: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-4#558: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-5#686: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "measure_open_edge",
+   "args": {
+    "regions": "n4",
+    "obstacles": "n3",
+    "tolerance_mm": 100,
+    "provenance": [
+     {
+      "arg": "tolerance_mm",
+      "source": "default",
+      "evidence": "railing within 100 mm of region edge counts as closing it"
+     }
+    ]
+   },
+   "result": "5 values: S-1#181=3204.3 mm; S-2#309=4684.3 mm; S-3#430=3204.3 mm; S-4#558=3204.3 mm; S-5#686=7788.6 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "walls close off edges"
+     }
+    ]
+   },
+   "result": "4 elements: W-North#40, W-South#61, W-West#81, W-East#101"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "combine_sets",
+   "args": {
+    "a": "n3",
+    "b": "n6",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "railings"
+     }
+    ]
+   },
+   "result": "8 elements: W-North#40, W-South#61, W-West#81, W-East#101, GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_open_edge",
+   "args": {
+    "regions": "n4",
+    "obstacles": "n7",
+    "tolerance_mm": 100,
+    "provenance": [
+     {
+      "arg": "tolerance_mm",
+      "source": "default",
+      "evidence": "barrier within 100 mm closes edge"
+     }
+    ]
+   },
+   "result": "5 values: S-1#181=0 mm; S-2#309=1540.0 mm; S-3#430=0 mm; S-4#558=0 mm; S-5#686=4394.3 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "check_values",
+   "args": {
+    "input": "n8",
+    "operator": "<=",
+    "threshold": 0,
+    "requirement": "Barrier required where clearance < 2030 mm: no open edge",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "guardrails shall be provided where clearance < 80 in"
+     }
+    ]
+   },
+   "result": "5 checked, 2 fail. S-1#181: 0 -> PASS; S-2#309: 1540.0 -> FAIL; S-3#430: 0 -> PASS; S-4#558: 0 -> PASS; S-5#686: 4394.3 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n9"
+    ],
+    "interpretation": "For each stair, I built the plan region in the Hall where the headroom is below 2030 mm. I then measured how much of that region's outline is open, meaning farther than 100 mm from any railing or wall. A stair passes only if that open length is 0, so the low-headroom area is enclosed by a guardrail, barrier or wall. S-2 and S-5 fail, with open edges of 1540 mm and 4394 mm. S-1, S-3 and S-4 pass.",
+    "figure_findings": "none (no figure attached)",
+    "limitations": "The 100 mm tolerance is my own default, not from the clause. Walls count as barriers because they close the edge. The check does not test the barrier's leading-edge height (the 685 mm maximum), which is outside the scope you gave. Door closers and door stops (the exception) are not modelled. Only stairs are treated as overhead obstructions, because the model has no other overhead elements."
+   }
+  }
+ ],
+ "interpretation": "For each stair, I built the plan region in the Hall where the headroom is below 2030 mm. I then measured how much of that region's outline is open, meaning farther than 100 mm from any railing or wall. A stair passes only if that open length is 0, so the low-headroom area is enclosed by a guardrail, barrier or wall. S-2 and S-5 fail, with open edges of 1540 mm and 4394 mm. S-1, S-3 and S-4 pass.",
+ "figure_findings": "none (no figure attached)",
+ "limitations": "The 100 mm tolerance is my own default, not from the clause. Walls count as barriers because they close the edge. The check does not test the barrier's leading-edge height (the 685 mm maximum), which is outside the scope you gave. Door closers and door stops (the exception) are not modelled. Only stairs are treated as overhead obstructions, because the model has no other overhead elements.",
+ "trace_errors": {}
+}

@@ -1,0 +1,589 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text",
+  "repeat": 2,
+  "ok": true,
+  "verdicts": "{\"B-2\": false, \"SG-4\": false, \"DC-3\": true}",
+  "elem_acc": 0.75,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 1,
+  "missing": 1,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": false,
+  "trap_correct": true,
+  "key_arg": "bottom",
+  "key_ok": true,
+  "threshold": 0,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": false,
+  "interp_ok": false,
+  "key_source": "text",
+  "key_evidence": "Minimum clearance above the finish floor or ground is measured to the underside of the hardware",
+  "node_f1": 0.6,
+  "edge_f1": 0.2,
+  "chain": "select_by_class > select_by_class > select_by_class > filter_by_attribute > combine_sets > construct_headroom_region > filter_by_relation > measure_area > measure_height > check_values > check_values",
+  "nodes": 11,
+  "explored": 12,
+  "tool_errors": 1,
+  "steps": 7,
+  "malformed_provenance": 0,
+  "input_tokens": 65638,
+  "output_tokens": 1176,
+  "figure_findings": "none",
+  "seconds": 20.7
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 4,
+    "default": 4,
+    "text+figure": 1,
+    "text": 7
+   },
+   "total": 16,
+   "figure_share": 0.062
+  },
+  "clause_id": "ADA-Standards__307.4#r1",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "Use the modeled corridor C-1 as the circulation space and identify non-hardware overhead footprints with positive clearance below 2030 mm from the space floor to the obstruction underside. Any positive-area low-headroom footprint fails the minimum, as occurs under beam B-2 and sign SG-4. Evaluate door closers and stops separately at the 1980 mm minimum; the modeled closer DC-3 passes at 1990 mm.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IfcSpace C-1 models the floor area under evaluation"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcElement"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IFC supertype includes the modeled beam, duct, sign, doorway components and accessory"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDiscreteAccessory"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory models the door closer as IfcDiscreteAccessory"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n3",
+     "attribute": "ObjectType",
+     "operator": "regex",
+     "value": "(?i)door[ _-]*(closer|stop)"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Accessory inventory identifies Door closer by type label"
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Match the two hardware categories with one pattern"
+     },
+     {
+      "arg": "value",
+      "source": "text+figure",
+      "evidence": "EXCEPTION: Door closers and door stops"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n2",
+     "b": "n4",
+     "op": "difference"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n2",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "Door closers and door stops are subject to a separate 1980 mm minimum"
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "construct_headroom_region",
+    "args": {
+     "spaces": "n1",
+     "obstacles": "n5",
+     "height_mm": 2030
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "height_mm",
+      "source": "text",
+      "evidence": "Vertical clearance shall be 80 inches (2030 mm) high minimum"
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "filter_by_relation",
+    "args": {
+     "input": "n4",
+     "relation": "intersects",
+     "target": "n1"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n4",
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "default",
+      "evidence": "Include hardware overlapping the assessed space in plan"
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "measure_area",
+    "args": {
+     "input": "n6"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": []
+   },
+   {
+    "id": "n9",
+    "tool": "measure_height",
+    "args": {
+     "input": "n7",
+     "datum": "bottom"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "Minimum clearance above the finish floor or ground is measured to the underside of the hardware"
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "check_values",
+    "args": {
+     "input": "n8",
+     "operator": "<=",
+     "threshold": 0,
+     "requirement": "Vertical clearance shall be 80 inches (2030 mm) high minimum."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n8"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "A positive patch of floor below the required clearance is a violation"
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Zero square metres is the permitted extent below 2030 mm"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Vertical clearance shall be 80 inches (2030 mm) high minimum"
+     }
+    ]
+   },
+   {
+    "id": "n12",
+    "tool": "check_values",
+    "args": {
+     "input": "n9",
+     "operator": ">=",
+     "threshold": 1980,
+     "requirement": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n9"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "minimum"
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "78 inches (1980 mm)"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Door closer and door stop exception"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n11",
+   "n12"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r1 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nVertical clearance shall be 80 inches (2030 mm) high minimum.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBeam\": {\n  \"count\": 1,\n  \"examples\": [\n   \"B-2\"\n  ],\n  \"predefined_types\": [\n   \"BEAM\"\n  ]\n },\n \"IfcBuildingElementProxy\": {\n  \"count\": 1,\n  \"examples\": [\n   \"SG-4\"\n  ],\n  \"predefined_types\": [\n   \"Hanging sign\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DR-1\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 2,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcDuctSegment\": {\n  \"count\": 1,\n  \"examples\": [\n   \"D-1\"\n  ],\n  \"predefined_types\": [\n   \"RIGIDSEGMENT\"\n  ]\n },\n \"IfcDiscreteAccessory\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DC-3\"\n  ],\n  \"predefined_types\": [\n   \"Door closer\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"C-1\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IfcSpace C-1 models the floor area under evaluation"
+     }
+    ]
+   },
+   "result": "1 elements: C-1#74"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcElement",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "IFC supertype includes the modeled beam, duct, sign, doorway components and accessory"
+     }
+    ]
+   },
+   "result": "7 elements: W-North#40, W-South#61, D-1#102, B-2#122, DR-1#142, DC-3#162, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDiscreteAccessory",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory models the door closer as IfcDiscreteAccessory"
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n3",
+    "attribute": "ObjectType",
+    "operator": "regex",
+    "value": "(?i)door[ _-]*(closer|stop)",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Accessory inventory identifies Door closer by type label"
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Match the two hardware categories with one pattern"
+     },
+     {
+      "arg": "value",
+      "source": "text+figure",
+      "evidence": "EXCEPTION: Door closers and door stops"
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 74, \"guid\": \"3rl37BuBn4FAmwjCXdFIO6\", \"class\": \"IfcSpace\", \"name\": \"C-1\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Corridor\", \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "combine_sets",
+   "args": {
+    "a": "n2",
+    "b": "n4",
+    "op": "difference",
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "Door closers and door stops are subject to a separate 1980 mm minimum"
+     }
+    ]
+   },
+   "result": "6 elements: W-North#40, W-South#61, D-1#102, B-2#122, DR-1#142, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "construct_headroom_region",
+   "args": {
+    "spaces": "n1",
+    "obstacles": "n5",
+    "height_mm": 2030,
+    "provenance": [
+     {
+      "arg": "height_mm",
+      "source": "text",
+      "evidence": "Vertical clearance shall be 80 inches (2030 mm) high minimum"
+     }
+    ]
+   },
+   "result": "2 regions: B-2#122: 0.6 m2 {'space': 'C-1', 'height_mm': 2030, 'area_m2': 0.6}; SG-4#182: 0.01 m2 {'space': 'C-1', 'height_mm': 2030, 'area_m2': 0.01}"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n4",
+    "relation": "intersects",
+    "target": "n1",
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "default",
+      "evidence": "Include hardware overlapping the assessed space in plan"
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_area",
+   "args": {
+    "input": "n6",
+    "provenance": []
+   },
+   "result": "2 values: B-2#122=0.6 m2; SG-4#182=0.012 m2"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_height",
+   "args": {
+    "input": "n7",
+    "datum": "bottom",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "Minimum clearance above the finish floor or ground is measured to the underside of the hardware"
+     }
+    ]
+   },
+   "result": "1 values: DC-3#162=1990.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "measure_height",
+   "args": {
+    "input": "n6",
+    "datum": "bottom",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "Vertical clearance is the distance up to the underside of an overhead obstruction"
+     }
+    ]
+   },
+   "result": "ERROR: Node 'n6' holds regions, but this argument needs elements."
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "check_values",
+   "args": {
+    "input": "n8",
+    "operator": "<=",
+    "threshold": 0,
+    "requirement": "Vertical clearance shall be 80 inches (2030 mm) high minimum.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "A positive patch of floor below the required clearance is a violation"
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Zero square metres is the permitted extent below 2030 mm"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Vertical clearance shall be 80 inches (2030 mm) high minimum"
+     }
+    ]
+   },
+   "result": "2 checked, 2 fail. B-2#122: 0.6 -> FAIL; SG-4#182: 0.012 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "check_values",
+   "args": {
+    "input": "n9",
+    "operator": ">=",
+    "threshold": 1980,
+    "requirement": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "minimum"
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "78 inches (1980 mm)"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Door closer and door stop exception"
+     }
+    ]
+   },
+   "result": "1 checked, 0 fail. DC-3#162: 1990.0 -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n11",
+     "n12"
+    ],
+    "interpretation": "Use the modeled corridor C-1 as the circulation space and identify non-hardware overhead footprints with positive clearance below 2030 mm from the space floor to the obstruction underside. Any positive-area low-headroom footprint fails the minimum, as occurs under beam B-2 and sign SG-4. Evaluate door closers and stops separately at the 1980 mm minimum; the modeled closer DC-3 passes at 1990 mm.",
+    "figure_findings": "none",
+    "limitations": "Uses modeled space and storey floor datums as proxies for the finish floor. The separate guardrail/barrier and leading-edge requirements are not checked. Hardware identification depends on the IFC accessory classification and type label."
+   }
+  }
+ ],
+ "interpretation": "Use the modeled corridor C-1 as the circulation space and identify non-hardware overhead footprints with positive clearance below 2030 mm from the space floor to the obstruction underside. Any positive-area low-headroom footprint fails the minimum, as occurs under beam B-2 and sign SG-4. Evaluate door closers and stops separately at the 1980 mm minimum; the modeled closer DC-3 passes at 1990 mm.",
+ "figure_findings": "none",
+ "limitations": "Uses modeled space and storey floor datums as proxies for the finish floor. The separate guardrail/barrier and leading-edge requirements are not checked. Hardware identification depends on the IFC accessory classification and type label.",
+ "trace_errors": {
+  "n10": "Node 'n6' holds regions, but this argument needs elements."
+ }
+}

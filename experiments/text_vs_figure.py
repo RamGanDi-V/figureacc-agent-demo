@@ -92,6 +92,15 @@ RULES.update({
     "604.5.1#r3": {**_GB, "rule": "r3", "trap": ["GB-2", "GB-4"], "key": ("measure_offset", ["point"]), "key_ok": lambda a: a.get("point") == "farthest_support",
                    "check_ok": lambda op, thr, mx=None: op == ">=" and thr is not None and abs(float(thr) - 1370) < 1e-6},
 })
+_HR = {"doc": "ADA-Standards__307.4", "figure_caption": "Figure 307.4 Vertical Clearance"}
+RULES.update({
+    "307.4#r1": {**_HR, "rule": "r1", "ifc": "samples/ada_headroom_overhead.ifc", "trap": ["DC-3"], "key": ("measure_height", ["datum"]), "key_ok": lambda a: a.get("datum") == "bottom",
+                 "check_ok": lambda op, thr, mx=None: op == ">=" and thr is not None and min(abs(float(thr) - 2030), abs(float(thr) - 1980)) < 1e-6},
+    "307.4#r2": {**_HR, "rule": "r2", "ifc": "samples/ada_headroom_stairs.ifc", "trap": ["S-2"], "key": ("measure_open_edge", ["tolerance_mm"]), "key_ok": lambda a: True,
+                 "check_ok": lambda op, thr, mx=None: _cmp(op, thr, 0, mx) is True and _cmp(op, thr, 600, mx) is False},
+    "307.4#r3": {**_HR, "rule": "r3", "ifc": "samples/ada_headroom_stairs.ifc", "trap": ["GR-3", "GR-4"], "key": ("measure_height", ["datum"]), "key_ok": lambda a: a.get("datum") == "top",
+                 "check_ok": lambda op, thr, mx=None: op == "<=" and thr is not None and abs(float(thr) - 685) < 1e-6},
+})
 RULE = RULES["302.2#r4"]
 TRAP = RULE["trap"]
 

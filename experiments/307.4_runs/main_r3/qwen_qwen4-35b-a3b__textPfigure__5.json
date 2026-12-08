@@ -1,0 +1,335 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "repeat": 5,
+  "ok": true,
+  "verdicts": "{\"GR-1\": true, \"GR-2\": true, \"GR-3\": false, \"GR-4\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "top",
+  "key_ok": true,
+  "threshold": 685,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "'located 27 inches (685 mm) maximum above the finish floor or ground' - the leading (top) edge measured from the finish floor.",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > measure_height > check_values",
+  "nodes": 3,
+  "explored": 7,
+  "tool_errors": 0,
+  "steps": 7,
+  "malformed_provenance": 0,
+  "input_tokens": 110721,
+  "output_tokens": 5575,
+  "figure_findings": "Figure 307.4 fixes the measurement datum and the quantity checked: the \"27 max / 685\" dimension runs vertically from the finished floor/ground line up to the top of the guardrail panel, confirming (a) the leading edge is the top of the barrier and (b) it is measured from the finish floor, not from t",
+  "seconds": 24.8
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 4,
+    "model_data": 2
+   },
+   "total": 6,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__307.4#r3",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "The clause requires that where vertical clearance is below 80 in (2030 mm) - the situation in which a guardrail/barrier must be provided - the leading (top) edge of that guardrail or barrier must be no higher than 27 in (685 mm) above the finish floor or ground. I selected all IfcRailing elements with PredefinedType GUARDRAIL (GR-1..GR-4), confirmed via construct_headroom_region that each stair run they protect has plan area where clearance under the stair is below 2030 mm (so each railing is one of the \"such\" barriers), measured each railing's top above its storey's finish floor, and compared each value with a <= 685 mm threshold. GR-1 and GR-2 (680 mm) pass; GR-3 (900 mm) and GR-4 (710 mm) fail. The exception for door closers and door stops (78 in minimum) does not apply because none of the checked elements are door hardware.",
+  "figure_findings": "Figure 307.4 fixes the measurement datum and the quantity checked: the \"27 max / 685\" dimension runs vertically from the finished floor/ground line up to the top of the guardrail panel, confirming (a) the leading edge is the top of the barrier and (b) it is measured from the finish floor, not from the tread or the underside of the stair. The figure also shows the barrier sitting in the zone where the clearance dimension is labelled \"X < 80 / 2030\", confirming the requirement applies only in reduced-clearance zones under the stair.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "I'll start by selecting the guardrail elements, since the clause's guardrail/barrier leading-edge requirement applies to them.",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause: 'Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.' - guards are IfcRailing (predefined GUARDRAIL) in the inventory."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "measure_height",
+    "args": {
+     "input": "n1",
+     "datum": "top"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "'located 27 inches (685 mm) maximum above the finish floor or ground' - the leading (top) edge measured from the finish floor."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "The four IfcRailing GUARDRAIL elements (GR-1..GR-4) selected in n1."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "check_values",
+    "args": {
+     "input": "n2",
+     "operator": "<=",
+     "threshold": 685,
+     "requirement": "\"The leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.\""
+    },
+    "stage": "check",
+    "rationale": "All four guardrails are paired with stair runs that each contain a plan region where the vertical clearance is below 2030 mm — so all four are the \"such guardrail or barrier\" the clause refers to. Now I check the leading-edge height.",
+    "inputs": [
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "'27 inches (685 mm) maximum above the finish floor or ground' - matches the '27 max / 685' dimension in Figure 307.4 from finished floor to the top of the guardrail."
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'maximum' -> value must be <= 685 mm."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n2 = top height above finish floor of each guardrail leading edge (GR-1..GR-4)."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n7"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r3 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "assistant",
+   "text": "I'll start by selecting the guardrail elements, since the clause's guardrail/barrier leading-edge requirement applies to them."
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause: 'Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.' - guards are IfcRailing (predefined GUARDRAIL) in the inventory."
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 250, \"guid\": \"1VWqQJ$JX32Q6GpRtP0qsW\", \"class\": \"IfcRailing\", \"name\": \"GR-1\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 371, \"guid\": \"2ZffJNl2jAfhzNI5WjczbE\", \"class\": \"IfcRailing\", \"name\": \"GR-2\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 499, \"guid\": \"1aur49uYD8MvVa$VLu9_Wj\", \"class\": \"IfcRailing\", \"name\": \"GR-3\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 627, \"guid\": \"2qWCdxih12mRAHpWBjemlD\", \"class\": \"IfcRailing\", \"name\": \"GR-4\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "measure_height",
+   "args": {
+    "input": "n1",
+    "datum": "top",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "'located 27 inches (685 mm) maximum above the finish floor or ground' - the leading (top) edge measured from the finish floor."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "The four IfcRailing GUARDRAIL elements (GR-1..GR-4) selected in n1."
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=680.0 mm; GR-2#371=680.0 mm; GR-3#499=900.0 mm; GR-4#627=710.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcStair",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists 5 IfcStair (STRAIGHT_RUN_STAIR); stairs are the elements that create reduced vertical clearance in the figure."
+     }
+    ]
+   },
+   "result": "5 elements: S-1#181, S-2#309, S-3#430, S-4#558, S-5#686"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists one IfcSpace 'Hall' (INTERNAL) - the finished floor/ground the clearances are measured from."
+     }
+    ]
+   },
+   "result": "1 elements: Hall#114"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "construct_headroom_region",
+   "args": {
+    "spaces": "n4",
+    "obstacles": "n3",
+    "height_mm": 2030,
+    "provenance": [
+     {
+      "arg": "height_mm",
+      "source": "text",
+      "evidence": "'Vertical clearance shall be 80 inches (2030 mm) high minimum' - regions below 2030 mm clearance are where a barrier is required."
+     },
+     {
+      "arg": "spaces",
+      "source": "model_data",
+      "evidence": "IfcSpace Hall#114 (n4)."
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "IfcStair elements S-1..S-5 (n3), the overhead elements in the figure creating reduced clearance."
+     }
+    ]
+   },
+   "result": "5 regions: S-1#181: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-2#309: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-3#430: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-4#558: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-5#686: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "relate_nearest",
+   "args": {
+    "sources": "n1",
+    "targets": "n3",
+    "direction": "any",
+    "provenance": [
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "Nearest stair in any direction used to identify which run of stair each guardrail protects; the clause text does not fix a direction."
+     }
+    ]
+   },
+   "result": "4 pairs: GR-1#250 -> S-1#181; GR-2#371 -> S-2#309; GR-3#499 -> S-3#430; GR-4#627 -> S-4#558"
+  },
+  {
+   "role": "assistant",
+   "text": "All four guardrails are paired with stair runs that each contain a plan region where the vertical clearance is below 2030 mm — so all four are the \"such guardrail or barrier\" the clause refers to. Now I check the leading-edge height."
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "check_values",
+   "args": {
+    "input": "n2",
+    "operator": "<=",
+    "threshold": 685,
+    "requirement": "\"The leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.\"",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "'27 inches (685 mm) maximum above the finish floor or ground' - matches the '27 max / 685' dimension in Figure 307.4 from finished floor to the top of the guardrail."
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "'maximum' -> value must be <= 685 mm."
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n2 = top height above finish floor of each guardrail leading edge (GR-1..GR-4)."
+     }
+    ]
+   },
+   "result": "4 checked, 2 fail. GR-1#250: 680.0 -> PASS; GR-2#371: 680.0 -> PASS; GR-3#499: 900.0 -> FAIL; GR-4#627: 710.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n7"
+    ],
+    "interpretation": "The clause requires that where vertical clearance is below 80 in (2030 mm) - the situation in which a guardrail/barrier must be provided - the leading (top) edge of that guardrail or barrier must be no higher than 27 in (685 mm) above the finish floor or ground. I selected all IfcRailing elements with PredefinedType GUARDRAIL (GR-1..GR-4), confirmed via construct_headroom_region that each stair run they protect has plan area where clearance under the stair is below 2030 mm (so each railing is one of the \"such\" barriers), measured each railing's top above its storey's finish floor, and compared each value with a <= 685 mm threshold. GR-1 and GR-2 (680 mm) pass; GR-3 (900 mm) and GR-4 (710 mm) fail. The exception for door closers and door stops (78 in minimum) does not apply because none of the checked elements are door hardware.",
+    "figure_findings": "Figure 307.4 fixes the measurement datum and the quantity checked: the \"27 max / 685\" dimension runs vertically from the finished floor/ground line up to the top of the guardrail panel, confirming (a) the leading edge is the top of the barrier and (b) it is measured from the finish floor, not from the tread or the underside of the stair. The figure also shows the barrier sitting in the zone where the clearance dimension is labelled \"X < 80 / 2030\", confirming the requirement applies only in reduced-clearance zones under the stair.",
+    "limitations": "The check is applied to every GUARDRAIL in the model rather than only to barrier segments that physically lie inside a sub-2030 mm clearance region; the model contains no door closers or door stops, so the exception could not be exercised. Only the top of each railing was measured as its leading edge; if a barrier had a lower projecting element (e.g. a post cap or a handrail above the top rail) that would not be captured separately. The 2030 mm vertical-clearance minimum itself and the requirement to provide a barrier at all are separate obligations not judged here."
+   }
+  }
+ ],
+ "interpretation": "The clause requires that where vertical clearance is below 80 in (2030 mm) - the situation in which a guardrail/barrier must be provided - the leading (top) edge of that guardrail or barrier must be no higher than 27 in (685 mm) above the finish floor or ground. I selected all IfcRailing elements with PredefinedType GUARDRAIL (GR-1..GR-4), confirmed via construct_headroom_region that each stair run they protect has plan area where clearance under the stair is below 2030 mm (so each railing is one of the \"such\" barriers), measured each railing's top above its storey's finish floor, and compared each value with a <= 685 mm threshold. GR-1 and GR-2 (680 mm) pass; GR-3 (900 mm) and GR-4 (710 mm) fail. The exception for door closers and door stops (78 in minimum) does not apply because none of the checked elements are door hardware.",
+ "figure_findings": "Figure 307.4 fixes the measurement datum and the quantity checked: the \"27 max / 685\" dimension runs vertically from the finished floor/ground line up to the top of the guardrail panel, confirming (a) the leading edge is the top of the barrier and (b) it is measured from the finish floor, not from the tread or the underside of the stair. The figure also shows the barrier sitting in the zone where the clearance dimension is labelled \"X < 80 / 2030\", confirming the requirement applies only in reduced-clearance zones under the stair.",
+ "limitations": "The check is applied to every GUARDRAIL in the model rather than only to barrier segments that physically lie inside a sub-2030 mm clearance region; the model contains no door closers or door stops, so the exception could not be exercised. Only the top of each railing was measured as its leading edge; if a barrier had a lower projecting element (e.g. a post cap or a handrail above the top rail) that would not be captured separately. The 2030 mm vertical-clearance minimum itself and the requirement to provide a barrier at all are separate obligations not judged here.",
+ "trace_errors": {}
+}

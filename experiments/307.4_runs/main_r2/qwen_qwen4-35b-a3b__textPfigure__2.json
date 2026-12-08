@@ -1,0 +1,759 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "repeat": 2,
+  "ok": true,
+  "verdicts": "{\"S-1\": true, \"S-2\": false, \"S-3\": true, \"S-4\": true, \"S-5\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "100",
+  "key_ok": true,
+  "threshold": 0,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "default",
+  "key_evidence": "Barrier must reach the region edge to close it; 100 mm tolerance is a modelling choice, not from clause or figure.",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > select_by_class > select_by_class > construct_headroom_region > select_by_class > combine_sets > measure_open_edge > check_values",
+  "nodes": 8,
+  "explored": 18,
+  "tool_errors": 1,
+  "steps": 16,
+  "malformed_provenance": 0,
+  "input_tokens": 331772,
+  "output_tokens": 15944,
+  "figure_findings": "Figure 307.4 fixes the measurement concept: vertical clearance is measured from the finish floor up to the underside of the overhead element (here the stair soffit), the 2030 mm height defines the low-clearance condition, and the guardrail is drawn standing directly against/under the low-clearance a",
+  "seconds": 69.6
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 6,
+    "text+figure": 3,
+    "text": 4,
+    "default": 2
+   },
+   "total": 15,
+   "figure_share": 0.2
+  },
+  "clause_id": "ADA-Standards__307.4#r2",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "Every stair in the Hall produces a plan region where the vertical clearance below its soffit is under 2030 mm (80 in) (n4, 4.07 m2 each). The clause requires guardrails or other barriers to be provided at those locations, so I treated the barrier set as the union of the four IfcRailing (GUARDRAIL) elements and the four walls (n10), and measured, for each low-headroom region, the length of its outline that is farther than a 100 mm tolerance from any barrier (n14) - i.e. edges one can walk into the low-clearance area unprotected. A region whose open edge is 0 is fully closed by barriers and passes; S-1, S-3, S-4 pass (wall + guardrail close the outline), while S-2 fails with a ~1540 mm gap (its guardrail GR-2 is 3220 mm vs 3820 mm for the others) and S-5 fails with a ~4394 mm opening (no guardrail near it; nearest guardrail GR-4 is 2680 mm away). The door-closer exception is irrelevant here (no doors in the model).",
+  "figure_findings": "Figure 307.4 fixes the measurement concept: vertical clearance is measured from the finish floor up to the underside of the overhead element (here the stair soffit), the 2030 mm height defines the low-clearance condition, and the guardrail is drawn standing directly against/under the low-clearance area - showing the barrier must be located at (closing the outline of) the region where clearance is less than 80 in. The 27 in / 685 mm leading-edge dimension belongs to the rest of the clause, not this requirement, so it was not checked.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists one IfcSpace 'Hall' (INTERNAL) as the only space."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcStair"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists 5 IfcStair (STRAIGHT_RUN_STAIR) S-1..S-5; stair soffits are the overhead elements that can create clearance below 2030 mm."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text+figure",
+      "evidence": "Clause: 'Guardrails or other barriers shall be provided...'; inventory shows 4 IfcRailing GR-1..GR-4 with predefined type GUARDRAIL; figure shows a guardrail under the low stair soffit."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "construct_headroom_region",
+    "args": {
+     "spaces": "n1",
+     "obstacles": "n2",
+     "height_mm": 2030
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "spaces",
+      "source": "model_data",
+      "evidence": "Only space in model is 'Hall' (n1)."
+     },
+     {
+      "arg": "obstacles",
+      "source": "text+figure",
+      "evidence": "Clause sets 2030 mm minimum vertical clearance; figure shows low headroom under the stair soffit, so stairs are the overhead obstacles."
+     },
+     {
+      "arg": "height_mm",
+      "source": "text",
+      "evidence": "'Vertical clearance shall be 80 inches (2030 mm) high minimum.'"
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause allows 'Guardrails or other barriers'; walls are the only other barrier candidates in the inventory."
+     }
+    ]
+   },
+   {
+    "id": "n10",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n3",
+     "b": "n9",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n3",
+     "n9"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "Guardrails GR-1..GR-4 (n3)."
+     },
+     {
+      "arg": "b",
+      "source": "text",
+      "evidence": "'Guardrails or other barriers' - walls added as possible other barriers."
+     }
+    ]
+   },
+   {
+    "id": "n14",
+    "tool": "measure_open_edge",
+    "args": {
+     "regions": "n4",
+     "obstacles": "n10",
+     "tolerance_mm": 100
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n4",
+     "n10"
+    ],
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "Low-headroom (<2030 mm) regions per stair from n4."
+     },
+     {
+      "arg": "obstacles",
+      "source": "text",
+      "evidence": "'Guardrails or other barriers' = guardrails + walls (n10)."
+     },
+     {
+      "arg": "tolerance_mm",
+      "source": "default",
+      "evidence": "Barrier must reach the region edge to close it; 100 mm tolerance is a modelling choice, not from clause or figure."
+     }
+    ]
+   },
+   {
+    "id": "n18",
+    "tool": "check_values",
+    "args": {
+     "input": "n14",
+     "operator": "<=",
+     "threshold": 0,
+     "requirement": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high: the outline of each low-headroom region open to walkable floor must be fully closed by a guardrail/barrier (open edge length = 0)."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n14"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Open-edge lengths per low-headroom region (n14): S-1=0, S-2=1540, S-3=0, S-4=0, S-5=4394.3 mm."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Clause does not quantify barrier extent; 0 open edge = barrier fully provided around the low-clearance region."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Figure shows the guardrail spanning the open side of the low-clearance area, i.e. the barrier must close the region outline."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n18"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r2 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nGuardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists one IfcSpace 'Hall' (INTERNAL) as the only space."
+     }
+    ]
+   },
+   "result": "1 elements: Hall#114"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcStair",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists 5 IfcStair (STRAIGHT_RUN_STAIR) S-1..S-5; stair soffits are the overhead elements that can create clearance below 2030 mm."
+     }
+    ]
+   },
+   "result": "5 elements: S-1#181, S-2#309, S-3#430, S-4#558, S-5#686"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text+figure",
+      "evidence": "Clause: 'Guardrails or other barriers shall be provided...'; inventory shows 4 IfcRailing GR-1..GR-4 with predefined type GUARDRAIL; figure shows a guardrail under the low stair soffit."
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "construct_headroom_region",
+   "args": {
+    "spaces": "n1",
+    "obstacles": "n2",
+    "height_mm": 2030,
+    "provenance": [
+     {
+      "arg": "spaces",
+      "source": "model_data",
+      "evidence": "Only space in model is 'Hall' (n1)."
+     },
+     {
+      "arg": "obstacles",
+      "source": "text+figure",
+      "evidence": "Clause sets 2030 mm minimum vertical clearance; figure shows low headroom under the stair soffit, so stairs are the overhead obstacles."
+     },
+     {
+      "arg": "height_mm",
+      "source": "text",
+      "evidence": "'Vertical clearance shall be 80 inches (2030 mm) high minimum.'"
+     }
+    ]
+   },
+   "result": "5 regions: S-1#181: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-2#309: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-3#430: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-4#558: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-5#686: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}"
+  },
+  {
+   "role": "assistant",
+   "text": "Each of the five stairs creates a low-headroom region (< 2030 mm) in the Hall. Now I pair each low-clearance region with the nearest guardrail/barrier:"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "relate_nearest",
+   "args": {
+    "sources": "n4",
+    "targets": "n3",
+    "direction": "any",
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "Low-headroom regions (clearance < 2030 mm) from n4."
+     },
+     {
+      "arg": "targets",
+      "source": "text",
+      "evidence": "'Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches high.'"
+     },
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "Clause does not specify which side a barrier must be on; any nearest barrier satisfies 'provided'."
+     }
+    ]
+   },
+   "result": "ERROR: Node 'n4' holds regions, but this argument needs elements."
+  },
+  {
+   "role": "assistant",
+   "text": "The regions can't be fed to `relate_nearest` (elements only). Since each headroom region is keyed by its stair and lies within the stair footprint, I'll pair the stairs themselves with guardrails and measure the distances:"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "relate_nearest",
+   "args": {
+    "sources": "n2",
+    "targets": "n3",
+    "direction": "any",
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "All 5 stairs carry a low-headroom region (<2030 mm) per n4, so each stair is a source needing barrier protection."
+     },
+     {
+      "arg": "targets",
+      "source": "text",
+      "evidence": "'Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches high.'"
+     },
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "Clause does not fix which side the barrier must be on; nearest hit in any direction."
+     }
+    ]
+   },
+   "result": "5 pairs: S-1#181 -> GR-1#250; S-2#309 -> GR-2#371; S-3#430 -> GR-3#499; S-4#558 -> GR-4#627; S-5#686 -> GR-4#627"
+  },
+  {
+   "role": "assistant",
+   "text": "All five stairs pair with guardrails. Now measure how far each stair is from its nearest guardrail face to judge whether the barrier actually sits at the low-clearance area:"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_distance",
+   "args": {
+    "pairs": "n6",
+    "from_datum": "near_face",
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "Stair->guardrail pairs from n6."
+     },
+     {
+      "arg": "from_datum",
+      "source": "default",
+      "evidence": "Distance from the stair face nearest the guardrail to the guardrail face; datum not fixed by clause or figure."
+     }
+    ]
+   },
+   "result": "5 values: S-1#181=0.0 mm; S-2#309=0.0 mm; S-3#430=0.0 mm; S-4#558=0.0 mm; S-5#686=2680.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_length",
+   "args": {
+    "input": "n2",
+    "between": "overall",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Stairs from n2; stair length used to sanity-check pairing distance."
+     },
+     {
+      "arg": "between",
+      "source": "default",
+      "evidence": "Overall long side of bounding box; no other datum suggested."
+     }
+    ]
+   },
+   "result": "5 values: S-1#181=5080.0 mm; S-2#309=5080.0 mm; S-3#430=5080.0 mm; S-4#558=5080.0 mm; S-5#686=5080.0 mm"
+  },
+  {
+   "role": "assistant",
+   "text": "S‑1 to S‑4 touch their guardrails; S‑5's nearest guardrail (GR‑4) is 2680 mm away. Let me inspect the elements to understand the geometry before judging:"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n6"
+   },
+   "result": "ERROR: n6 is not an element node."
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n3"
+   },
+   "result": "[{\"id\": 250, \"guid\": \"1VWqQJ$JX32Q6GpRtP0qsW\", \"class\": \"IfcRailing\", \"name\": \"GR-1\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 371, \"guid\": \"2ZffJNl2jAfhzNI5WjczbE\", \"class\": \"IfcRailing\", \"name\": \"GR-2\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 499, \"guid\": \"1aur49uYD8MvVa$VLu9_Wj\", \"class\": \"IfcRailing\", \"name\": \"GR-3\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 627, \"guid\": \"2qWCdxih12mRAHpWBjemlD\", \"class\": \"IfcRailing\", \"name\": \"GR-4\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "Clause allows 'Guardrails or other barriers'; walls are the only other barrier candidates in the inventory."
+     }
+    ]
+   },
+   "result": "4 elements: W-North#40, W-South#61, W-West#81, W-East#101"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "combine_sets",
+   "args": {
+    "a": "n3",
+    "b": "n9",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "Guardrails GR-1..GR-4 (n3)."
+     },
+     {
+      "arg": "b",
+      "source": "text",
+      "evidence": "'Guardrails or other barriers' - walls added as possible other barriers."
+     }
+    ]
+   },
+   "result": "8 elements: W-North#40, W-South#61, W-West#81, W-East#101, GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n2",
+    "relation": "adjacent_to",
+    "target": "n10",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "All 5 stairs carry a low-headroom (<2030 mm) region per n4, so every stair needs a barrier."
+     },
+     {
+      "arg": "relation",
+      "source": "figure",
+      "evidence": "Figure shows the guardrail standing directly against/under the low-clearance stair area, i.e. the barrier must be at the low-headroom location (adjacent)."
+     },
+     {
+      "arg": "target",
+      "source": "text",
+      "evidence": "Union of guardrails and walls (n10) = 'Guardrails or other barriers'."
+     }
+    ]
+   },
+   "result": "5 elements: S-1#181, S-2#309, S-3#430, S-4#558, S-5#686"
+  },
+  {
+   "role": "assistant",
+   "text": "All five stairs come back adjacent to a barrier. But S‑5 was 2680 mm from its nearest guardrail, so let me verify what it is adjacent to (guardrail vs wall):"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "relate_nearest",
+   "args": {
+    "sources": "n2",
+    "targets": "n9",
+    "direction": "any",
+    "provenance": [
+     {
+      "arg": "sources",
+      "source": "model_data",
+      "evidence": "Stairs from n2; check which stair is adjacent to which barrier."
+     },
+     {
+      "arg": "targets",
+      "source": "text",
+      "evidence": "'or other barriers' - walls (n9) tested as barriers."
+     },
+     {
+      "arg": "direction",
+      "source": "default",
+      "evidence": "Nearest hit in any direction."
+     }
+    ]
+   },
+   "result": "5 pairs: S-1#181 -> W-North#40; S-2#309 -> W-North#40; S-3#430 -> W-North#40; S-4#558 -> W-North#40; S-5#686 -> W-North#40"
+  },
+  {
+   "role": "tool",
+   "node": "n13",
+   "name": "measure_distance",
+   "args": {
+    "pairs": "n12",
+    "from_datum": "near_face",
+    "provenance": [
+     {
+      "arg": "pairs",
+      "source": "model_data",
+      "evidence": "Stair->wall pairs from n12 (nearest wall is W-North for all stairs)."
+     },
+     {
+      "arg": "from_datum",
+      "source": "default",
+      "evidence": "Near-face datum used consistently with n7."
+     }
+    ]
+   },
+   "result": "5 values: S-1#181=0.0 mm; S-2#309=0.0 mm; S-3#430=0.0 mm; S-4#558=0.0 mm; S-5#686=0.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n14",
+   "name": "measure_open_edge",
+   "args": {
+    "regions": "n4",
+    "obstacles": "n10",
+    "tolerance_mm": 100,
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "Low-headroom (<2030 mm) regions per stair from n4."
+     },
+     {
+      "arg": "obstacles",
+      "source": "text",
+      "evidence": "'Guardrails or other barriers' = guardrails + walls (n10)."
+     },
+     {
+      "arg": "tolerance_mm",
+      "source": "default",
+      "evidence": "Barrier must reach the region edge to close it; 100 mm tolerance is a modelling choice, not from clause or figure."
+     }
+    ]
+   },
+   "result": "5 values: S-1#181=0 mm; S-2#309=1540.0 mm; S-3#430=0 mm; S-4#558=0 mm; S-5#686=4394.3 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n15",
+   "name": "measure_open_edge",
+   "args": {
+    "regions": "n4",
+    "obstacles": "n10",
+    "tolerance_mm": 300,
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "Same headroom regions (n4)."
+     },
+     {
+      "arg": "obstacles",
+      "source": "text",
+      "evidence": "Guardrails + walls (n10) as 'guardrails or other barriers'."
+     },
+     {
+      "arg": "tolerance_mm",
+      "source": "default",
+      "evidence": "Sensitivity test of the barrier-reach tolerance; 100 mm gave S-2=1540, S-5=4394."
+     }
+    ]
+   },
+   "result": "5 values: S-1#181=0 mm; S-2#309=1140.0 mm; S-3#430=0 mm; S-4#558=0 mm; S-5#686=3994.3 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n16",
+   "name": "measure_open_edge",
+   "args": {
+    "regions": "n4",
+    "obstacles": "n3",
+    "tolerance_mm": 100,
+    "provenance": [
+     {
+      "arg": "regions",
+      "source": "model_data",
+      "evidence": "Same headroom regions (n4)."
+     },
+     {
+      "arg": "obstacles",
+      "source": "model_data",
+      "evidence": "Guardrails only (n3), to see whether walls contribute any closure."
+     },
+     {
+      "arg": "tolerance_mm",
+      "source": "default",
+      "evidence": "Same 100 mm as n14 for comparison."
+     }
+    ]
+   },
+   "result": "5 values: S-1#181=3204.3 mm; S-2#309=4684.3 mm; S-3#430=3204.3 mm; S-4#558=3204.3 mm; S-5#686=7788.6 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n17",
+   "name": "measure_length",
+   "args": {
+    "input": "n3",
+    "between": "overall",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Guardrails GR-1..GR-4 (n3)."
+     },
+     {
+      "arg": "between",
+      "source": "default",
+      "evidence": "Overall long side of bounding box; no datum specified by clause."
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=3820.0 mm; GR-2#371=3220.0 mm; GR-3#499=3820.0 mm; GR-4#627=3820.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n18",
+   "name": "check_values",
+   "args": {
+    "input": "n14",
+    "operator": "<=",
+    "threshold": 0,
+    "requirement": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high: the outline of each low-headroom region open to walkable floor must be fully closed by a guardrail/barrier (open edge length = 0).",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "Open-edge lengths per low-headroom region (n14): S-1=0, S-2=1540, S-3=0, S-4=0, S-5=4394.3 mm."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Clause does not quantify barrier extent; 0 open edge = barrier fully provided around the low-clearance region."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "Figure shows the guardrail spanning the open side of the low-clearance area, i.e. the barrier must close the region outline."
+     }
+    ]
+   },
+   "result": "5 checked, 2 fail. S-1#181: 0 -> PASS; S-2#309: 1540.0 -> FAIL; S-3#430: 0 -> PASS; S-4#558: 0 -> PASS; S-5#686: 4394.3 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n18"
+    ],
+    "interpretation": "Every stair in the Hall produces a plan region where the vertical clearance below its soffit is under 2030 mm (80 in) (n4, 4.07 m2 each). The clause requires guardrails or other barriers to be provided at those locations, so I treated the barrier set as the union of the four IfcRailing (GUARDRAIL) elements and the four walls (n10), and measured, for each low-headroom region, the length of its outline that is farther than a 100 mm tolerance from any barrier (n14) - i.e. edges one can walk into the low-clearance area unprotected. A region whose open edge is 0 is fully closed by barriers and passes; S-1, S-3, S-4 pass (wall + guardrail close the outline), while S-2 fails with a ~1540 mm gap (its guardrail GR-2 is 3220 mm vs 3820 mm for the others) and S-5 fails with a ~4394 mm opening (no guardrail near it; nearest guardrail GR-4 is 2680 mm away). The door-closer exception is irrelevant here (no doors in the model).",
+    "figure_findings": "Figure 307.4 fixes the measurement concept: vertical clearance is measured from the finish floor up to the underside of the overhead element (here the stair soffit), the 2030 mm height defines the low-clearance condition, and the guardrail is drawn standing directly against/under the low-clearance area - showing the barrier must be located at (closing the outline of) the region where clearance is less than 80 in. The 27 in / 685 mm leading-edge dimension belongs to the rest of the clause, not this requirement, so it was not checked.",
+    "limitations": "The clause states that barriers 'shall be provided' but does not quantify their extent or coverage; requiring an open-edge length of 0 (barrier closing the whole region outline, within a 100 mm tolerance) is an engineering interpretation - under a looser reading (any barrier adjacent to the region) S-2 would pass since GR-2 touches it, while S-5 would still fail. Walls were accepted as 'other barriers' on the enclosed sides. Plan-view analysis cannot capture the sloping soffit geometry in detail (regions are the full footprint band under each stair where clearance < 2030 mm)."
+   }
+  }
+ ],
+ "interpretation": "Every stair in the Hall produces a plan region where the vertical clearance below its soffit is under 2030 mm (80 in) (n4, 4.07 m2 each). The clause requires guardrails or other barriers to be provided at those locations, so I treated the barrier set as the union of the four IfcRailing (GUARDRAIL) elements and the four walls (n10), and measured, for each low-headroom region, the length of its outline that is farther than a 100 mm tolerance from any barrier (n14) - i.e. edges one can walk into the low-clearance area unprotected. A region whose open edge is 0 is fully closed by barriers and passes; S-1, S-3, S-4 pass (wall + guardrail close the outline), while S-2 fails with a ~1540 mm gap (its guardrail GR-2 is 3220 mm vs 3820 mm for the others) and S-5 fails with a ~4394 mm opening (no guardrail near it; nearest guardrail GR-4 is 2680 mm away). The door-closer exception is irrelevant here (no doors in the model).",
+ "figure_findings": "Figure 307.4 fixes the measurement concept: vertical clearance is measured from the finish floor up to the underside of the overhead element (here the stair soffit), the 2030 mm height defines the low-clearance condition, and the guardrail is drawn standing directly against/under the low-clearance area - showing the barrier must be located at (closing the outline of) the region where clearance is less than 80 in. The 27 in / 685 mm leading-edge dimension belongs to the rest of the clause, not this requirement, so it was not checked.",
+ "limitations": "The clause states that barriers 'shall be provided' but does not quantify their extent or coverage; requiring an open-edge length of 0 (barrier closing the whole region outline, within a 100 mm tolerance) is an engineering interpretation - under a looser reading (any barrier adjacent to the region) S-2 would pass since GR-2 touches it, while S-5 would still fail. Walls were accepted as 'other barriers' on the enclosed sides. Plan-view analysis cannot capture the sloping soffit geometry in detail (regions are the full footprint band under each stair where clearance < 2030 mm).",
+ "trace_errors": {
+  "n5": "Node 'n4' holds regions, but this argument needs elements."
+ }
+}

@@ -1,0 +1,233 @@
+{
+ "row": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "condition": "text",
+  "repeat": 3,
+  "ok": true,
+  "verdicts": "{\"GR-1\": true, \"GR-2\": true, \"GR-3\": true, \"GR-4\": true}",
+  "elem_acc": 0.5,
+  "tp": 0,
+  "fp": 0,
+  "fn": 2,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 2,
+  "viol_P": null,
+  "viol_R": 0.0,
+  "viol_F1": null,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": "bottom",
+  "key_ok": false,
+  "threshold": 685,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": false,
+  "key_source": "text",
+  "key_evidence": "leading edge of barrier (detectable edge) at 27 in max above floor; lowest edge is what a cane detects",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > measure_height > check_values",
+  "nodes": 3,
+  "explored": 4,
+  "tool_errors": 0,
+  "steps": 5,
+  "malformed_provenance": 0,
+  "input_tokens": 90557,
+  "output_tokens": 1182,
+  "figure_findings": "none",
+  "seconds": 10.3
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 4
+   },
+   "total": 4,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__307.4#r3",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "All IfcRailing guardrails and barriers are selected. The leading (cane-detectable) edge is taken as the lowest edge of the barrier, so I measured the underside height above the floor and checked it is at most 685 mm. All four railings start at the floor, so all pass. Using the top of the rail instead would give 680, 680, 900 and 710 mm, but the top is not the leading edge in the clause's sense.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "guardrails or other barriers"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "measure_height",
+    "args": {
+     "input": "n1",
+     "datum": "bottom"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "leading edge of barrier (detectable edge) at 27 in max above floor; lowest edge is what a cane detects"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "check_values",
+    "args": {
+     "input": "n3",
+     "operator": "<=",
+     "threshold": 685,
+     "requirement": "leading edge 27 in (685 mm) max above finish floor"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "685 mm maximum"
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "maximum"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n4"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "anthropic/claude-sonnet-5.5",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r3 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "guardrails or other barriers"
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "measure_height",
+   "args": {
+    "input": "n1",
+    "datum": "top",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "leading edge ... above the finish floor"
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=680.0 mm; GR-2#371=680.0 mm; GR-3#499=900.0 mm; GR-4#627=710.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "measure_height",
+   "args": {
+    "input": "n1",
+    "datum": "bottom",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text",
+      "evidence": "leading edge of barrier (detectable edge) at 27 in max above floor; lowest edge is what a cane detects"
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=0.0 mm; GR-2#371=0.0 mm; GR-3#499=0.0 mm; GR-4#627=0.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "check_values",
+   "args": {
+    "input": "n3",
+    "operator": "<=",
+    "threshold": 685,
+    "requirement": "leading edge 27 in (685 mm) max above finish floor",
+    "provenance": [
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "685 mm maximum"
+     },
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "maximum"
+     }
+    ]
+   },
+   "result": "4 checked, 0 fail. GR-1#250: 0.0 -> PASS; GR-2#371: 0.0 -> PASS; GR-3#499: 0.0 -> PASS; GR-4#627: 0.0 -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n4"
+    ],
+    "interpretation": "All IfcRailing guardrails and barriers are selected. The leading (cane-detectable) edge is taken as the lowest edge of the barrier, so I measured the underside height above the floor and checked it is at most 685 mm. All four railings start at the floor, so all pass. Using the top of the rail instead would give 680, 680, 900 and 710 mm, but the top is not the leading edge in the clause's sense.",
+    "figure_findings": "none",
+    "limitations": "The check does not restrict the barriers to the areas where headroom is below 2030 mm. It also does not exclude the door closer and door stop exception, which does not apply to railings. The leading edge is taken as the underside, which is an interpretation."
+   }
+  }
+ ],
+ "interpretation": "All IfcRailing guardrails and barriers are selected. The leading (cane-detectable) edge is taken as the lowest edge of the barrier, so I measured the underside height above the floor and checked it is at most 685 mm. All four railings start at the floor, so all pass. Using the top of the rail instead would give 680, 680, 900 and 710 mm, but the top is not the leading edge in the clause's sense.",
+ "figure_findings": "none",
+ "limitations": "The check does not restrict the barriers to the areas where headroom is below 2030 mm. It also does not exclude the door closer and door stop exception, which does not apply to railings. The leading edge is taken as the underside, which is an interpretation.",
+ "trace_errors": {}
+}

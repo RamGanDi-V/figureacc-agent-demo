@@ -1,0 +1,871 @@
+{
+ "row": {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"D-1\": true, \"B-2\": false, \"SG-4\": false}",
+  "elem_acc": 0.75,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 1,
+  "missing": 1,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": "bottom",
+  "key_ok": true,
+  "threshold": 2030,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text",
+  "key_evidence": "Vertical clearance is measured from the underside of the element to the finish floor",
+  "node_f1": 0.381,
+  "edge_f1": 0.095,
+  "chain": "select_by_class > select_by_class > select_by_class > select_by_class > select_by_class > combine_sets > combine_sets > combine_sets > combine_sets > filter_by_relation > measure_height > check_values",
+  "nodes": 12,
+  "explored": 19,
+  "tool_errors": 0,
+  "steps": 15,
+  "malformed_provenance": 0,
+  "input_tokens": 191514,
+  "output_tokens": 7755,
+  "figure_findings": "none",
+  "seconds": 90.2
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 16,
+    "text": 10
+   },
+   "total": 26,
+   "figure_share": 0.0
+  },
+  "clause_id": "ADA-Standards__307.4#r1",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "Clause 307.4 requires that vertical clearance along circulation paths be at least 80 inches (2030 mm) above the finish floor or ground. Overhead elements intersecting the circulation space (such as beams, signage proxies, and ducts) are checked by measuring the vertical distance from the floor to the element underside. Door closers and door stops are exempted from the 2030 mm requirement per the clause exception and excluded from this check.",
+  "figure_findings": "none",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcBeam"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "evidence": "overhead elements in circulation path",
+      "source": "model_data",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcBuildingElementProxy"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "evidence": "overhead elements such as hanging signs",
+      "source": "model_data",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDuctSegment"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "evidence": "overhead ducts",
+      "arg": "ifc_class",
+      "source": "model_data"
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDiscreteAccessory"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "door closers",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "circulation space"
+     }
+    ]
+   },
+   {
+    "id": "n10",
+    "tool": "combine_sets",
+    "args": {
+     "b": "n2",
+     "op": "union",
+     "a": "n1"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "evidence": "beams in circulation path",
+      "source": "model_data"
+     },
+     {
+      "source": "model_data",
+      "arg": "b",
+      "evidence": "hanging signs"
+     },
+     {
+      "evidence": "combine overhead elements",
+      "source": "model_data",
+      "arg": "op"
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "combine_sets",
+    "args": {
+     "op": "union",
+     "b": "n3",
+     "a": "n10"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n10",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "overhead elements"
+     },
+     {
+      "evidence": "ducts",
+      "source": "model_data",
+      "arg": "b"
+     },
+     {
+      "source": "model_data",
+      "evidence": "combine overhead elements",
+      "arg": "op"
+     }
+    ]
+   },
+   {
+    "id": "n15",
+    "tool": "combine_sets",
+    "args": {
+     "op": "union",
+     "a": "n11",
+     "b": "n4"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n11",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "overhead elements",
+      "arg": "a"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "door closers"
+     },
+     {
+      "arg": "op",
+      "evidence": "combine all overhead elements",
+      "source": "model_data"
+     }
+    ]
+   },
+   {
+    "id": "n16",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n15",
+     "b": "n4",
+     "op": "difference"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n15",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "text",
+      "evidence": "all overhead elements"
+     },
+     {
+      "source": "text",
+      "evidence": "EXCEPTION: Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
+      "arg": "b"
+     },
+     {
+      "evidence": "exempt door closers and door stops from the 2030 mm requirement",
+      "source": "text",
+      "arg": "op"
+     }
+    ]
+   },
+   {
+    "id": "n17",
+    "tool": "filter_by_relation",
+    "args": {
+     "relation": "intersects",
+     "input": "n16",
+     "target": "n5"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n16",
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "text",
+      "evidence": "applicable overhead elements"
+     },
+     {
+      "evidence": "in circulation path / space",
+      "arg": "relation",
+      "source": "text"
+     },
+     {
+      "evidence": "circulation spaces",
+      "arg": "target",
+      "source": "text"
+     }
+    ]
+   },
+   {
+    "id": "n18",
+    "tool": "measure_height",
+    "args": {
+     "input": "n17",
+     "datum": "bottom"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n17"
+    ],
+    "provenance": [
+     {
+      "evidence": "Vertical clearance is measured from the underside of the element to the finish floor",
+      "arg": "datum",
+      "source": "text"
+     },
+     {
+      "source": "model_data",
+      "evidence": "applicable overhead elements in circulation spaces",
+      "arg": "input"
+     }
+    ]
+   },
+   {
+    "id": "n19",
+    "tool": "check_values",
+    "args": {
+     "requirement": "Vertical clearance shall be 80 inches (2030 mm) high minimum",
+     "threshold": 2030,
+     "operator": ">=",
+     "input": "n18"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n18"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "vertical clearance measurements"
+     },
+     {
+      "source": "text",
+      "arg": "operator",
+      "evidence": "minimum"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Vertical clearance shall be 80 inches (2030 mm) high minimum."
+     },
+     {
+      "evidence": "80 inches (2030 mm) high minimum",
+      "source": "text",
+      "arg": "threshold"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n19"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "google/gemini-3.8-flash",
+   "figures": [],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r1 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nVertical clearance shall be 80 inches (2030 mm) high minimum.\n\nNo figure is attached.\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBeam\": {\n  \"count\": 1,\n  \"examples\": [\n   \"B-2\"\n  ],\n  \"predefined_types\": [\n   \"BEAM\"\n  ]\n },\n \"IfcBuildingElementProxy\": {\n  \"count\": 1,\n  \"examples\": [\n   \"SG-4\"\n  ],\n  \"predefined_types\": [\n   \"Hanging sign\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DR-1\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 2,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcDuctSegment\": {\n  \"count\": 1,\n  \"examples\": [\n   \"D-1\"\n  ],\n  \"predefined_types\": [\n   \"RIGIDSEGMENT\"\n  ]\n },\n \"IfcDiscreteAccessory\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DC-3\"\n  ],\n  \"predefined_types\": [\n   \"Door closer\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"C-1\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": []
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcBeam",
+    "provenance": [
+     {
+      "evidence": "overhead elements in circulation path",
+      "source": "model_data",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   "result": "1 elements: B-2#122"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "provenance": [
+     {
+      "evidence": "overhead elements such as hanging signs",
+      "source": "model_data",
+      "arg": "ifc_class"
+     }
+    ],
+    "ifc_class": "IfcBuildingElementProxy"
+   },
+   "result": "1 elements: SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "provenance": [
+     {
+      "evidence": "overhead ducts",
+      "arg": "ifc_class",
+      "source": "model_data"
+     }
+    ],
+    "ifc_class": "IfcDuctSegment"
+   },
+   "result": "1 elements: D-1#102"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "door closers",
+      "arg": "ifc_class"
+     }
+    ],
+    "ifc_class": "IfcDiscreteAccessory"
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "circulation space"
+     }
+    ]
+   },
+   "result": "1 elements: C-1#74"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 122, \"guid\": \"2Zqt9tUaj9BPwcnAWyS5XZ\", \"class\": \"IfcBeam\", \"name\": \"B-2\", \"predefined_type\": \"BEAM\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n2"
+   },
+   "result": "[{\"id\": 182, \"guid\": \"0t6dwitJfCovKy3dYqO52m\", \"class\": \"IfcBuildingElementProxy\", \"name\": \"SG-4\", \"predefined_type\": \"Hanging sign\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n3"
+   },
+   "result": "[{\"id\": 102, \"guid\": \"3iIEiHXnP8zhUPlShyG_62\", \"class\": \"IfcDuctSegment\", \"name\": \"D-1\", \"predefined_type\": \"RIGIDSEGMENT\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n4"
+   },
+   "result": "[{\"id\": 162, \"guid\": \"2OeCTJvYHD7fxiOQXx1bnp\", \"class\": \"IfcDiscreteAccessory\", \"name\": \"DC-3\", \"predefined_type\": \"Door closer\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n5"
+   },
+   "result": "[{\"id\": 74, \"guid\": \"3rl37BuBn4FAmwjCXdFIO6\", \"class\": \"IfcSpace\", \"name\": \"C-1\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Corridor\", \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "measure_height",
+   "args": {
+    "datum": "bottom",
+    "provenance": [
+     {
+      "source": "text",
+      "arg": "datum",
+      "evidence": "Vertical clearance is measured to the underside of the element"
+     }
+    ],
+    "input": "n1"
+   },
+   "result": "1 values: B-2#122=1950.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_height",
+   "args": {
+    "datum": "bottom",
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "Vertical clearance is measured to the underside of the element",
+      "arg": "datum"
+     }
+    ],
+    "input": "n2"
+   },
+   "result": "1 values: SG-4#182=2000.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_height",
+   "args": {
+    "datum": "bottom",
+    "provenance": [
+     {
+      "source": "text",
+      "arg": "datum",
+      "evidence": "Vertical clearance is measured to the underside of the element"
+     }
+    ],
+    "input": "n3"
+   },
+   "result": "1 values: D-1#102=2100.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "measure_height",
+   "args": {
+    "datum": "bottom",
+    "input": "n4",
+    "provenance": [
+     {
+      "arg": "datum",
+      "evidence": "Vertical clearance is measured to the underside of the element",
+      "source": "text"
+     }
+    ]
+   },
+   "result": "1 values: DC-3#162=1990.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "combine_sets",
+   "args": {
+    "provenance": [
+     {
+      "arg": "a",
+      "evidence": "beams in circulation path",
+      "source": "model_data"
+     },
+     {
+      "source": "model_data",
+      "arg": "b",
+      "evidence": "hanging signs"
+     },
+     {
+      "evidence": "combine overhead elements",
+      "source": "model_data",
+      "arg": "op"
+     }
+    ],
+    "b": "n2",
+    "op": "union",
+    "a": "n1"
+   },
+   "result": "2 elements: B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "combine_sets",
+   "args": {
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "model_data",
+      "evidence": "overhead elements"
+     },
+     {
+      "evidence": "ducts",
+      "source": "model_data",
+      "arg": "b"
+     },
+     {
+      "source": "model_data",
+      "evidence": "combine overhead elements",
+      "arg": "op"
+     }
+    ],
+    "op": "union",
+    "b": "n3",
+    "a": "n10"
+   },
+   "result": "3 elements: D-1#102, B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "filter_by_relation",
+   "args": {
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "overhead elements"
+     },
+     {
+      "source": "text",
+      "evidence": "elements inside or intersecting the corridor space",
+      "arg": "relation"
+     },
+     {
+      "source": "text",
+      "evidence": "circulation space",
+      "arg": "target"
+     }
+    ],
+    "input": "n11",
+    "target": "n5",
+    "relation": "intersects"
+   },
+   "result": "3 elements: D-1#102, B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n13",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n4",
+    "relation": "intersects",
+    "target": "n5",
+    "provenance": [
+     {
+      "arg": "input",
+      "evidence": "door closer",
+      "source": "model_data"
+     },
+     {
+      "evidence": "elements inside or intersecting the corridor space",
+      "arg": "relation",
+      "source": "text"
+     },
+     {
+      "evidence": "circulation space",
+      "arg": "target",
+      "source": "text"
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "node": "n14",
+   "name": "construct_headroom_region",
+   "args": {
+    "height_mm": 2030,
+    "obstacles": "n11",
+    "spaces": "n5",
+    "provenance": [
+     {
+      "source": "text",
+      "evidence": "80 inches (2030 mm) high minimum",
+      "arg": "height_mm"
+     },
+     {
+      "evidence": "overhead elements in circulation path",
+      "arg": "obstacles",
+      "source": "text"
+     },
+     {
+      "arg": "spaces",
+      "evidence": "circulation spaces",
+      "source": "text"
+     }
+    ]
+   },
+   "result": "2 regions: B-2#122: 0.6 m2 {'space': 'C-1', 'height_mm': 2030, 'area_m2': 0.6}; SG-4#182: 0.01 m2 {'space': 'C-1', 'height_mm': 2030, 'area_m2': 0.01}"
+  },
+  {
+   "role": "tool",
+   "node": "n15",
+   "name": "combine_sets",
+   "args": {
+    "op": "union",
+    "a": "n11",
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "overhead elements",
+      "arg": "a"
+     },
+     {
+      "arg": "b",
+      "source": "model_data",
+      "evidence": "door closers"
+     },
+     {
+      "arg": "op",
+      "evidence": "combine all overhead elements",
+      "source": "model_data"
+     }
+    ],
+    "b": "n4"
+   },
+   "result": "4 elements: D-1#102, B-2#122, DC-3#162, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n16",
+   "name": "combine_sets",
+   "args": {
+    "a": "n15",
+    "b": "n4",
+    "op": "difference",
+    "provenance": [
+     {
+      "arg": "a",
+      "source": "text",
+      "evidence": "all overhead elements"
+     },
+     {
+      "source": "text",
+      "evidence": "EXCEPTION: Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
+      "arg": "b"
+     },
+     {
+      "evidence": "exempt door closers and door stops from the 2030 mm requirement",
+      "source": "text",
+      "arg": "op"
+     }
+    ]
+   },
+   "result": "3 elements: D-1#102, B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n17",
+   "name": "filter_by_relation",
+   "args": {
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "text",
+      "evidence": "applicable overhead elements"
+     },
+     {
+      "evidence": "in circulation path / space",
+      "arg": "relation",
+      "source": "text"
+     },
+     {
+      "evidence": "circulation spaces",
+      "arg": "target",
+      "source": "text"
+     }
+    ],
+    "relation": "intersects",
+    "input": "n16",
+    "target": "n5"
+   },
+   "result": "3 elements: D-1#102, B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n18",
+   "name": "measure_height",
+   "args": {
+    "input": "n17",
+    "provenance": [
+     {
+      "evidence": "Vertical clearance is measured from the underside of the element to the finish floor",
+      "arg": "datum",
+      "source": "text"
+     },
+     {
+      "source": "model_data",
+      "evidence": "applicable overhead elements in circulation spaces",
+      "arg": "input"
+     }
+    ],
+    "datum": "bottom"
+   },
+   "result": "3 values: D-1#102=2100.0 mm; B-2#122=1950.0 mm; SG-4#182=2000.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n19",
+   "name": "check_values",
+   "args": {
+    "requirement": "Vertical clearance shall be 80 inches (2030 mm) high minimum",
+    "threshold": 2030,
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "vertical clearance measurements"
+     },
+     {
+      "source": "text",
+      "arg": "operator",
+      "evidence": "minimum"
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Vertical clearance shall be 80 inches (2030 mm) high minimum."
+     },
+     {
+      "evidence": "80 inches (2030 mm) high minimum",
+      "source": "text",
+      "arg": "threshold"
+     }
+    ],
+    "operator": ">=",
+    "input": "n18"
+   },
+   "result": "3 checked, 2 fail. D-1#102: 2100.0 -> PASS; B-2#122: 1950.0 -> FAIL; SG-4#182: 2000.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "limitations": "none",
+    "outputs": [
+     "n19"
+    ],
+    "figure_findings": "none",
+    "interpretation": "Clause 307.4 requires that vertical clearance along circulation paths be at least 80 inches (2030 mm) above the finish floor or ground. Overhead elements intersecting the circulation space (such as beams, signage proxies, and ducts) are checked by measuring the vertical distance from the floor to the element underside. Door closers and door stops are exempted from the 2030 mm requirement per the clause exception and excluded from this check."
+   }
+  }
+ ],
+ "interpretation": "Clause 307.4 requires that vertical clearance along circulation paths be at least 80 inches (2030 mm) above the finish floor or ground. Overhead elements intersecting the circulation space (such as beams, signage proxies, and ducts) are checked by measuring the vertical distance from the floor to the element underside. Door closers and door stops are exempted from the 2030 mm requirement per the clause exception and excluded from this check.",
+ "figure_findings": "none",
+ "limitations": "none",
+ "trace_errors": {}
+}

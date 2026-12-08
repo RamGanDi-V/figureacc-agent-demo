@@ -1,0 +1,173 @@
+{
+  "format": "figureacc.rulegraph/v2",
+  "clause_id": "ADA-Standards__307.4#r2",
+  "clause_title": "Barrier where the vertical clearance is less than 2030",
+  "interpretation": "Hand-written reference graph (expert baseline). Region under each stair where the clearance is below 2030; its outline must be closed by guardrails or walls (open length 0).",
+  "figure_findings": "Figure 307.4: the guardrail under the stair runs from the foot to the dashed line where the clearance reaches 80 (2030); the 27 max (685) dimension runs from the floor to the top of the guardrail's upper rail.",
+  "nodes": [
+    {
+      "id": "n1",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcSpace"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcStair"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "figure",
+          "evidence": "Figure 307.4: under a stair"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "tool": "construct_headroom_region",
+      "args": {
+        "spaces": "n1",
+        "obstacles": "n2",
+        "height_mm": 2030
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n1",
+        "n2"
+      ],
+      "provenance": [
+        {
+          "arg": "height_mm",
+          "source": "text",
+          "evidence": "'less than 80 inches (2030 mm)'"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcRailing"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "text",
+          "evidence": "'guardrails or other barriers'"
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "tool": "select_by_class",
+      "args": {
+        "ifc_class": "IfcWall"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [],
+      "provenance": [
+        {
+          "arg": "ifc_class",
+          "source": "model_data",
+          "evidence": "walls close the region too"
+        }
+      ]
+    },
+    {
+      "id": "n6",
+      "tool": "combine_sets",
+      "args": {
+        "a": "n4",
+        "b": "n5",
+        "op": "union"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n4",
+        "n5"
+      ],
+      "provenance": [
+        {
+          "arg": "op",
+          "source": "default",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "n7",
+      "tool": "measure_open_edge",
+      "args": {
+        "regions": "n3",
+        "obstacles": "n6",
+        "tolerance_mm": 100
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n3",
+        "n6"
+      ],
+      "provenance": [
+        {
+          "arg": "tolerance_mm",
+          "source": "default",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "n8",
+      "tool": "check_values",
+      "args": {
+        "input": "n7",
+        "operator": "<=",
+        "threshold": 0,
+        "requirement": "Barrier where vertical clearance < 2030 mm (307.4)"
+      },
+      "stage": "",
+      "rationale": "",
+      "inputs": [
+        "n7"
+      ],
+      "provenance": [
+        {
+          "arg": "operator",
+          "source": "text",
+          "evidence": "'shall be provided'"
+        },
+        {
+          "arg": "threshold",
+          "source": "figure",
+          "evidence": "Figure 307.4: guardrail reaches the 2030 line"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "n8"
+  ]
+}

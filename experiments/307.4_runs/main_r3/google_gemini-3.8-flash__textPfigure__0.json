@@ -1,0 +1,529 @@
+{
+ "row": {
+  "model": "google/gemini-3.8-flash",
+  "condition": "text+figure",
+  "repeat": 0,
+  "ok": true,
+  "verdicts": "{\"GR-1\": true, \"GR-2\": true, \"GR-3\": false, \"GR-4\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "top",
+  "key_ok": true,
+  "threshold": 685,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "figure",
+  "key_evidence": "top of leading edge above finish floor shown in Figure 307.4",
+  "node_f1": 0.857,
+  "edge_f1": 0.4,
+  "chain": "select_by_class > filter_by_attribute > measure_height > check_values",
+  "nodes": 4,
+  "explored": 12,
+  "tool_errors": 1,
+  "steps": 14,
+  "malformed_provenance": 0,
+  "input_tokens": 181883,
+  "output_tokens": 7618,
+  "figure_findings": "Figure 307.4 clarifies that the 27 inches (685 mm) maximum dimension is measured vertically from the finish floor or ground up to the top of the barrier's leading edge / cane-detectable crossbar.",
+  "seconds": 73.9
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "text": 2,
+    "model_data": 4,
+    "default": 1,
+    "figure": 1,
+    "text+figure": 3
+   },
+   "total": 11,
+   "figure_share": 0.364
+  },
+  "clause_id": "ADA-Standards__307.4#r3",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "Guardrails or barriers provided to protect areas with vertical clearance below 80 inches (2030 mm) must have their leading edge at or below 27 inches (685 mm) above the finish floor for cane detectability. Guardrail elements are selected, their top height above the floor is measured, and checked to not exceed 685 mm.",
+  "figure_findings": "Figure 307.4 clarifies that the 27 inches (685 mm) maximum dimension is measured vertically from the finish floor or ground up to the top of the barrier's leading edge / cane-detectable crossbar.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "evidence": "Guardrails or other barriers",
+      "source": "text"
+     }
+    ]
+   },
+   {
+    "id": "n10",
+    "tool": "filter_by_attribute",
+    "args": {
+     "attribute": "PredefinedType",
+     "input": "n1",
+     "value": "GUARDRAIL",
+     "operator": "equals"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "evidence": "PredefinedType GUARDRAIL",
+      "source": "model_data"
+     },
+     {
+      "arg": "input",
+      "evidence": "all railings",
+      "source": "model_data"
+     },
+     {
+      "source": "default",
+      "evidence": "exact match for guardrails",
+      "arg": "operator"
+     },
+     {
+      "arg": "value",
+      "evidence": "Guardrails",
+      "source": "text"
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "measure_height",
+    "args": {
+     "datum": "top",
+     "input": "n10"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n10"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "figure",
+      "evidence": "top of leading edge above finish floor shown in Figure 307.4"
+     },
+     {
+      "evidence": "guardrails",
+      "source": "model_data",
+      "arg": "input"
+     }
+    ]
+   },
+   {
+    "id": "n12",
+    "tool": "check_values",
+    "args": {
+     "requirement": "27 inches (685 mm) maximum above the finish floor or ground",
+     "operator": "<=",
+     "threshold": 685,
+     "input": "n11"
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n11"
+    ],
+    "provenance": [
+     {
+      "evidence": "guardrail leading edge heights",
+      "arg": "input",
+      "source": "model_data"
+     },
+     {
+      "evidence": "maximum",
+      "source": "text+figure",
+      "arg": "operator"
+     },
+     {
+      "source": "text+figure",
+      "evidence": "27 inches (685 mm) maximum above the finish floor or ground",
+      "arg": "requirement"
+     },
+     {
+      "source": "text+figure",
+      "arg": "threshold",
+      "evidence": "27 inches (685 mm)"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n12"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "google/gemini-3.8-flash",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r3 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the finish floor or ground.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "evidence": "Guardrails or other barriers",
+      "source": "text"
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n1"
+   },
+   "result": "[{\"id\": 250, \"guid\": \"1VWqQJ$JX32Q6GpRtP0qsW\", \"class\": \"IfcRailing\", \"name\": \"GR-1\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 371, \"guid\": \"2ZffJNl2jAfhzNI5WjczbE\", \"class\": \"IfcRailing\", \"name\": \"GR-2\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 499, \"guid\": \"1aur49uYD8MvVa$VLu9_Wj\", \"class\": \"IfcRailing\", \"name\": \"GR-3\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}, {\"id\": 627, \"guid\": \"2qWCdxih12mRAHpWBjemlD\", \"class\": \"IfcRailing\", \"name\": \"GR-4\", \"predefined_type\": \"GUARDRAIL\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcStair",
+    "provenance": [
+     {
+      "evidence": "stairs shown in Figure 307.4",
+      "source": "figure",
+      "arg": "ifc_class"
+     }
+    ]
+   },
+   "result": "5 elements: S-1#181, S-2#309, S-3#430, S-4#558, S-5#686"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "provenance": [
+     {
+      "evidence": "finish floor or ground of space",
+      "arg": "ifc_class",
+      "source": "text"
+     }
+    ],
+    "ifc_class": "IfcSpace"
+   },
+   "result": "1 elements: Hall#114"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "construct_headroom_region",
+   "args": {
+    "obstacles": "n2",
+    "spaces": "n3",
+    "provenance": [
+     {
+      "evidence": "vertical clearance is less than 80 inches (2030 mm) high",
+      "arg": "height_mm",
+      "source": "text+figure"
+     },
+     {
+      "arg": "obstacles",
+      "evidence": "stairs shown in figure with headroom clearance below 2030 mm",
+      "source": "figure"
+     },
+     {
+      "evidence": "space containing stairs",
+      "source": "model_data",
+      "arg": "spaces"
+     }
+    ],
+    "height_mm": 2030
+   },
+   "result": "5 regions: S-1#181: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-2#309: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-3#430: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-4#558: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-5#686: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "measure_height",
+   "args": {
+    "datum": "top",
+    "input": "n1",
+    "provenance": [
+     {
+      "source": "figure",
+      "arg": "datum",
+      "evidence": "top / leading edge above finish floor"
+     },
+     {
+      "arg": "input",
+      "evidence": "guardrails",
+      "source": "model_data"
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=680.0 mm; GR-2#371=680.0 mm; GR-3#499=900.0 mm; GR-4#627=710.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "filter_by_relation",
+   "args": {
+    "relation": "intersects",
+    "target": "n4",
+    "provenance": [
+     {
+      "source": "model_data",
+      "evidence": "guardrails",
+      "arg": "input"
+     },
+     {
+      "evidence": "such guardrail or barrier provided where vertical clearance is less than 80 inches",
+      "arg": "relation",
+      "source": "text"
+     },
+     {
+      "source": "text+figure",
+      "arg": "target",
+      "evidence": "headroom regions under stairs"
+     }
+    ],
+    "input": "n1"
+   },
+   "result": "ERROR: Node 'n4' holds regions, but this argument needs elements."
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "filter_by_relation",
+   "args": {
+    "relation": "intersects",
+    "target": "n2",
+    "provenance": [
+     {
+      "arg": "input",
+      "evidence": "guardrails",
+      "source": "model_data"
+     },
+     {
+      "source": "text+figure",
+      "evidence": "such guardrail or barrier provided where vertical clearance is less than 80 inches",
+      "arg": "relation"
+     },
+     {
+      "evidence": "stairs",
+      "arg": "target",
+      "source": "figure"
+     }
+    ],
+    "input": "n1"
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "measure_height",
+   "args": {
+    "datum": "bottom",
+    "provenance": [
+     {
+      "source": "default",
+      "evidence": "test bottom",
+      "arg": "datum"
+     },
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "guardrails"
+     }
+    ],
+    "input": "n1"
+   },
+   "result": "4 values: GR-1#250=0.0 mm; GR-2#371=0.0 mm; GR-3#499=0.0 mm; GR-4#627=0.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "check_values",
+   "args": {
+    "input": "n5",
+    "threshold": 685,
+    "provenance": [
+     {
+      "source": "model_data",
+      "arg": "input",
+      "evidence": "measured guardrail heights"
+     },
+     {
+      "arg": "operator",
+      "evidence": "maximum",
+      "source": "text+figure"
+     },
+     {
+      "evidence": "27 inches (685 mm) maximum above the finish floor or ground",
+      "source": "text+figure",
+      "arg": "requirement"
+     },
+     {
+      "evidence": "27 inches (685 mm)",
+      "arg": "threshold",
+      "source": "text+figure"
+     }
+    ],
+    "requirement": "27 inches (685 mm) maximum above the finish floor or ground",
+    "operator": "<="
+   },
+   "result": "4 checked, 2 fail. GR-1#250: 680.0 -> PASS; GR-2#371: 680.0 -> PASS; GR-3#499: 900.0 -> FAIL; GR-4#627: 710.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "filter_by_attribute",
+   "args": {
+    "provenance": [
+     {
+      "arg": "attribute",
+      "evidence": "PredefinedType GUARDRAIL",
+      "source": "model_data"
+     },
+     {
+      "arg": "input",
+      "evidence": "all railings",
+      "source": "model_data"
+     },
+     {
+      "source": "default",
+      "evidence": "exact match for guardrails",
+      "arg": "operator"
+     },
+     {
+      "arg": "value",
+      "evidence": "Guardrails",
+      "source": "text"
+     }
+    ],
+    "attribute": "PredefinedType",
+    "input": "n1",
+    "value": "GUARDRAIL",
+    "operator": "equals"
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "measure_height",
+   "args": {
+    "datum": "top",
+    "input": "n10",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "figure",
+      "evidence": "top of leading edge above finish floor shown in Figure 307.4"
+     },
+     {
+      "evidence": "guardrails",
+      "source": "model_data",
+      "arg": "input"
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=680.0 mm; GR-2#371=680.0 mm; GR-3#499=900.0 mm; GR-4#627=710.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "check_values",
+   "args": {
+    "requirement": "27 inches (685 mm) maximum above the finish floor or ground",
+    "operator": "<=",
+    "threshold": 685,
+    "provenance": [
+     {
+      "evidence": "guardrail leading edge heights",
+      "arg": "input",
+      "source": "model_data"
+     },
+     {
+      "evidence": "maximum",
+      "source": "text+figure",
+      "arg": "operator"
+     },
+     {
+      "source": "text+figure",
+      "evidence": "27 inches (685 mm) maximum above the finish floor or ground",
+      "arg": "requirement"
+     },
+     {
+      "source": "text+figure",
+      "arg": "threshold",
+      "evidence": "27 inches (685 mm)"
+     }
+    ],
+    "input": "n11"
+   },
+   "result": "4 checked, 2 fail. GR-1#250: 680.0 -> PASS; GR-2#371: 680.0 -> PASS; GR-3#499: 900.0 -> FAIL; GR-4#627: 710.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "figure_findings": "Figure 307.4 clarifies that the 27 inches (685 mm) maximum dimension is measured vertically from the finish floor or ground up to the top of the barrier's leading edge / cane-detectable crossbar.",
+    "outputs": [
+     "n12"
+    ],
+    "interpretation": "Guardrails or barriers provided to protect areas with vertical clearance below 80 inches (2030 mm) must have their leading edge at or below 27 inches (685 mm) above the finish floor for cane detectability. Guardrail elements are selected, their top height above the floor is measured, and checked to not exceed 685 mm.",
+    "limitations": "This check evaluates the height of the guardrail / barrier leading edge; whether a barrier is provided at every overhead clearance hazard is covered by a companion check."
+   }
+  }
+ ],
+ "interpretation": "Guardrails or barriers provided to protect areas with vertical clearance below 80 inches (2030 mm) must have their leading edge at or below 27 inches (685 mm) above the finish floor for cane detectability. Guardrail elements are selected, their top height above the floor is measured, and checked to not exceed 685 mm.",
+ "figure_findings": "Figure 307.4 clarifies that the 27 inches (685 mm) maximum dimension is measured vertically from the finish floor or ground up to the top of the barrier's leading edge / cane-detectable crossbar.",
+ "limitations": "This check evaluates the height of the guardrail / barrier leading edge; whether a barrier is provided at every overhead clearance hazard is covered by a companion check.",
+ "trace_errors": {
+  "n6": "Node 'n4' holds regions, but this argument needs elements."
+ }
+}

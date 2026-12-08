@@ -1,0 +1,402 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "repeat": 1,
+  "ok": true,
+  "verdicts": "{\"S-1\": true, \"S-2\": false, \"S-3\": true, \"S-4\": true, \"S-5\": false}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "None",
+  "key_ok": true,
+  "threshold": 0,
+  "threshold_max": null,
+  "operator": "<=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": null,
+  "key_evidence": "",
+  "node_f1": 1.0,
+  "edge_f1": 1.0,
+  "chain": "select_by_class > select_by_class > select_by_class > select_by_class > construct_headroom_region > combine_sets > measure_open_edge > check_values",
+  "nodes": 8,
+  "explored": 8,
+  "tool_errors": 0,
+  "steps": 5,
+  "malformed_provenance": 0,
+  "input_tokens": 49252,
+  "output_tokens": 745,
+  "figure_findings": "Figure 307.4 shows that the floor-to-underside clearance determines where the low-headroom area begins, and that the barrier blocks entry at the approach rather than occupying the entire low-headroom footprint.",
+  "seconds": 14.4
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 2,
+    "figure": 1,
+    "text+figure": 2,
+    "text": 2,
+    "default": 2
+   },
+   "total": 9,
+   "figure_share": 0.333
+  },
+  "clause_id": "ADA-Standards__307.4#r2",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "Construct the portions of Hall beneath the modeled stairs where the vertical clearance from the floor to the stair underside is strictly less than 2030 mm. Treat modeled guardrails and solid walls as barriers, and pass a region only if no walk-in edge remains open.",
+  "figure_findings": "Figure 307.4 shows that the floor-to-underside clearance determines where the low-headroom area begins, and that the barrier blocks entry at the approach rather than occupying the entire low-headroom footprint.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Hall is modeled as IfcSpace."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcStair"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "figure",
+      "evidence": "Section shows reduced clearance beneath a stair."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text+figure",
+      "evidence": "The clause calls for guardrails or barriers; the section shows a rail at the approach to the low area."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcWall"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Solid walls in the inventory can close approach edges."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "construct_headroom_region",
+    "args": {
+     "spaces": "n1",
+     "obstacles": "n2",
+     "height_mm": 2030
+    },
+    "stage": "construct",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "height_mm",
+      "source": "text+figure",
+      "evidence": "Less than 2030 mm from the floor to the stair underside, as shown in section."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n3",
+     "b": "n4",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n3",
+     "n4"
+    ],
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "Guardrails or other barriers may protect the low-clearance area."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "measure_open_edge",
+    "args": {
+     "regions": "n5",
+     "obstacles": "n6"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n5",
+     "n6"
+    ],
+    "provenance": []
+   },
+   {
+    "id": "n8",
+    "tool": "check_values",
+    "args": {
+     "input": "n7",
+     "operator": "<=",
+     "threshold": 0,
+     "requirement": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n7"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Pass only when no walk-in boundary remains open."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Zero open-edge length operationalizes a fully protected approach."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n8"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r2 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nGuardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Hall is modeled as IfcSpace."
+     }
+    ]
+   },
+   "result": "1 elements: Hall#114"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcStair",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "figure",
+      "evidence": "Section shows reduced clearance beneath a stair."
+     }
+    ]
+   },
+   "result": "5 elements: S-1#181, S-2#309, S-3#430, S-4#558, S-5#686"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text+figure",
+      "evidence": "The clause calls for guardrails or barriers; the section shows a rail at the approach to the low area."
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcWall",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Solid walls in the inventory can close approach edges."
+     }
+    ]
+   },
+   "result": "4 elements: W-North#40, W-South#61, W-West#81, W-East#101"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "construct_headroom_region",
+   "args": {
+    "spaces": "n1",
+    "obstacles": "n2",
+    "height_mm": 2030,
+    "provenance": [
+     {
+      "arg": "height_mm",
+      "source": "text+figure",
+      "evidence": "Less than 2030 mm from the floor to the stair underside, as shown in section."
+     }
+    ]
+   },
+   "result": "5 regions: S-1#181: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-2#309: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-3#430: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-4#558: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-5#686: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "combine_sets",
+   "args": {
+    "a": "n3",
+    "b": "n4",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "text",
+      "evidence": "Guardrails or other barriers may protect the low-clearance area."
+     }
+    ]
+   },
+   "result": "8 elements: W-North#40, W-South#61, W-West#81, W-East#101, GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "measure_open_edge",
+   "args": {
+    "regions": "n5",
+    "obstacles": "n6",
+    "provenance": []
+   },
+   "result": "5 values: S-1#181=0 mm; S-2#309=1540.0 mm; S-3#430=0 mm; S-4#558=0 mm; S-5#686=4394.3 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "check_values",
+   "args": {
+    "input": "n7",
+    "operator": "<=",
+    "threshold": 0,
+    "requirement": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Pass only when no walk-in boundary remains open."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Zero open-edge length operationalizes a fully protected approach."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high."
+     }
+    ]
+   },
+   "result": "5 checked, 2 fail. S-1#181: 0 -> PASS; S-2#309: 1540.0 -> FAIL; S-3#430: 0 -> PASS; S-4#558: 0 -> PASS; S-5#686: 4394.3 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n8"
+    ],
+    "interpretation": "Construct the portions of Hall beneath the modeled stairs where the vertical clearance from the floor to the stair underside is strictly less than 2030 mm. Treat modeled guardrails and solid walls as barriers, and pass a region only if no walk-in edge remains open.",
+    "figure_findings": "Figure 307.4 shows that the floor-to-underside clearance determines where the low-headroom area begins, and that the barrier blocks entry at the approach rather than occupying the entire low-headroom footprint.",
+    "limitations": "This is a plan-footprint check of modeled barriers and uses the tool's default edge tolerance. The separate 685 mm maximum leading-edge height is not checked. No door closers or door stops appear in the model inventory, so the 1980 mm exception does not affect this run."
+   }
+  }
+ ],
+ "interpretation": "Construct the portions of Hall beneath the modeled stairs where the vertical clearance from the floor to the stair underside is strictly less than 2030 mm. Treat modeled guardrails and solid walls as barriers, and pass a region only if no walk-in edge remains open.",
+ "figure_findings": "Figure 307.4 shows that the floor-to-underside clearance determines where the low-headroom area begins, and that the barrier blocks entry at the approach rather than occupying the entire low-headroom footprint.",
+ "limitations": "This is a plan-footprint check of modeled barriers and uses the tool's default edge tolerance. The separate 685 mm maximum leading-edge height is not checked. No door closers or door stops appear in the model inventory, so the 1980 mm exception does not affect this run.",
+ "trace_errors": {}
+}

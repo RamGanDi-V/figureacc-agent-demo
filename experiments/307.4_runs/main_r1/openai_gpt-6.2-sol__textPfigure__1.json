@@ -1,0 +1,791 @@
+{
+ "row": {
+  "model": "openai/gpt-6.2-sol",
+  "condition": "text+figure",
+  "repeat": 1,
+  "ok": true,
+  "verdicts": "{\"D-1\": true, \"B-2\": false, \"SG-4\": false, \"DC-3\": true}",
+  "elem_acc": 1.0,
+  "tp": 2,
+  "fp": 0,
+  "fn": 0,
+  "tn": 2,
+  "missing": 0,
+  "extra": 0,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": 1.0,
+  "viol_R": 1.0,
+  "viol_F1": 1.0,
+  "all_correct": true,
+  "trap_correct": true,
+  "key_arg": "bottom",
+  "key_ok": true,
+  "threshold": 2030,
+  "threshold_max": null,
+  "operator": ">=",
+  "check_ok": true,
+  "interp_ok": true,
+  "key_source": "text+figure",
+  "key_evidence": "Vertical clearance is measured from the floor up to the overhead underside, shown by X from floor to underside of the stair.",
+  "node_f1": 0.609,
+  "edge_f1": 0.182,
+  "chain": "select_by_class > select_by_class > select_by_class > select_by_class > select_by_class > combine_sets > combine_sets > filter_by_relation > filter_by_attribute > measure_height > filter_by_relation > check_values > measure_height > check_values",
+  "nodes": 14,
+  "explored": 18,
+  "tool_errors": 0,
+  "steps": 8,
+  "malformed_provenance": 0,
+  "input_tokens": 84997,
+  "output_tokens": 1754,
+  "figure_findings": "The vertical X dimension runs from the floor surface to the overhead underside at the same plan location. The figure also illustrates how a separate barrier can prevent entry to a low-clearance area; its 685 mm leading-edge criterion is outside the requested check.",
+  "seconds": 28.2
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 8,
+    "figure": 2,
+    "default": 1,
+    "text": 6,
+    "text+figure": 3
+   },
+   "total": 20,
+   "figure_share": 0.25
+  },
+  "clause_id": "ADA-Standards__307.4#r1",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "Use the modeled corridor C-1 as the circulation area and measure from the floor to the underside of overhead elements that overlap it in plan. Compare ordinary overhead elements against 2030 mm and separately compare identified door closers and stops against the 1980 mm exception. The beam and hanging sign fail; the duct and door closer pass.",
+  "figure_findings": "The vertical X dimension runs from the floor surface to the overhead underside at the same plan location. The figure also illustrates how a separate barrier can prevent entry to a low-clearance area; its 685 mm leading-edge criterion is outside the requested check.",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcBeam"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "B-2 is modeled as IfcBeam."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcBuildingElementProxy"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "SG-4 hanging sign is modeled as IfcBuildingElementProxy."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDuctSegment"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "D-1 is modeled as IfcDuctSegment."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcDiscreteAccessory"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "DC-3 door closer is modeled as IfcDiscreteAccessory."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "C-1 is modeled as IfcSpace."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n1",
+     "b": "n2",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n1",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Both the modeled beam and hanging sign are overhead candidates."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "tool": "combine_sets",
+    "args": {
+     "a": "n7",
+     "b": "n3",
+     "op": "union"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n7",
+     "n3"
+    ],
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Include the modeled duct with the beam and hanging sign."
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "tool": "filter_by_relation",
+    "args": {
+     "input": "n8",
+     "relation": "intersects",
+     "target": "n6"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n8",
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "figure",
+      "evidence": "Headroom is evaluated where the overhead underside is vertically over the floor area, shown by the vertical dimension under the stair."
+     }
+    ]
+   },
+   {
+    "id": "n12",
+    "tool": "filter_by_attribute",
+    "args": {
+     "input": "n5",
+     "attribute": "PredefinedType",
+     "operator": "regex",
+     "value": "(?i)door[ _-]*(closer|stop)"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n5"
+    ],
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inspection reports Door closer as the predefined type of DC-3."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Match either hardware category, allowing naming separator variants."
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "The exception names door closers and door stops."
+     }
+    ]
+   },
+   {
+    "id": "n14",
+    "tool": "measure_height",
+    "args": {
+     "input": "n11",
+     "datum": "bottom"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n11"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text+figure",
+      "evidence": "Vertical clearance is measured from the floor up to the overhead underside, shown by X from floor to underside of the stair."
+     }
+    ]
+   },
+   {
+    "id": "n15",
+    "tool": "filter_by_relation",
+    "args": {
+     "input": "n12",
+     "relation": "intersects",
+     "target": "n6"
+    },
+    "stage": "filter",
+    "rationale": "",
+    "inputs": [
+     "n12",
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "figure",
+      "evidence": "The vertical dimension applies where overhead geometry lies above the floor area."
+     }
+    ]
+   },
+   {
+    "id": "n16",
+    "tool": "check_values",
+    "args": {
+     "input": "n14",
+     "operator": ">=",
+     "threshold": 2030,
+     "requirement": "Vertical clearance shall be 80 inches (2030 mm) high minimum."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n14"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "‘minimum’ includes equality."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "2030 mm in the clause and at the figure's low-clearance dimension."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "First sentence of 307.4."
+     }
+    ]
+   },
+   {
+    "id": "n17",
+    "tool": "measure_height",
+    "args": {
+     "input": "n15",
+     "datum": "bottom"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n15"
+    ],
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text+figure",
+      "evidence": "The exception specifies above finish floor or ground; the figure illustrates floor-to-underside clearance."
+     }
+    ]
+   },
+   {
+    "id": "n18",
+    "tool": "check_values",
+    "args": {
+     "input": "n17",
+     "operator": ">=",
+     "threshold": 1980,
+     "requirement": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n17"
+    ],
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "‘minimum’ includes equality."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Exception specifies 1980 mm minimum."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Exception to 307.4."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n16",
+   "n18"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "openai/gpt-6.2-sol",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r1 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nVertical clearance shall be 80 inches (2030 mm) high minimum.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcBeam\": {\n  \"count\": 1,\n  \"examples\": [\n   \"B-2\"\n  ],\n  \"predefined_types\": [\n   \"BEAM\"\n  ]\n },\n \"IfcBuildingElementProxy\": {\n  \"count\": 1,\n  \"examples\": [\n   \"SG-4\"\n  ],\n  \"predefined_types\": [\n   \"Hanging sign\"\n  ]\n },\n \"IfcDoor\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DR-1\"\n  ],\n  \"predefined_types\": [\n   \"DOOR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 2,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcDuctSegment\": {\n  \"count\": 1,\n  \"examples\": [\n   \"D-1\"\n  ],\n  \"predefined_types\": [\n   \"RIGIDSEGMENT\"\n  ]\n },\n \"IfcDiscreteAccessory\": {\n  \"count\": 1,\n  \"examples\": [\n   \"DC-3\"\n  ],\n  \"predefined_types\": [\n   \"Door closer\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"C-1\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcBeam",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "B-2 is modeled as IfcBeam."
+     }
+    ]
+   },
+   "result": "1 elements: B-2#122"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcBuildingElementProxy",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "SG-4 hanging sign is modeled as IfcBuildingElementProxy."
+     }
+    ]
+   },
+   "result": "1 elements: SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDuctSegment",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "D-1 is modeled as IfcDuctSegment."
+     }
+    ]
+   },
+   "result": "1 elements: D-1#102"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDoor",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "DR-1 is modeled as IfcDoor."
+     }
+    ]
+   },
+   "result": "1 elements: DR-1#142"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcDiscreteAccessory",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "DC-3 door closer is modeled as IfcDiscreteAccessory."
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "C-1 is modeled as IfcSpace."
+     }
+    ]
+   },
+   "result": "1 elements: C-1#74"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "combine_sets",
+   "args": {
+    "a": "n1",
+    "b": "n2",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Both the modeled beam and hanging sign are overhead candidates."
+     }
+    ]
+   },
+   "result": "2 elements: B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n5"
+   },
+   "result": "[{\"id\": 162, \"guid\": \"2OeCTJvYHD7fxiOQXx1bnp\", \"class\": \"IfcDiscreteAccessory\", \"name\": \"DC-3\", \"predefined_type\": \"Door closer\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n4"
+   },
+   "result": "[{\"id\": 142, \"guid\": \"3EriIVg1jDkB_d$3K2DGnl\", \"class\": \"IfcDoor\", \"name\": \"DR-1\", \"predefined_type\": \"DOOR\", \"container\": \"Ground floor\", \"long_name\": null, \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "name": "inspect_elements",
+   "args": {
+    "input": "n6"
+   },
+   "result": "[{\"id\": 74, \"guid\": \"3rl37BuBn4FAmwjCXdFIO6\", \"class\": \"IfcSpace\", \"name\": \"C-1\", \"predefined_type\": \"INTERNAL\", \"container\": \"Ground floor\", \"long_name\": \"Corridor\", \"psets\": {}}]"
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "combine_sets",
+   "args": {
+    "a": "n7",
+    "b": "n3",
+    "op": "union",
+    "provenance": [
+     {
+      "arg": "op",
+      "source": "model_data",
+      "evidence": "Include the modeled duct with the beam and hanging sign."
+     }
+    ]
+   },
+   "result": "3 elements: D-1#102, B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n5",
+    "attribute": "PredefinedType",
+    "operator": "regex",
+    "value": "(?i)door[ _-]*(closer|stop)",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inspection reports Door closer as the predefined type of DC-3."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Match either hardware category, allowing naming separator variants."
+     },
+     {
+      "arg": "value",
+      "source": "text+figure",
+      "evidence": "Exception text identifies door closers and stops."
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "measure_height",
+   "args": {
+    "input": "n4",
+    "datum": "extent",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "model_data",
+      "evidence": "Explore whether the door model supplies an opening-height proxy distinct from overhead solids."
+     }
+    ]
+   },
+   "result": "1 values: DR-1#142=2100.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n8",
+    "relation": "intersects",
+    "target": "n6",
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "figure",
+      "evidence": "Headroom is evaluated where the overhead underside is vertically over the floor area, shown by the vertical dimension under the stair."
+     }
+    ]
+   },
+   "result": "3 elements: D-1#102, B-2#122, SG-4#182"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "filter_by_attribute",
+   "args": {
+    "input": "n5",
+    "attribute": "PredefinedType",
+    "operator": "regex",
+    "value": "(?i)door[ _-]*(closer|stop)",
+    "provenance": [
+     {
+      "arg": "attribute",
+      "source": "model_data",
+      "evidence": "Inspection reports Door closer as the predefined type of DC-3."
+     },
+     {
+      "arg": "operator",
+      "source": "default",
+      "evidence": "Match either hardware category, allowing naming separator variants."
+     },
+     {
+      "arg": "value",
+      "source": "text",
+      "evidence": "The exception names door closers and door stops."
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "node": "n13",
+   "name": "construct_headroom_region",
+   "args": {
+    "spaces": "n6",
+    "obstacles": "n8",
+    "height_mm": 2030,
+    "provenance": [
+     {
+      "arg": "height_mm",
+      "source": "text+figure",
+      "evidence": "2030 mm minimum; figure marks the low-clearance condition as X < 80 in (2030 mm)."
+     }
+    ]
+   },
+   "result": "2 regions: B-2#122: 0.6 m2 {'space': 'C-1', 'height_mm': 2030, 'area_m2': 0.6}; SG-4#182: 0.01 m2 {'space': 'C-1', 'height_mm': 2030, 'area_m2': 0.01}"
+  },
+  {
+   "role": "tool",
+   "node": "n14",
+   "name": "measure_height",
+   "args": {
+    "input": "n11",
+    "datum": "bottom",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text+figure",
+      "evidence": "Vertical clearance is measured from the floor up to the overhead underside, shown by X from floor to underside of the stair."
+     }
+    ]
+   },
+   "result": "3 values: D-1#102=2100.0 mm; B-2#122=1950.0 mm; SG-4#182=2000.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n15",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n12",
+    "relation": "intersects",
+    "target": "n6",
+    "provenance": [
+     {
+      "arg": "relation",
+      "source": "figure",
+      "evidence": "The vertical dimension applies where overhead geometry lies above the floor area."
+     }
+    ]
+   },
+   "result": "1 elements: DC-3#162"
+  },
+  {
+   "role": "tool",
+   "node": "n16",
+   "name": "check_values",
+   "args": {
+    "input": "n14",
+    "operator": ">=",
+    "threshold": 2030,
+    "requirement": "Vertical clearance shall be 80 inches (2030 mm) high minimum.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "‘minimum’ includes equality."
+     },
+     {
+      "arg": "threshold",
+      "source": "text+figure",
+      "evidence": "2030 mm in the clause and at the figure's low-clearance dimension."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "First sentence of 307.4."
+     }
+    ]
+   },
+   "result": "3 checked, 2 fail. D-1#102: 2100.0 -> PASS; B-2#122: 1950.0 -> FAIL; SG-4#182: 2000.0 -> FAIL"
+  },
+  {
+   "role": "tool",
+   "node": "n17",
+   "name": "measure_height",
+   "args": {
+    "input": "n15",
+    "datum": "bottom",
+    "provenance": [
+     {
+      "arg": "datum",
+      "source": "text+figure",
+      "evidence": "The exception specifies above finish floor or ground; the figure illustrates floor-to-underside clearance."
+     }
+    ]
+   },
+   "result": "1 values: DC-3#162=1990.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n18",
+   "name": "check_values",
+   "args": {
+    "input": "n17",
+    "operator": ">=",
+    "threshold": 1980,
+    "requirement": "Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum above the finish floor or ground.",
+    "provenance": [
+     {
+      "arg": "operator",
+      "source": "text",
+      "evidence": "‘minimum’ includes equality."
+     },
+     {
+      "arg": "threshold",
+      "source": "text",
+      "evidence": "Exception specifies 1980 mm minimum."
+     },
+     {
+      "arg": "requirement",
+      "source": "text",
+      "evidence": "Exception to 307.4."
+     }
+    ]
+   },
+   "result": "1 checked, 0 fail. DC-3#162: 1990.0 -> PASS"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n16",
+     "n18"
+    ],
+    "interpretation": "Use the modeled corridor C-1 as the circulation area and measure from the floor to the underside of overhead elements that overlap it in plan. Compare ordinary overhead elements against 2030 mm and separately compare identified door closers and stops against the 1980 mm exception. The beam and hanging sign fail; the duct and door closer pass.",
+    "figure_findings": "The vertical X dimension runs from the floor surface to the overhead underside at the same plan location. The figure also illustrates how a separate barrier can prevent entry to a low-clearance area; its 685 mm leading-edge criterion is outside the requested check.",
+    "limitations": "The height measurement uses modeled storey floor as the finish-floor datum and the element underside as a single height; it does not determine local clearance along a sloped underside or varying finished floor. Nominal door leaf height is not a measurement of clear height under the door frame, so DR-1 doorway headroom was not independently verified. Barrier provision and leading-edge height were not evaluated."
+   }
+  }
+ ],
+ "interpretation": "Use the modeled corridor C-1 as the circulation area and measure from the floor to the underside of overhead elements that overlap it in plan. Compare ordinary overhead elements against 2030 mm and separately compare identified door closers and stops against the 1980 mm exception. The beam and hanging sign fail; the duct and door closer pass.",
+ "figure_findings": "The vertical X dimension runs from the floor surface to the overhead underside at the same plan location. The figure also illustrates how a separate barrier can prevent entry to a low-clearance area; its 685 mm leading-edge criterion is outside the requested check.",
+ "limitations": "The height measurement uses modeled storey floor as the finish-floor datum and the element underside as a single height; it does not determine local clearance along a sloped underside or varying finished floor. Nominal door leaf height is not a measurement of clear height under the door frame, so DR-1 doorway headroom was not independently verified. Barrier provision and leading-edge height were not evaluated.",
+ "trace_errors": {}
+}

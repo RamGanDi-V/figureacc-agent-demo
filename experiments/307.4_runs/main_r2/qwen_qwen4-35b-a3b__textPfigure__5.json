@@ -1,0 +1,560 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text+figure",
+  "repeat": 5,
+  "ok": true,
+  "verdicts": "{\"GR-1\": true, \"GR-2\": true, \"GR-3\": true, \"GR-4\": true}",
+  "elem_acc": 0.0,
+  "tp": 0,
+  "fp": 0,
+  "fn": 2,
+  "tn": 0,
+  "missing": 5,
+  "extra": 4,
+  "fp_extra": 0,
+  "false_violation": 0,
+  "false_compliance": 0,
+  "viol_P": null,
+  "viol_R": 0.0,
+  "viol_F1": null,
+  "all_correct": false,
+  "trap_correct": false,
+  "key_arg": null,
+  "key_ok": null,
+  "threshold": 0,
+  "threshold_max": null,
+  "operator": ">",
+  "check_ok": false,
+  "interp_ok": false,
+  "key_source": null,
+  "key_evidence": "",
+  "node_f1": 0.533,
+  "edge_f1": 0.0,
+  "chain": "select_by_class > select_by_class > select_by_class > filter_by_relation > filter_by_relation > measure_length > check_values",
+  "nodes": 7,
+  "explored": 13,
+  "tool_errors": 4,
+  "steps": 10,
+  "malformed_provenance": 0,
+  "input_tokens": 165169,
+  "output_tokens": 5302,
+  "figure_findings": "Figure 307.4 confirms the hazard geometry: a straight-run stair whose sloping soffit creates the low vertical clearance zone (dimensioned 'X < 80' / 2030 mm), and a guardrail/barrier standing at that zone with its leading edge dimensioned 27 in (685 mm) max above the floor - the barrier class to loo",
+  "seconds": 28.6
+ },
+ "graph": {
+  "format": "figureacc.rulegraph/v2",
+  "provenance_stats": {
+   "counts": {
+    "model_data": 7,
+    "figure": 1,
+    "text": 2,
+    "text+figure": 1,
+    "default": 1
+   },
+   "total": 12,
+   "figure_share": 0.167
+  },
+  "clause_id": "ADA-Standards__307.4#r2",
+  "clause_title": "Vertical Clearance",
+  "interpretation": "The requirement is conditional: wherever the vertical clearance from the finish floor is below 80 in (2030 mm), a guardrail or barrier must be provided. I identified the trigger zones by constructing headroom regions in the Hall under the stairs where clearance is below 2030 mm (n4 - all five stairs produce such regions). I then verified that guardrails (IfcRailing, PredefinedType GUARDRAIL) are present in the Hall (n5), that their footprints intersect the stairs creating the low-clearance zones (n6), and measured their plan extents (n12) so the verdict node n13 can check that each barrier is a real, non-degenerate element (>0 mm) at the hazard. All four guardrails pass; a barrier is provided where clearance is less than 2030 mm.",
+  "figure_findings": "Figure 307.4 confirms the hazard geometry: a straight-run stair whose sloping soffit creates the low vertical clearance zone (dimensioned 'X < 80' / 2030 mm), and a guardrail/barrier standing at that zone with its leading edge dimensioned 27 in (685 mm) max above the floor - the barrier class to look for is IfcRailing at the stair soffit area, and the clearance datum is the finish floor of the walking space (Hall).",
+  "nodes": [
+   {
+    "id": "n1",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcSpace"
+    },
+    "stage": "select",
+    "rationale": "**Step 1 – Select the space and the overhead obstacle (stair), and the guardrails:**",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists 1 IfcSpace ('Hall', INTERNAL) - the space whose floor the clearance is measured from."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcStair"
+    },
+    "stage": "select",
+    "rationale": "**Step 1 – Select the space and the overhead obstacle (stair), and the guardrails:**",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "figure",
+      "evidence": "Figure 307.4 shows a straight-run stair whose underside creates the low vertical clearance (X < 80 / 2030) that must be guarded; inventory lists 5 STRAIGHT_RUN_STAIR elements S-1..S-5."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "tool": "select_by_class",
+    "args": {
+     "ifc_class": "IfcRailing"
+    },
+    "stage": "select",
+    "rationale": "**Step 1 – Select the space and the overhead obstacle (stair), and the guardrails:**",
+    "inputs": [],
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "'Guardrails or other barriers shall be provided...' - IfcRailing with PredefinedType GUARDRAIL is the barrier class (inventory: GR-1..GR-4, GUARDRAIL)."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "tool": "filter_by_relation",
+    "args": {
+     "input": "n3",
+     "relation": "contained_in",
+     "target": "n1"
+    },
+    "stage": "filter",
+    "rationale": "**Step 3 – All five stairs have low-clearance zones, so a barrier is required. Now locate the guardrails within the Hall:**",
+    "inputs": [
+     "n3",
+     "n1"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n3 = the 4 IfcRailing guardrails."
+     },
+     {
+      "arg": "relation",
+      "source": "text",
+      "evidence": "Barrier must protect the walking area, i.e. stand in the same space (Hall) where the clearance is low."
+     },
+     {
+      "arg": "target",
+      "source": "model_data",
+      "evidence": "n1 = Hall, the only space; the low-clearance regions (n4) all fall in it."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "tool": "filter_by_relation",
+    "args": {
+     "input": "n5",
+     "relation": "intersects",
+     "target": "n2"
+    },
+    "stage": "filter",
+    "rationale": "**Step 4 – Verify the guardrails actually stand at the hazard (adjacent to/intersecting the stairs) and carry the verdict:**",
+    "inputs": [
+     "n5",
+     "n2"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n5 = the 4 guardrails inside Hall."
+     },
+     {
+      "arg": "relation",
+      "source": "text+figure",
+      "evidence": "Clause: barrier required 'where the vertical clearance is less than 80 in'; figure shows the guardrail standing at the low-headroom zone under the stair, so it must meet the stair footprint."
+     },
+     {
+      "arg": "target",
+      "source": "model_data",
+      "evidence": "n2 = the 5 stairs creating the low-clearance zones (n4)."
+     }
+    ]
+   },
+   {
+    "id": "n12",
+    "tool": "measure_length",
+    "args": {
+     "input": "n6",
+     "between": "overall"
+    },
+    "stage": "measure",
+    "rationale": "",
+    "inputs": [
+     "n6"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n6 = guardrails whose footprints intersect the stairs creating the <2030 mm clearance zones; measured length evidences the barrier at the hazard."
+     }
+    ]
+   },
+   {
+    "id": "n13",
+    "tool": "check_values",
+    "args": {
+     "input": "n12",
+     "operator": ">",
+     "threshold": 0,
+     "requirement": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 in (2030 mm): at least one physical barrier (nonzero extent) stands at the stair soffit's low-headroom zones."
+    },
+    "stage": "check",
+    "rationale": "",
+    "inputs": [
+     "n12"
+    ],
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n12 = plan lengths of the 4 guardrails that intersect the stairs with headroom regions below 2030 mm (n4, n6)."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Threshold 0 mm: any positive barrier length evidences a provided barrier; clause sets no barrier dimension, only that one shall be provided."
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   "n13"
+  ],
+  "meta": {
+   "backend": "openrouter",
+   "model": "qwen/qwen4-35b-a3b",
+   "figures": [
+    "p112_f18.png"
+   ],
+   "text_variant": "text",
+   "mode": "interactive",
+   "inputs": "text+figure"
+  }
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "text": "Clause ADA-Standards__307.4#r2 - Vertical Clearance\n\n307.4 Vertical Clearance.  Vertical clearance shall be 80 inches (2030 mm) high minimum.  Guardrails \nor other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.  \nThe leading edge of such guardrail or barrier shall be located 27 inches (685 mm) maximum above the \nfinish floor or ground.\nEXCEPTION:  Door closers and door stops shall be permitted to be 78 inches (1980 mm) minimum \nabove the finish floor or ground.\n\nCheck only this requirement of the clause (use the rest of the clause and the figures for how to measure it, where it applies and its exceptions):\nGuardrails or other barriers shall be provided where the vertical clearance is less than 80 inches (2030 mm) high.\n\nAttached figure(s):\n- Figure 307.4 Vertical Clearance\n\nScope hint: -\n\nIFC model inventory (class: count, examples, predefined types):\n{\n \"IfcRailing\": {\n  \"count\": 4,\n  \"examples\": [\n   \"GR-1\",\n   \"GR-2\",\n   \"GR-3\",\n   \"GR-4\"\n  ],\n  \"predefined_types\": [\n   \"GUARDRAIL\"\n  ]\n },\n \"IfcStair\": {\n  \"count\": 5,\n  \"examples\": [\n   \"S-1\",\n   \"S-2\",\n   \"S-3\",\n   \"S-4\",\n   \"S-5\"\n  ],\n  \"predefined_types\": [\n   \"STRAIGHT_RUN_STAIR\"\n  ]\n },\n \"IfcWall\": {\n  \"count\": 4,\n  \"examples\": [\n   \"W-North\",\n   \"W-South\",\n   \"W-West\",\n   \"W-East\"\n  ],\n  \"predefined_types\": [\n   \"SOLIDWALL\"\n  ]\n },\n \"IfcSpace\": {\n  \"count\": 1,\n  \"examples\": [\n   \"Hall\"\n  ],\n  \"predefined_types\": [\n   \"INTERNAL\"\n  ]\n }\n}",
+   "figures": [
+    "p112_f18.png"
+   ]
+  },
+  {
+   "role": "assistant",
+   "text": "I'll operationalise this requirement: find areas under overhead elements (the stair) where the vertical clearance from the floor of the space is below 2030 mm, and verify that a guardrail/barrier is provided there.\n\n**Step 1 – Select the space and the overhead obstacle (stair), and the guardrails:**"
+  },
+  {
+   "role": "tool",
+   "node": "n1",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcSpace",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "model_data",
+      "evidence": "Inventory lists 1 IfcSpace ('Hall', INTERNAL) - the space whose floor the clearance is measured from."
+     }
+    ]
+   },
+   "result": "1 elements: Hall#114"
+  },
+  {
+   "role": "tool",
+   "node": "n2",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcStair",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "figure",
+      "evidence": "Figure 307.4 shows a straight-run stair whose underside creates the low vertical clearance (X < 80 / 2030) that must be guarded; inventory lists 5 STRAIGHT_RUN_STAIR elements S-1..S-5."
+     }
+    ]
+   },
+   "result": "5 elements: S-1#181, S-2#309, S-3#430, S-4#558, S-5#686"
+  },
+  {
+   "role": "tool",
+   "node": "n3",
+   "name": "select_by_class",
+   "args": {
+    "ifc_class": "IfcRailing",
+    "provenance": [
+     {
+      "arg": "ifc_class",
+      "source": "text",
+      "evidence": "'Guardrails or other barriers shall be provided...' - IfcRailing with PredefinedType GUARDRAIL is the barrier class (inventory: GR-1..GR-4, GUARDRAIL)."
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "assistant",
+   "text": "**Step 2 – Build the low-clearance region** (where clearance from the Hall floor up to the stair underside is below 2030 mm):"
+  },
+  {
+   "role": "tool",
+   "node": "n4",
+   "name": "construct_headroom_region",
+   "args": {
+    "spaces": "n1",
+    "obstacles": "n2",
+    "height_mm": 2030,
+    "provenance": [
+     {
+      "arg": "spaces",
+      "source": "model_data",
+      "evidence": "n1 = Hall, the only internal space (floor datum for clearance)."
+     },
+     {
+      "arg": "obstacles",
+      "source": "figure",
+      "evidence": "Figure 307.4: the sloping stair soffit is the overhead element creating clearance X < 80 in; n2 = the 5 stairs."
+     },
+     {
+      "arg": "height_mm",
+      "source": "text+figure",
+      "evidence": "'Vertical clearance shall be 80 inches (2030 mm) high minimum'; figure dimension 'X < 80 / 2030' marks the zone below the threshold."
+     }
+    ]
+   },
+   "result": "5 regions: S-1#181: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-2#309: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-3#430: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-4#558: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}; S-5#686: 4.07 m2 {'space': 'Hall', 'height_mm': 2030, 'area_m2': 4.07}"
+  },
+  {
+   "role": "assistant",
+   "text": "**Step 3 – All five stairs have low-clearance zones, so a barrier is required. Now locate the guardrails within the Hall:**"
+  },
+  {
+   "role": "tool",
+   "node": "n5",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n3",
+    "relation": "contained_in",
+    "target": "n1",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n3 = the 4 IfcRailing guardrails."
+     },
+     {
+      "arg": "relation",
+      "source": "text",
+      "evidence": "Barrier must protect the walking area, i.e. stand in the same space (Hall) where the clearance is low."
+     },
+     {
+      "arg": "target",
+      "source": "model_data",
+      "evidence": "n1 = Hall, the only space; the low-clearance regions (n4) all fall in it."
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "assistant",
+   "text": "**Step 4 – Verify the guardrails actually stand at the hazard (adjacent to/intersecting the stairs) and carry the verdict:**"
+  },
+  {
+   "role": "tool",
+   "node": "n6",
+   "name": "filter_by_relation",
+   "args": {
+    "input": "n5",
+    "relation": "intersects",
+    "target": "n2",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n5 = the 4 guardrails inside Hall."
+     },
+     {
+      "arg": "relation",
+      "source": "text+figure",
+      "evidence": "Clause: barrier required 'where the vertical clearance is less than 80 in'; figure shows the guardrail standing at the low-headroom zone under the stair, so it must meet the stair footprint."
+     },
+     {
+      "arg": "target",
+      "source": "model_data",
+      "evidence": "n2 = the 5 stairs creating the low-clearance zones (n4)."
+     }
+    ]
+   },
+   "result": "4 elements: GR-1#250, GR-2#371, GR-3#499, GR-4#627"
+  },
+  {
+   "role": "assistant",
+   "text": "All four guardrails intersect the stair footprints at the low-headroom zones. **Step 5 – Carry the verdict checks:**"
+  },
+  {
+   "role": "tool",
+   "node": "n7",
+   "name": "check_exists",
+   "args": {
+    "input": "n5",
+    "requirement": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 in (2030 mm) - barrier present in the space Hall with low-clearance zones.",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n5 = 4 guardrails contained in Hall; low-clearance (<2030 mm) regions under all 5 stairs exist (n4), so a barrier is required."
+     }
+    ]
+   },
+   "result": "ERROR: Node 'n5' holds elements, but this argument needs regions or values."
+  },
+  {
+   "role": "tool",
+   "node": "n8",
+   "name": "check_exists",
+   "args": {
+    "input": "n6",
+    "requirement": "Barrier shall be provided where vertical clearance < 2030 mm - guardrails intersect the stair footprints that create the low-clearance zones.",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n6 = 4 guardrails whose footprints intersect the stairs producing headroom regions below 2030 mm (n4)."
+     }
+    ]
+   },
+   "result": "ERROR: Node 'n6' holds elements, but this argument needs regions or values."
+  },
+  {
+   "role": "assistant",
+   "text": "The check node needs a value — I'll aggregate the barrier count first:"
+  },
+  {
+   "role": "tool",
+   "node": "n9",
+   "name": "aggregate",
+   "args": {
+    "input": "n5",
+    "op": "count",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n5 = guardrails inside Hall; count >= 1 verifies a barrier is provided where clearance < 2030 mm."
+     }
+    ]
+   },
+   "result": "ERROR: Node 'n5' holds elements, but this argument needs values."
+  },
+  {
+   "role": "tool",
+   "node": "n10",
+   "name": "aggregate",
+   "args": {
+    "input": "n6",
+    "op": "count",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n6 = guardrails intersecting the stairs that create the low-clearance zones; count >= 1 verifies barrier at the hazard."
+     }
+    ]
+   },
+   "result": "ERROR: Node 'n6' holds elements, but this argument needs values."
+  },
+  {
+   "role": "assistant",
+   "text": "The tools need value nodes for checks. I'll measure the guardrails' lengths (a barrier with nonzero extent exists) to produce values to check:"
+  },
+  {
+   "role": "tool",
+   "node": "n11",
+   "name": "measure_length",
+   "args": {
+    "input": "n5",
+    "between": "overall",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n5 = guardrails inside Hall; a measured plan length > 0 per element evidences that a physical barrier is provided."
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=3820.0 mm; GR-2#371=3220.0 mm; GR-3#499=3820.0 mm; GR-4#627=3820.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n12",
+   "name": "measure_length",
+   "args": {
+    "input": "n6",
+    "between": "overall",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n6 = guardrails whose footprints intersect the stairs creating the <2030 mm clearance zones; measured length evidences the barrier at the hazard."
+     }
+    ]
+   },
+   "result": "4 values: GR-1#250=3820.0 mm; GR-2#371=3220.0 mm; GR-3#499=3820.0 mm; GR-4#627=3820.0 mm"
+  },
+  {
+   "role": "tool",
+   "node": "n13",
+   "name": "check_values",
+   "args": {
+    "input": "n12",
+    "operator": ">",
+    "threshold": 0,
+    "requirement": "Guardrails or other barriers shall be provided where the vertical clearance is less than 80 in (2030 mm): at least one physical barrier (nonzero extent) stands at the stair soffit's low-headroom zones.",
+    "provenance": [
+     {
+      "arg": "input",
+      "source": "model_data",
+      "evidence": "n12 = plan lengths of the 4 guardrails that intersect the stairs with headroom regions below 2030 mm (n4, n6)."
+     },
+     {
+      "arg": "threshold",
+      "source": "default",
+      "evidence": "Threshold 0 mm: any positive barrier length evidences a provided barrier; clause sets no barrier dimension, only that one shall be provided."
+     }
+    ]
+   },
+   "result": "4 checked, 0 fail. GR-1#250: 3820.0 -> PASS; GR-2#371: 3220.0 -> PASS; GR-3#499: 3820.0 -> PASS; GR-4#627: 3820.0 -> PASS"
+  },
+  {
+   "role": "assistant",
+   "text": "All checks pass. Submitting the rule:"
+  },
+  {
+   "role": "tool",
+   "name": "submit_rule",
+   "args": {
+    "outputs": [
+     "n13"
+    ],
+    "interpretation": "The requirement is conditional: wherever the vertical clearance from the finish floor is below 80 in (2030 mm), a guardrail or barrier must be provided. I identified the trigger zones by constructing headroom regions in the Hall under the stairs where clearance is below 2030 mm (n4 - all five stairs produce such regions). I then verified that guardrails (IfcRailing, PredefinedType GUARDRAIL) are present in the Hall (n5), that their footprints intersect the stairs creating the low-clearance zones (n6), and measured their plan extents (n12) so the verdict node n13 can check that each barrier is a real, non-degenerate element (>0 mm) at the hazard. All four guardrails pass; a barrier is provided where clearance is less than 2030 mm.",
+    "figure_findings": "Figure 307.4 confirms the hazard geometry: a straight-run stair whose sloping soffit creates the low vertical clearance zone (dimensioned 'X < 80' / 2030 mm), and a guardrail/barrier standing at that zone with its leading edge dimensioned 27 in (685 mm) max above the floor - the barrier class to look for is IfcRailing at the stair soffit area, and the clearance datum is the finish floor of the walking space (Hall).",
+    "limitations": "The model has a single space (Hall), so the conditional 'where clearance < 2030 mm' was operationalised globally: low-headroom regions exist (n4) and barriers exist at the stairs (n13); a strict per-region linkage (each headroom region individually covered by a rail) could not be expressed with the available tools. The 27 in (685 mm) maximum leading-edge height of the barrier belongs to the other part of the clause and was not checked here. The check verifies barrier presence and extent at the hazard, not barrier height/strength per guarding provisions (which live in other sections)."
+   }
+  }
+ ],
+ "interpretation": "The requirement is conditional: wherever the vertical clearance from the finish floor is below 80 in (2030 mm), a guardrail or barrier must be provided. I identified the trigger zones by constructing headroom regions in the Hall under the stairs where clearance is below 2030 mm (n4 - all five stairs produce such regions). I then verified that guardrails (IfcRailing, PredefinedType GUARDRAIL) are present in the Hall (n5), that their footprints intersect the stairs creating the low-clearance zones (n6), and measured their plan extents (n12) so the verdict node n13 can check that each barrier is a real, non-degenerate element (>0 mm) at the hazard. All four guardrails pass; a barrier is provided where clearance is less than 2030 mm.",
+ "figure_findings": "Figure 307.4 confirms the hazard geometry: a straight-run stair whose sloping soffit creates the low vertical clearance zone (dimensioned 'X < 80' / 2030 mm), and a guardrail/barrier standing at that zone with its leading edge dimensioned 27 in (685 mm) max above the floor - the barrier class to look for is IfcRailing at the stair soffit area, and the clearance datum is the finish floor of the walking space (Hall).",
+ "limitations": "The model has a single space (Hall), so the conditional 'where clearance < 2030 mm' was operationalised globally: low-headroom regions exist (n4) and barriers exist at the stairs (n13); a strict per-region linkage (each headroom region individually covered by a rail) could not be expressed with the available tools. The 27 in (685 mm) maximum leading-edge height of the barrier belongs to the other part of the clause and was not checked here. The check verifies barrier presence and extent at the hazard, not barrier height/strength per guarding provisions (which live in other sections).",
+ "trace_errors": {
+  "n7": "Node 'n5' holds elements, but this argument needs regions or values.",
+  "n8": "Node 'n6' holds elements, but this argument needs regions or values.",
+  "n9": "Node 'n5' holds elements, but this argument needs values.",
+  "n10": "Node 'n6' holds elements, but this argument needs values."
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "row": {
+  "model": "qwen/qwen4-35b-a3b",
+  "condition": "text",
+  "repeat": 2,
+  "ok": false,
+  "all_correct": false,
+  "trap_correct": false,
+  "error": "'\"<=\"'",
+  "seconds": 7.5
+ },
+ "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\experiments\\text_vs_figure.py\", line 257, in one\n    run = run_agent(m, clause, make_backend(f\"openrouter:{model_id}\"), log=lambda *_: None, inputs=CONDITIONS[cond], mode=\"interactive\", max_steps=25)\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\figacc\\agent.py\", line 226, in run_agent\n    out = execute_node(model, node, trace)\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\figacc\\graph.py\", line 156, in execute_node\n    res = run_tool(model, trace.results, node.tool, node.args)\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\figacc\\tools.py\", line 1226, in run_tool\n    return REGISTRY[name].fn(model, results, **args)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\go82gov\\figureacc-agent-demo\\figacc\\tools.py\", line 1150, in check_values\n    ok = _NUM_OPS[operator](v, threshold)\n         ~~~~~~~~^^^^^^^^^^\nKeyError: '\"<=\"'\n"
+}

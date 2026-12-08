@@ -934,6 +934,108 @@ def construct_clear_opening(model: Model, results, doors, datum, z_min_mm, z_max
     return _regions(out, det)
 
 
+def _clip_below(tri: np.ndarray, z: float) -> np.ndarray:
+    """Part of a triangle (3 x 3) below the plane at height z (Sutherland-Hodgman), as a polygon's vertices."""
+    out = []
+    for a, b in zip(tri, np.roll(tri, -1, axis=0)):
+        ina, inb = a[2] < z, b[2] < z
+        if ina:
+            out.append(a)
+        if ina != inb:
+            t = (z - a[2]) / (b[2] - a[2])
+            out.append(a + t * (b - a))
+    return np.array(out)
+
+
+def _plan_below(g, z: float):
+    """Plan projection of the part of an element's geometry below height z."""
+    polys = []
+    for f in g.faces:
+        c = _clip_below(g.verts[f], z)
+        if len(c) >= 3:
+            p = Polygon(c[:, :2])
+            if p.area > 1e-3:
+                polys.append(p)
+    return unary_union(polys).buffer(0) if polys else Polygon()
+
+
+_FLOOR_TOL = 50.0  # an element closer than this to the floor stands on it
+
+
+@tool(
+    "construct_headroom_region",
+    "construct",
+    "For each overhead element, the plan region inside the spaces where the vertical clearance (from the space's "
+    "floor up to the underside of the element) is below height_mm. Where the element stands on the floor (no "
+    "clearance at all) is not part of the region. Elements with no such region are left out.",
+    {"spaces": NODE, "obstacles": NODE, "height_mm": {"type": "number"}},
+    ["spaces", "obstacles", "height_mm"],
+    node_inputs=("spaces", "obstacles"),
+    output="regions, keyed by element",
+)
+def construct_headroom_region(model: Model, results, spaces, obstacles, height_mm) -> Result:
+    sps = [(s, model.geometry(s)) for s in _ids(results, spaces)]
+    sps = [(s, g) for s, g in sps if g is not None]
+    if not sps:
+        raise ToolError("construct_headroom_region needs spaces with geometry.")
+    out, det = {}, {}
+    for j in _ids(results, obstacles):
+        g = model.geometry(j)
+        if g is None:
+            continue
+        reg = None
+        for s, gs in sps:
+            floor = float(gs.bbox_min[2])
+            if g.bbox_max[2] <= floor:
+                continue
+            low = _plan_below(g, floor + height_mm).difference(_plan_below(g, floor + _FLOOR_TOL).buffer(1.0)).intersection(gs.footprint)
+            low = shapely.set_precision(low.buffer(-2.0, join_style=2).buffer(2.0, join_style=2), 1.0)  # drop slivers and spikes left by the triangulation
+            if low.is_empty or low.area < 1.0:
+                continue
+            reg = low if reg is None else reg.union(low)
+            det[j] = {"space": model.element(s).Name, "height_mm": height_mm, "area_m2": round(low.area / 1e6, 2)}
+        if reg is not None:
+            out[j] = reg
+    return _regions(out, det)
+
+
+@tool(
+    "measure_open_edge",
+    "measure",
+    "Length in mm of the outline of each region that is open, i.e. where one can walk into the region: the parts of "
+    "its outline farther than tolerance_mm (in plan) from every obstacle element's footprint. Where the element a "
+    "region was built from stands on the floor counts as closed. 0 = the outline is closed all round; details give "
+    "the open stretches.",
+    {"regions": NODE, "obstacles": NODE, "tolerance_mm": {"type": "number"}},
+    ["regions", "obstacles"],
+    node_inputs=("regions", "obstacles"),
+    output="values (mm), keyed like the regions",
+)
+def measure_open_edge(model: Model, results, regions, obstacles, tolerance_mm=100.0) -> Result:
+    src = _get(results, regions, "regions")
+    obs = [(int(j), _fp(model, j)) for j in _ids(results, obstacles)]
+    vals, det = {}, {}
+    for k, gj in src["regions"].items():
+        if not gj:
+            vals[k] = None
+            continue
+        reg = shape(gj)
+        closers = [fp for j, fp in obs if fp is not None and not fp.is_empty and j != int(k)]
+        try:
+            g = model.geometry(int(k))
+        except (ValueError, RuntimeError, TypeError):
+            g = None
+        if g is not None:
+            closers.append(_plan_below(g, float(g.bbox_min[2]) + _FLOOR_TOL))
+        cl = unary_union(closers).buffer(tolerance_mm) if closers else Polygon()
+        edge = reg.boundary
+        open_ = edge.difference(cl) if not cl.is_empty else edge
+        parts = [p for p in getattr(open_, "geoms", [open_]) if not p.is_empty and p.length > 1.0]
+        vals[k] = round(sum(p.length for p in parts), 1)
+        det[k] = {"outline_mm": round(edge.length, 1), "open_stretches": [[round(c, 0) for xy in (p.coords[0], p.coords[-1]) for c in xy] for p in parts][:8]}
+    return _values(vals, det)
+
+
 @tool(
     "measure_projection",
     "measure",
@@ -1111,6 +1213,7 @@ INPUT_KINDS: dict[str, dict[str, list[str]]] = {
     "check_exists": {"input": ["regions", "values"]},
     "check_region_clear": {"regions": ["regions"], "obstacles": ["elements"]},
     "measure_projection": {"regions": ["regions"], "obstacles": ["elements"]},
+    "measure_open_edge": {"regions": ["regions"], "obstacles": ["elements"]},
     "filter_by_value": {"input": ["values"]},
 }
 
